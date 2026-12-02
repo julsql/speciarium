@@ -88,26 +88,62 @@
   </div>
   {% endif %}
 
+  {% if origin == 'PROFILE' %}
   <div style="text-align: center;">
-    <button class="share-btn" onclick="shareRecap()">📤 Partager mon Recap</button>
-    {% if origin == 'PROFILE' %}
-    <form method="post" action="{% url 'retrospective_regenerate' %}" style="margin-top: 1rem;"
-          onsubmit="return confirm('Générer un nouveau lien ? L\'ancien lien partagé ne fonctionnera plus.');">
-      {% csrf_token %}
-      <button type="submit" class="share-btn">🔄 Régénérer le lien de partage</button>
-    </form>
-    {% endif %}
+    <button type="button" class="share-btn" id="share-recap-btn">📤 Partager mon Recap</button>
+    <p class="share-feedback" id="share-recap-feedback" role="status" aria-live="polite" style="margin-top: 0.75rem; min-height: 1.4em;"></p>
   </div>
+  {% endif %}
 </div>
 
+{% if origin == 'PROFILE' %}
 <script>
-  function shareRecap() {
-    const text = `Découvre mon bilan {{ year }} sur Speciarium ! 🐦\n{{ total_photos }} photos, {{ longest_streak }} jours de streak... Êtes-tu meilleur que moi ?`;
-    navigator.share({
-      title: 'Mon Recap {{ year }}',
-      text: text,
-      url: {% if share_url %}"{{ share_url|escapejs }}"{% else %}window.location.href{% endif %}
-    }).catch(err => console.log('Erreur:', err));
-  }
+  (function () {
+    const btn = document.getElementById("share-recap-btn");
+    const feedback = document.getElementById("share-recap-feedback");
+    const url = "{{ share_url|escapejs }}";
+    const text = `Découvre mon bilan {{ year }} sur Speciarium ! 🐦\n{{ total_photos }} photos, {{ longest_streak }} jours de streak... Es-tu meilleur que moi ?`;
+    const data = { title: "Mon Recap {{ year }}", text: text, url: url };
+
+    function copyFallback(value) {
+      const area = document.createElement("textarea");
+      area.value = value;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(area);
+      return ok;
+    }
+
+    async function copyLink() {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(url);
+        } else if (!copyFallback(url)) {
+          throw new Error("copy failed");
+        }
+        feedback.textContent = "Lien copié dans le presse-papiers !";
+      } catch (e) {
+        feedback.textContent = "Copie impossible, voici ton lien : " + url;
+      }
+    }
+
+    btn.addEventListener("click", async function () {
+      feedback.textContent = "";
+      if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+        try {
+          await navigator.share(data);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      await copyLink();
+    });
+  })();
 </script>
+{% endif %}
 {% endblock %}

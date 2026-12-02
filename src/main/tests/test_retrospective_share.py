@@ -95,6 +95,19 @@ class RetrospectiveShareTokenTests(TestCase):
         # The URL is rendered through |escapejs, which escapes '-' (possible in the token).
         self.assertContains(response, escapejs(self.shared_url(self.user.retrospective_share_token)))
         self.assertNotContains(response, "btoa(")
+        self.assertContains(response, 'id="share-recap-btn"')
+
+    def test_owner_page_has_no_regenerate_button(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("retrospective"))
+        self.assertNotContains(response, reverse("retrospective_regenerate"))
+        self.assertNotContains(response, "Régénérer")
+
+    def test_shared_page_has_no_share_button(self):
+        response = self.client.get(self.shared_url(self.user.retrospective_share_token))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="share-recap-btn"')
+        self.assertNotContains(response, "Partager mon Recap")
 
     def test_token_absent_from_public_pages(self):
         token = self.user.retrospective_share_token
