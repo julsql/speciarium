@@ -9,10 +9,11 @@
             <div>
                 @{{ username }} - {{ email }}
             </div>
-            {% if show_retrospective_link %}
-            <a class="retrospective-link" href="{% url 'retrospective' %}">🎉 Découvre ton récap {{ retrospective_year }}</a>
-            {% endif %}
         </div>
+        <div class="profile-actions">
+        {% if show_retrospective_link %}
+        <a class="action-button retrospective-button" href="{% url 'retrospective' %}">🎉 Mon récap {{ retrospective_year }}</a>
+        {% endif %}
         <div class="upload-history-container">
             <div class="upload-history action-button">
                 <span class="upload-history-label">Mes uploads</span>
@@ -43,6 +44,7 @@
                 <p class="upload-history-empty">Aucun upload pour le moment.</p>
             </div>
             {% endif %}
+        </div>
         </div>
     </div>
     <div class="profile-section">
