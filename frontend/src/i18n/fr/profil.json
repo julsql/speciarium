@@ -24,7 +24,11 @@
   "classes": {
     "title": "Répartition par classe",
     "unclassified": "Non classé",
-    "empty": "Aucune donnée."
+    "empty": "Aucune donnée.",
+    "showAll_one": "Voir tout ({{count}} classe)",
+    "showAll_many": "Voir tout ({{count}} de classes)",
+    "showAll_other": "Voir tout ({{count}} classes)",
+    "showLess": "Réduire"
   },
   "pickers": {
     "theme": "Thème",

@@ -8,6 +8,7 @@ import { Collections } from '../api/collections';
 import { apiErrorCode, apiErrorMessage } from '../api/client';
 import { CollectionsPanel } from '../components/CollectionsPanel';
 import { Themes, MapTiles } from '../api/themes';
+import { topEntries } from '../lib/ranking';
 import { labelOf, MAP_TILES_LABELS, THEME_LABELS } from '../design/themes';
 import { Profile } from '../api/profile';
 import { Species } from '../api/species';
@@ -18,6 +19,9 @@ import { useViewport } from '../hooks/useViewport';
 import type {
   CollectionDto, MapTilesDto, PhotoDto, SpeciesRowDto, ThemeDto, UploadHistoryDto,
 } from '../types/api';
+
+/** Nombre de classes affichées avant « Voir tout ». */
+const CLASS_PREVIEW = 5;
 
 export function PageProfil() {
   const { t } = useTranslation(['profil', 'common']);
@@ -60,6 +64,7 @@ export function PageProfil() {
     return map;
   }, [species, t]);
   const maxClass = Math.max(1, ...Object.values(classStats));
+  const [showAllClasses, setShowAllClasses] = useState(false);
 
   // "Membre depuis" approximée par la création de la plus ancienne collection
   const memberSince = useMemo(() => {
@@ -186,7 +191,7 @@ export function PageProfil() {
               border: `1px solid ${Tokens.inkLight}`,
               padding: '14px 16px',
             }}>
-              {Object.entries(classStats).sort((a, b) => b[1] - a[1]).map(([cls, n]) => (
+              {topEntries(classStats, CLASS_PREVIEW, showAllClasses).map(([cls, n]) => (
                 <div key={cls} style={{ marginBottom: 8 }}>
                   <div style={{
                     display: 'flex', justifyContent: 'space-between',
@@ -207,6 +212,18 @@ export function PageProfil() {
                   </div>
                 </div>
               ))}
+              {Object.keys(classStats).length > CLASS_PREVIEW && (
+                <button type="button" aria-expanded={showAllClasses}
+                  onClick={() => setShowAllClasses((v) => !v)} style={{
+                    marginTop: 4, padding: 0, background: 'none', border: 'none', cursor: 'pointer',
+                    fontFamily: 'inherit', fontSize: 13, color: Tokens.inkMuted,
+                    textDecoration: 'underline',
+                  }}>
+                  {showAllClasses
+                    ? t('classes.showLess')
+                    : t('classes.showAll', { count: Object.keys(classStats).length })}
+                </button>
+              )}
               {Object.keys(classStats).length === 0 && (
                 <div style={{ fontStyle: 'italic', color: Tokens.inkMuted, fontSize: 13 }}>
                   {t('classes.empty')}
