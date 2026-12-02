@@ -5,10 +5,8 @@ def advanced_search(request):
     user = request.user
     collections = user.collections.all()
     current_collection = user.current_collection
-    if current_collection:
-        current_collection_id = current_collection.id
-    else:
-        current_collection_id = collections[0].id
+    fallback_collection = current_collection or collections.first()
+    current_collection_id = fallback_collection.id if fallback_collection else None
     form = SpeciesSearchForm(request.GET or None, current_collection_id, user=user)
     continents = form.continents
     years = form.years
