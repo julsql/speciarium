@@ -87,6 +87,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 "main.core.frontend.notification.internal.notification_view.notifications_context",
                 "main.core.frontend.seo.internal.seo_context.seo_context",
+                "main.core.frontend.profile.retrospective_period.retrospective_context",
             ],
         },
     },

@@ -9,6 +9,9 @@
             <div>
                 @{{ username }} - {{ email }}
             </div>
+            {% if show_retrospective_link %}
+            <a class="retrospective-link" href="{% url 'retrospective' %}">🎉 Découvre ton récap {{ retrospective_year }}</a>
+            {% endif %}
         </div>
         <div class="upload-history-container">
             <div class="upload-history action-button">
