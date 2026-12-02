@@ -77,17 +77,19 @@ export function Lightbox({ open, data, onClose, onChange }: {
             fontFamily: '"JetBrains Mono", monospace', fontSize: 11,
             opacity: 0.7, letterSpacing: 1,
           }}>{index + 1} / {items.length}</span>
-          <button onClick={onClose} style={{
-            width: 36, height: 36, borderRadius: '50%',
+          <button onClick={onClose} aria-label={t('lightbox.close')} title={t('lightbox.close')} style={{
+            width: 36, height: 36, borderRadius: '50%', padding: 0,
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             background: 'transparent', color: Tokens.paperLight,
-            border: `1px solid rgba(255,250,238,0.4)`, cursor: 'pointer', fontSize: 18,
-          }}>×</button>
+            border: `1px solid rgba(255,250,238,0.4)`, cursor: 'pointer',
+          }}><Icon path="M6 6l12 12M18 6L6 18" size={16} /></button>
         </div>
       </div>
 
       {index > 0 && (
         <button onClick={(e) => { e.stopPropagation(); onChange(index - 1); }}
-          style={navBtnStyle('left')}>‹</button>
+          aria-label={t('lightbox.previous')} title={t('lightbox.previous')}
+          style={navBtnStyle('left')}><Icon path="M15 5l-7 7 7 7" /></button>
       )}
 
       {/* Layout : planche à gauche + MiniLocator à droite si GPS dispo */}
@@ -172,7 +174,8 @@ export function Lightbox({ open, data, onClose, onChange }: {
 
       {index < items.length - 1 && (
         <button onClick={(e) => { e.stopPropagation(); onChange(index + 1); }}
-          style={navBtnStyle('right')}>›</button>
+          aria-label={t('lightbox.next')} title={t('lightbox.next')}
+          style={navBtnStyle('right')}><Icon path="M9 5l7 7-7 7" /></button>
       )}
 
       {/* Bande de vignettes en bas */}
@@ -286,7 +289,17 @@ function navBtnStyle(side: 'left' | 'right'): React.CSSProperties {
     background: 'rgba(255,250,238,0.1)',
     color: Tokens.paperLight,
     border: `1px solid rgba(255,250,238,0.4)`,
-    cursor: 'pointer', fontSize: 28, lineHeight: 1,
-    fontFamily: '"EB Garamond", serif',
+    cursor: 'pointer', padding: 0,
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
   } as React.CSSProperties;
+}
+
+/** Icône vectorielle centrée géométriquement (les glyphes ‹ › × de la police ne le sont pas). */
+function Icon({ path, size = 22 }: { path: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
 }

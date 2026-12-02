@@ -114,7 +114,10 @@
     }
   },
   "lightbox": {
-    "takenOn": "Photo prise le {{date}} en {{country}}"
+    "takenOn": "Photo prise le {{date}} en {{country}}",
+    "previous": "Photo précédente",
+    "next": "Photo suivante",
+    "close": "Fermer"
   },
   "photoGrid": {
     "empty": "aucune photographie pour cette espèce"
