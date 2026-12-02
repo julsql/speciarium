@@ -90,6 +90,9 @@
                 </a>
                 <div class="dropdown-content">
                     <a class="onglet_header" href="{% url 'profile' %}">Voir mon profil</a>
+                    {% if show_retrospective_link %}
+                    <a class="onglet_header" href="{% url 'retrospective' %}">Mon récap {{ retrospective_year }}</a>
+                    {% endif %}
                     {% if user.is_superuser and user.is_staff %}
                     <a class="onglet_header" href="{% url 'admin:index' %}">Mode administrateur</a>
                     {% endif %}
