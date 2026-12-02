@@ -49,12 +49,18 @@ public class ProfileResource {
         String collectionTitle
     ) {}
 
+    /** Profondeur de l'historique « Activité récente ». */
+    static final int HISTORY_MONTHS = 3;
+
     @GET
     @Path("/uploads")
     public List<UploadHistoryDto> myUploads() {
         AppUser user = current.require();
+        // Historique limité aux 3 derniers mois ; les imports annulés n'y figurent pas.
+        OffsetDateTime since = OffsetDateTime.now().minusMonths(HISTORY_MONTHS);
         return UploadAction.<UploadAction>list(
-            "user.id = ?1 order by createdAt desc", user.id)
+            "user.id = ?1 and createdAt >= ?2 and status not in ('cancelling', 'cancelled')"
+                + " order by createdAt desc", user.id, since)
             .stream().map(ua -> new UploadHistoryDto(
                 ua.uploadId, ua.createdAt,
                 ua.imagesUploaded, ua.imagesDeleted, ua.imagesChanged,

@@ -22,6 +22,8 @@ import type {
 
 /** Nombre de classes affichées avant « Voir tout ». */
 const CLASS_PREVIEW = 5;
+/** Nombre d'imports affichés avant « Voir tout » (l'API renvoie 3 mois d'historique). */
+const UPLOAD_PREVIEW = 5;
 
 export function PageProfil() {
   const { t } = useTranslation(['profil', 'common']);
@@ -65,6 +67,8 @@ export function PageProfil() {
   }, [species, t]);
   const maxClass = Math.max(1, ...Object.values(classStats));
   const [showAllClasses, setShowAllClasses] = useState(false);
+  const [showAllUploads, setShowAllUploads] = useState(false);
+  const visibleUploads = showAllUploads ? uploads : uploads.slice(0, UPLOAD_PREVIEW);
 
   // "Membre depuis" approximée par la création de la plus ancienne collection
   const memberSince = useMemo(() => {
@@ -150,10 +154,10 @@ export function PageProfil() {
                   padding: 16, fontStyle: 'italic', color: Tokens.inkMuted, fontSize: 13,
                 }}>{t('recentActivity.empty')}</div>
               )}
-              {uploads.map((u, i) => (
+              {visibleUploads.map((u, i) => (
                 <div key={u.uploadId} style={{
                   display: 'flex', gap: 12, padding: '12px 14px',
-                  borderBottom: i < uploads.length - 1 ? `1px dotted ${Tokens.inkLight}` : 'none',
+                  borderBottom: i < visibleUploads.length - 1 ? `1px dotted ${Tokens.inkLight}` : 'none',
                 }}>
                   <div style={{
                     width: 28, height: 28, borderRadius: '50%',
@@ -183,6 +187,24 @@ export function PageProfil() {
                   </div>
                 </div>
               ))}
+            </div>
+            <div style={{
+              display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
+              marginTop: 6, fontSize: 12, color: Tokens.inkMuted, fontStyle: 'italic',
+            }}>
+              <span>{t('recentActivity.period')}</span>
+              {uploads.length > UPLOAD_PREVIEW && (
+                <button type="button" aria-expanded={showAllUploads}
+                  onClick={() => setShowAllUploads((v) => !v)} style={{
+                    padding: 0, background: 'none', border: 'none', cursor: 'pointer',
+                    fontFamily: 'inherit', fontSize: 13, fontStyle: 'normal',
+                    color: Tokens.inkMuted, textDecoration: 'underline',
+                  }}>
+                  {showAllUploads
+                    ? t('recentActivity.showLess')
+                    : t('recentActivity.showAll', { count: uploads.length })}
+                </button>
+              )}
             </div>
 
             <SectionTitle style={{ marginTop: 24 }}>{t('classes.title')}</SectionTitle>

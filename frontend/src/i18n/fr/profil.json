@@ -19,7 +19,12 @@
     "target": " à <collection>©{{collection}}</collection>",
     "added_many": "<strong>{{count}}</strong> ajoutées",
     "changed_many": ", <strong>{{count}}</strong> modifiées",
-    "deleted_many": ", <strong>{{count}}</strong> supprimées"
+    "deleted_many": ", <strong>{{count}}</strong> supprimées",
+    "period": "3 derniers mois",
+    "showAll_one": "Voir tout ({{count}} import)",
+    "showAll_many": "Voir tout ({{count}} d'imports)",
+    "showAll_other": "Voir tout ({{count}} imports)",
+    "showLess": "Réduire"
   },
   "classes": {
     "title": "Répartition par classe",

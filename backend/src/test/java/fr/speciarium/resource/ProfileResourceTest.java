@@ -23,6 +23,22 @@ class ProfileResourceTest {
     @Inject TestData data;
 
     @Test
+    void historique_limite_aux_trois_derniers_mois_sans_les_annulations() {
+        AppUser user = data.user("histo");
+        Collection col = data.collection(user, "Histo");
+        OffsetDateTime now = OffsetDateTime.now();
+        UploadAction recent = data.uploadAction(col, user, now.minusDays(2), UploadAction.STATUS_DONE);
+        UploadAction older = data.uploadAction(col, user, now.minusMonths(2), UploadAction.STATUS_DONE);
+        data.uploadAction(col, user, now.minusMonths(4), UploadAction.STATUS_DONE);
+        data.uploadAction(col, user, now.minusDays(1), UploadAction.STATUS_CANCELLED);
+
+        given().cookie("speciarium_session", TestData.login(user)).get("/api/profile/uploads")
+            .then().statusCode(200)
+            .body("uploadId", org.hamcrest.Matchers.contains(
+                recent.uploadId.toString(), older.uploadId.toString()));
+    }
+
+    @Test
     void changements_de_profil_persistes() {
         AppUser user = data.user("profil");
         String cookie = TestData.login(user);

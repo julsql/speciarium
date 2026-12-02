@@ -44,6 +44,20 @@ public class TestData {
     }
 
     @Transactional
+    public UploadAction uploadAction(Collection collection, AppUser user,
+                                     java.time.OffsetDateTime createdAt, String status) {
+        UploadAction ua = new UploadAction();
+        ua.uploadId = java.util.UUID.randomUUID();
+        ua.collection = Collection.findById(collection.id);
+        ua.user = AppUser.findById(user.id);
+        ua.createdAt = createdAt;
+        ua.status = status;
+        ua.imagesUploaded = 1;
+        ua.persist();
+        return ua;
+    }
+
+    @Transactional
     public AppUser demoUser() {
         AppUser user = user("temoin");
         AppUser.<AppUser>findById(user.id).isDemo = true;
