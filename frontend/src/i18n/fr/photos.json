@@ -1,0 +1,12 @@
+{
+  "title": "Photographies",
+  "summary": "{{photos}} sur {{species}}",
+  "groupBy": "Grouper :",
+  "grouping": {
+    "year": "Année",
+    "species": "Espèce",
+    "place": "Lieu"
+  },
+  "unknownYear": "Année inconnue",
+  "empty": "Aucune photo dans cette collection."
+}

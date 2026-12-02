@@ -22,5 +22,11 @@ class Photos(models.Model):
     upload_action = models.ForeignKey(UploadAction, on_delete=models.CASCADE, related_name='upload_action', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=["collection", "thumbnail"], name="main_photos_coll_thumb_idx"),
+            models.Index(fields=["hash"], name="main_photos_hash_idx"),
+        ]
+
     def __str__(self):
         return self.photo

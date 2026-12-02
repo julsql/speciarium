@@ -31,3 +31,6 @@ originales
 src/media
 etetoolkit
 src/database
+# Refonte v2 : images séparées (backend/, frontend/)
+frontend/
+backend/

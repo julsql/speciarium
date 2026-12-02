@@ -1,7 +1,13 @@
-name: Build & push image
+name: Build & push images
 
-# Construit l'image et la pousse sur GHCR (privee).
-# Le deploiement est declenche par la CI : notification a Keel (webhook) apres le push.
+# Construit les images et les pousse sur GHCR (privées), puis notifie Keel
+# (webhook) qui redéploie le Deployment correspondant.
+# Pendant la transition, les deux versions coexistent :
+#   - v1 (Django)          ghcr.io/julsql/speciarium          → speciarium.julsql.fr
+#   - v2 (Quarkus + React) ghcr.io/julsql/speciarium-backend  → speciarium-v2.julsql.fr
+#                          ghcr.io/julsql/speciarium-frontend
+# Les deux partagent la base Postgres : les migrations Django (initContainer v1)
+# restent la source de vérité du schéma.
 
 on:
   push:
@@ -10,14 +16,27 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }} # julsql/speciarium
 
 jobs:
   build-push:
+    name: ${{ matrix.image }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: speciarium
+            context: .
+            build-args: ''
+          - image: speciarium-backend
+            context: backend
+            build-args: ''
+          - image: speciarium-frontend
+            context: frontend
+            build-args: SITE_URL=https://speciarium-v2.julsql.fr
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -36,7 +55,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.image }}
           tags: |
             type=raw,value=latest
             type=sha,format=long
@@ -44,12 +63,13 @@ jobs:
       - name: Build & push
         uses: docker/build-push-action@v7
         with:
-          context: .
+          context: ${{ matrix.context }}
           push: true
+          build-args: ${{ matrix.build-args }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
 
       - name: Notify Keel to redeploy
         run: |
@@ -57,4 +77,4 @@ jobs:
             https://keel.julsql.fr/v1/webhooks/native \
             -u "${{ secrets.KEEL_WEBHOOK_AUTH }}" \
             -H 'Content-Type: application/json' \
-            -d '{"name":"ghcr.io/julsql/speciarium","tag":"latest"}'
+            -d '{"name":"ghcr.io/julsql/${{ matrix.image }}","tag":"latest"}'

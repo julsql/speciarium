@@ -1,0 +1,50 @@
+{
+  "header": {
+    "kickerOwner": "VOTRE RÉCAP {{year}}",
+    "kickerShared": "LE RÉCAP {{year}}",
+    "title": "🐦 L'année de {{username}} en photos",
+    "subtitleOwner": "Découvrez vos statistiques naturalistes de l'année",
+    "subtitleShared": "Découvrez mes statistiques naturalistes de l'année"
+  },
+  "stats": {
+    "photos": {
+      "title": "📸 Photos ajoutées",
+      "caption_one": "photo cette année",
+      "caption_other": "photos cette année",
+      "caption_many": "photos cette année"
+    },
+    "longestStreak": {
+      "title": "🔥 Meilleur streak",
+      "caption_one": "jour consécutif",
+      "caption_other": "jours consécutifs",
+      "caption_many": "jours consécutifs"
+    },
+    "currentStreak": {
+      "title": "🌱 Streak actuel",
+      "caption_one": "jour d'affilée",
+      "caption_other": "jours d'affilée",
+      "caption_many": "jours d'affilée"
+    }
+  },
+  "topLocations": "📍 Lieux les plus visités",
+  "topClasses": "🦅 Classes préférées",
+  "perfectPair": {
+    "title": "💞 La paire parfaite",
+    "common_one": "{{species}} · {{count}} pays en commun",
+    "common_other": "{{species}} · {{count}} pays en commun",
+    "common_many": "{{species}} · {{count}} de pays en commun"
+  },
+  "monthly": {
+    "title": "📈 Activité mensuelle",
+    "bar": "{{month}} : {{photos}}"
+  },
+  "share": {
+    "button": "📤 Partager mon Recap",
+    "title": "Mon Recap {{year}}",
+    "text": "Découvre mon bilan {{year}} sur Speciarium ! 🐦\n{{photos}}, {{days}} de streak... Es-tu meilleur que moi ?",
+    "copied": "Lien copié dans le presse-papiers !",
+    "failed": "Copie impossible, voici ton lien : {{url}}"
+  },
+  "loadError": "Impossible de charger le récap.",
+  "notFound": "Ce récap n'existe pas ou son lien a été renouvelé."
+}

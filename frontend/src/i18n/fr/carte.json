@@ -1,0 +1,11 @@
+{
+  "zoomIn": "Zoomer",
+  "zoomOut": "Dézoomer",
+  "title": "Atlas de la collection",
+  "summary": "{{photos}} · {{places}}",
+  "focus": {
+    "label": "Espèce",
+    "summary": "{{photos}} sur {{places}}",
+    "clear": "retirer le filtre espèce"
+  }
+}

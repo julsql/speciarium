@@ -13,3 +13,20 @@ class UploadAction(models.Model):
     images_uploaded = models.PositiveIntegerField(default=0)
     images_deleted = models.PositiveIntegerField(default=0)
     images_changed = models.PositiveIntegerField(default=0)
+
+    # Suivi de l'upload asynchrone (backend Quarkus). « done » par défaut :
+    # l'upload synchrone de Django est terminé quand la requête répond.
+    STATUS_CHOICES = [
+        ("running", "En cours"),
+        ("finalizing", "Finalisation"),
+        ("done", "Terminé"),
+        ("failed", "Échec"),
+        ("cancelling", "Annulation"),
+        ("cancelled", "Annulé"),
+    ]
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="done", db_default="done")
+    total = models.PositiveIntegerField(default=0, db_default=0)
+    processed = models.PositiveIntegerField(default=0, db_default=0)
+    failed = models.PositiveIntegerField(default=0, db_default=0)
+    # liste JSON [{"path": ..., "message": ...}] (texte pour rester lisible par les deux stacks)
+    errors = models.TextField(default="[]", db_default="[]", blank=True)

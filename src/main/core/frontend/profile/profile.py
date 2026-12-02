@@ -276,7 +276,7 @@ class ProfileView:
             )
         ).order_by('special_order', 'created_at')
         all_map_tiles = MapTiles.objects.all()
-        all_themes = Theme.objects.all()
+        all_themes = Theme.objects.exclude(name='dark')
 
         current_collection = user.current_collection
         if current_collection:

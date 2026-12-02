@@ -1,0 +1,42 @@
+{
+  "columns": {
+    "photo": "Photo",
+    "latin": "Nom latin",
+    "french": "Nom vernaculaire",
+    "kingdom": "Règne",
+    "class": "Classe",
+    "order": "Ordre",
+    "family": "Famille",
+    "genus": "Genre",
+    "continent": "Continent",
+    "country": "Pays",
+    "region": "Région",
+    "year": "Année",
+    "date": "Dates",
+    "n": "Photos"
+  },
+  "title": "Mes espèces",
+  "groupedBy": "Groupé par {{groupBy}}",
+  "valueCount_one": "{{count}} valeur",
+  "valueCount_other": "{{count}} valeurs",
+  "columnsButton": "colonnes",
+  "columnsMenu": {
+    "title": "Colonnes visibles"
+  },
+  "empty": "Aucune espèce trouvée.",
+  "pagination": {
+    "perPage": "par page",
+    "page": "Page {{page}} / {{total}}"
+  },
+  "details": {
+    "selected": "Espèce sélectionnée",
+    "viewOnMap": "Voir sur la carte",
+    "placeholder": "Cliquez sur une espèce pour la voir.",
+    "comments": "Commentaires"
+  },
+  "grouped": {
+    "noResult": "Aucun résultat.",
+    "total": "Total"
+  },
+  "valueCount_many": "{{count}} de valeurs"
+}

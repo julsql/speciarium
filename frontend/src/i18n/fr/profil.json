@@ -1,0 +1,98 @@
+{
+  "myRecap": "Mon récap {{year}}",
+  "logout": "Déconnexion",
+  "stats": {
+    "species": "Espèces",
+    "photographs": "Photographies",
+    "countries": "Pays parcourus",
+    "memberSince": "Membre depuis"
+  },
+  "recentActivity": {
+    "title": "Activité récente",
+    "empty": "Aucun upload pour le moment.",
+    "added_one": "<strong>{{count}}</strong> ajoutée",
+    "added_other": "<strong>{{count}}</strong> ajoutées",
+    "changed_one": ", <strong>{{count}}</strong> modifiée",
+    "changed_other": ", <strong>{{count}}</strong> modifiées",
+    "deleted_one": ", <strong>{{count}}</strong> supprimée",
+    "deleted_other": ", <strong>{{count}}</strong> supprimées",
+    "target": " à <collection>©{{collection}}</collection>",
+    "added_many": "<strong>{{count}}</strong> ajoutées",
+    "changed_many": ", <strong>{{count}}</strong> modifiées",
+    "deleted_many": ", <strong>{{count}}</strong> supprimées",
+    "period": "3 derniers mois",
+    "showAll_one": "Voir tout ({{count}} import)",
+    "showAll_many": "Voir tout ({{count}} d'imports)",
+    "showAll_other": "Voir tout ({{count}} imports)",
+    "showLess": "Réduire"
+  },
+  "classes": {
+    "title": "Répartition par classe",
+    "unclassified": "Non classé",
+    "empty": "Aucune donnée.",
+    "showAll_one": "Voir tout ({{count}} classe)",
+    "showAll_many": "Voir tout ({{count}} de classes)",
+    "showAll_other": "Voir tout ({{count}} classes)",
+    "showLess": "Réduire"
+  },
+  "pickers": {
+    "theme": "Thème",
+    "mapTiles": "Fond de carte"
+  },
+  "themes": {
+    "default": {
+      "label": "Clair",
+      "description": "Papier ancien et encre sépia"
+    },
+    "dark": {
+      "label": "Sombre",
+      "description": "Encre claire sur fond nuit"
+    }
+  },
+  "mapTiles": {
+    "default": {
+      "label": "Standard",
+      "description": "Fond OpenStreetMap"
+    },
+    "fr": {
+      "label": "En français",
+      "description": "Noms de lieux en français"
+    }
+  },
+  "account": {
+    "title": "Paramètres du compte",
+    "update": "Mettre à jour",
+    "username": {
+      "label": "Nom d'utilisateur ({{username}})",
+      "placeholder": "nouveau pseudo",
+      "success": "Pseudo mis à jour."
+    },
+    "email": {
+      "label": "Email ({{email}})",
+      "placeholder": "nouvel email",
+      "success": "Email mis à jour."
+    },
+    "password": {
+      "label": "Changer le mot de passe",
+      "current": "mot de passe actuel",
+      "new": "nouveau (min 8 caractères)",
+      "confirmation": "confirmation",
+      "submit": "Changer le mot de passe",
+      "mismatch": "Les mots de passe ne correspondent pas.",
+      "success": "Mot de passe mis à jour."
+    },
+    "errors": {
+      "usernameTaken": "Nom déjà pris.",
+      "emailTaken": "Email déjà utilisé.",
+      "wrongPassword": "Mot de passe incorrect.",
+      "generic": "Erreur."
+    },
+    "danger": {
+      "title": "Zone dangereuse",
+      "delete": "Supprimer mon compte",
+      "password": "mot de passe",
+      "confirmPrompt": "Suppression définitive ?",
+      "confirm": "Confirmer la suppression"
+    }
+  }
+}

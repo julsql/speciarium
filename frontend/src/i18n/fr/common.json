@@ -1,0 +1,24 @@
+{
+  "loading": "chargement…",
+  "error": "Une erreur est survenue.",
+  "cancel": "Annuler",
+  "close": "Fermer",
+  "count": {
+    "photo_one": "{{count}} photo",
+    "photo_other": "{{count}} photos",
+    "photography_one": "{{count}} photographie",
+    "photography_other": "{{count}} photographies",
+    "species_one": "{{count}} espèce",
+    "species_other": "{{count}} espèces",
+    "place_one": "{{count}} lieu",
+    "place_other": "{{count}} lieux",
+    "day_one": "{{count}} jour",
+    "day_other": "{{count}} jours",
+    "species_many": "{{count}} d'espèces",
+    "photo_many": "{{count}} de photos",
+    "place_many": "{{count}} de lieux",
+    "photography_many": "{{count}} de photographies",
+    "day_many": "{{count}} de jours"
+  },
+  "dateTime": "{{date}} à {{hours}}h{{minutes}}"
+}
