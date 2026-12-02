@@ -20,19 +20,19 @@
     <div class="stat-card">
       <h3>📸 Photos Ajoutées</h3>
       <div class="number">{{ total_photos }}</div>
-      <div class="subtext">photos cette année</div>
+      <div class="subtext">photo{{ total_photos|fr_pluralize }} cette année</div>
     </div>
 
     <div class="stat-card">
       <h3>🔥 Meilleur Streak</h3>
       <div class="number">{{ longest_streak }}</div>
-      <div class="subtext">jours consécutifs</div>
+      <div class="subtext">jour{{ longest_streak|fr_pluralize }} consécutif{{ longest_streak|fr_pluralize }}</div>
     </div>
 
     <div class="stat-card">
       <h3>🌱 Streak Actuel</h3>
       <div class="number">{{ current_streak }}</div>
-      <div class="subtext">jours d'affilée</div>
+      <div class="subtext">jour{{ current_streak|fr_pluralize }} d'affilée</div>
     </div>
   </div>
 
@@ -44,7 +44,7 @@
     <div class="list-item">
       <div class="list-item-rank">#{{ forloop.counter }}</div>
       <div class="list-item-name">{{ location.location_name|default:"Non spécifié" }}</div>
-      <div class="list-item-count">{{ location.count }} photos</div>
+      <div class="list-item-count">{{ location.count }} photo{{ location.count|fr_pluralize }}</div>
     </div>
     {% endfor %}
   </div>
@@ -58,7 +58,7 @@
     <div class="list-item">
       <div class="list-item-rank">#{{ forloop.counter }}</div>
       <div class="list-item-name">{{ class_entry.specie__class_field }}</div>
-      <div class="list-item-count">{{ class_entry.count }} photos</div>
+      <div class="list-item-count">{{ class_entry.count }} photo{{ class_entry.count|fr_pluralize }}</div>
     </div>
     {% endfor %}
   </div>
@@ -69,7 +69,7 @@
   <div class="stat-card">
     <h3>💞 La paire parfaite</h3>
     <div class="number">@{{ top_common_user.username }}</div>
-    <div class="subtext">{{ top_common_user.common_species_count }} espèces · {{ top_common_user.common_countries_count }} pays en commun</div>
+    <div class="subtext">{{ top_common_user.common_species_count }} espèce{{ top_common_user.common_species_count|fr_pluralize }} · {{ top_common_user.common_countries_count }} pays en commun</div>
   </div>
   {% endif %}
 
@@ -102,7 +102,7 @@
     const btn = document.getElementById("share-recap-btn");
     const feedback = document.getElementById("share-recap-feedback");
     const url = "{{ share_url|escapejs }}";
-    const text = `Découvre mon bilan {{ year }} sur Speciarium ! 🐦\n{{ total_photos }} photos, {{ longest_streak }} jours de streak... Es-tu meilleur que moi ?`;
+    const text = `Découvre mon bilan {{ year }} sur Speciarium ! 🐦\n{{ total_photos }} photo{{ total_photos|fr_pluralize }}, {{ longest_streak }} jour{{ longest_streak|fr_pluralize }} de streak... Es-tu meilleur que moi ?`;
     const data = { title: "Mon Recap {{ year }}", text: text, url: url };
 
     function copyFallback(value) {

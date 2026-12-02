@@ -63,6 +63,15 @@ def month_name(month_number):
     except (ValueError, IndexError):
         return ""
 
+@register.filter
+def fr_pluralize(value, suffix="s"):
+    """Suffixe pluriel à la française : 0 et 1 restent au singulier."""
+    try:
+        return suffix if abs(float(value)) >= 2 else ""
+    except (TypeError, ValueError):
+        return ""
+
+
 def format_french_date(value):
     """Formate une date au format français jj/mm/aaaa."""
     if not value:
