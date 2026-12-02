@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Tokens } from '../design/tokens';
+import { useRetrospectiveSeason } from '../hooks/useRetrospectiveSeason';
 import { CornerFlourish, Divider, InkButton, CatalogTag } from '../components/atoms';
 import { Collections } from '../api/collections';
+import { apiErrorMessage } from '../api/client';
+import { CollectionsPanel } from '../components/CollectionsPanel';
 import { Themes, MapTiles } from '../api/themes';
 import { Profile } from '../api/profile';
 import { Species } from '../api/species';
@@ -19,6 +22,7 @@ export function PageProfil() {
   const { dataVersion } = useBackgroundUpload();
   const { isCompact, isMobile } = useViewport();
   const navigate = useNavigate();
+  const season = useRetrospectiveSeason();
   const [collections, setCollections] = useState<CollectionDto[]>([]);
   const [themes, setThemes] = useState<ThemeDto[]>([]);
   const [mapTiles, setMapTiles] = useState<MapTilesDto[]>([]);
@@ -93,6 +97,12 @@ export function PageProfil() {
             </div>
           </div>
           <div style={{ flex: 1 }} />
+          {season?.inSeason && (
+            <InkButton icon="🎉" onClick={() => navigate('/recap')}
+              style={{ background: Tokens.forest, marginRight: 8 }}>
+              Mon récap {season.year}
+            </InkButton>
+          )}
           <InkButton variant="outline" icon="↩"
             onClick={() => logout().then(() => navigate('/login'))}>
             Déconnexion
@@ -117,7 +127,7 @@ export function PageProfil() {
           gap: 24, marginBottom: 32,
         }}>
           <CollectionsPanel collections={collections} currentId={user?.currentCollectionId}
-            ownerId={user?.id} onChange={reloadCollections} onSelect={async (id) => {
+            ownerId={user?.id} readOnly={user?.isDemo} onChange={reloadCollections} onSelect={async (id) => {
               await Collections.select(id); await refresh();
             }} />
 
@@ -250,117 +260,6 @@ function SectionTitle({ children, style = {} }: { children: React.ReactNode; sty
   );
 }
 
-function CollectionsPanel({ collections, currentId, ownerId, onChange, onSelect }: {
-  collections: CollectionDto[];
-  currentId?: number | null;
-  ownerId?: number;
-  onChange: () => void;
-  onSelect: (id: number) => Promise<void>;
-}) {
-  const mine = collections.filter((c) => c.ownerId === ownerId);
-  const shared = collections.filter((c) => c.ownerId !== ownerId);
-
-  return (
-    <section>
-      <SectionTitle>Mes collections</SectionTitle>
-      <div style={{
-        background: Tokens.paperLight, border: `1px solid ${Tokens.inkLight}`, padding: 14,
-      }}>
-        {mine.length === 0 && (
-          <div style={{ fontStyle: 'italic', color: Tokens.inkMuted, fontSize: 13 }}>
-            Aucune collection à toi.
-          </div>
-        )}
-        {mine.map((c) => (
-          <CollectionRow key={c.id} c={c}
-            active={c.id === currentId}
-            owned
-            onSelect={() => onSelect(c.id)}
-            onChange={onChange} />
-        ))}
-        <button onClick={async () => {
-          const title = window.prompt('Nom de la nouvelle collection ?');
-          if (title) { await Collections.create(title); onChange(); }
-        }} style={{
-          width: '100%', padding: '8px', marginTop: 8,
-          background: 'transparent',
-          border: `1px dashed ${Tokens.inkMuted}`,
-          color: Tokens.inkMuted,
-          fontFamily: '"EB Garamond", serif', fontSize: 14,
-          fontStyle: 'italic', cursor: 'pointer',
-        }}>+ nouvelle collection</button>
-
-        {shared.length > 0 && (
-          <>
-            <Divider glyph="·" style={{ margin: '16px 0' }} />
-            <div style={{
-              fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase',
-              color: Tokens.inkMuted, marginBottom: 6,
-              fontFamily: '"Cormorant Garamond", serif',
-            }}>Partagées avec moi</div>
-            {shared.map((c) => (
-              <CollectionRow key={c.id} c={c}
-                active={c.id === currentId}
-                owned={false}
-                onSelect={() => onSelect(c.id)}
-                onChange={onChange} />
-            ))}
-          </>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function CollectionRow({ c, active, owned, onSelect, onChange }: {
-  c: CollectionDto;
-  active: boolean;
-  owned: boolean;
-  onSelect: () => void;
-  onChange: () => void;
-}) {
-  return (
-    <div style={{
-      display: 'flex', alignItems: 'center', gap: 10,
-      padding: '8px 0', borderBottom: `1px dotted ${Tokens.inkLight}`,
-      fontSize: 14,
-    }}>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontFamily: '"Cormorant Garamond", serif', fontWeight: active ? 700 : 500 }}>
-          {c.title}
-          {active && <span style={{ marginLeft: 8, fontSize: 10, color: Tokens.oxblood, letterSpacing: 1 }}>ACTIVE</span>}
-          {!owned && c.ownerUsername && (
-            <span style={{ marginLeft: 8, fontSize: 11, color: Tokens.inkMuted, fontStyle: 'italic' }}>
-              par @{c.ownerUsername}
-            </span>
-          )}
-        </div>
-        <div style={{ fontSize: 11.5, color: Tokens.inkMuted }}>
-          {c.speciesCount} espèces · {c.photoCount} photos
-        </div>
-      </div>
-      {!active && <ButtonLink onClick={onSelect}>Voir</ButtonLink>}
-      {owned && (
-        <>
-          <ButtonLink onClick={async () => {
-            const next = window.prompt('Nouveau nom ?', c.title);
-            if (next && next !== c.title) { await Collections.rename(c.id, next); onChange(); }
-          }}>Renommer</ButtonLink>
-          <ButtonLink onClick={async () => {
-            const username = window.prompt('Username à inviter ?');
-            if (username) { await Collections.share(c.id, username); onChange(); }
-          }}>Partager</ButtonLink>
-          {c.photoCount === 0 && (
-            <ButtonLink onClick={async () => {
-              if (window.confirm('Supprimer cette collection ?')) { await Collections.remove(c.id); onChange(); }
-            }}>Supprimer</ButtonLink>
-          )}
-        </>
-      )}
-    </div>
-  );
-}
-
 function ButtonLink({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
     <button onClick={onClick} style={{
@@ -426,7 +325,7 @@ function AccountSettings() {
       setMsg({ type: 'err', text: code === 'username_taken' ? 'Nom déjà pris.'
         : code === 'email_taken' ? 'Email déjà utilisé.'
         : code === 'wrong_password' ? 'Mot de passe incorrect.'
-        : code === 'password_too_short' ? 'Mot de passe trop court (min 8).'
+        : code === 'weak_password' ? e.payload.message
         : 'Erreur.' });
     }
   }
@@ -503,8 +402,7 @@ function AccountSettings() {
                   await Profile.deleteAccount(deletePwd);
                   navigate('/login');
                 } catch (e: any) {
-                  setMsg({ type: 'err', text: e?.payload?.error === 'wrong_password'
-                    ? 'Mot de passe incorrect.' : 'Erreur.' });
+                  setMsg({ type: 'err', text: apiErrorMessage(e, 'Erreur.') });
                 }
               }} style={{ ...smallBtn, color: Tokens.paperLight, background: Tokens.oxblood, borderColor: Tokens.oxblood }}>
                 Confirmer la suppression

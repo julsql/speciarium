@@ -3,6 +3,9 @@ package fr.speciarium.support;
 import fr.speciarium.model.AppUser;
 import fr.speciarium.model.Collection;
 import fr.speciarium.model.CollectionAccount;
+import fr.speciarium.model.Photo;
+import fr.speciarium.model.Species;
+import fr.speciarium.model.UploadAction;
 import fr.speciarium.security.DjangoPasswordHasher;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
@@ -10,6 +13,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.UUID;
 
@@ -35,6 +39,23 @@ public class TestData {
     }
 
     @Transactional
+    public AppUser demoUser() {
+        AppUser user = user("temoin");
+        AppUser.<AppUser>findById(user.id).isDemo = true;
+        return user;
+    }
+
+    /** Retire tous les accès de l'utilisateur (ses collections restent, sans lui). */
+    @Transactional
+    public AppUser withoutCollections(AppUser user) {
+        AppUser managed = AppUser.findById(user.id);
+        managed.currentCollection = null;
+        CollectionAccount.delete("user.id", user.id);
+        Collection.update("owner = null where owner.id = ?1", user.id);
+        return managed;
+    }
+
+    @Transactional
     public Collection collection(AppUser owner, String title) {
         AppUser managed = AppUser.findById(owner.id);
         Collection c = new Collection();
@@ -51,6 +72,49 @@ public class TestData {
         link.collection = Collection.findById(collection.id);
         link.user = AppUser.findById(user.id);
         link.persist();
+    }
+
+    /** Espèce de test : `taxo` = genre, famille, ordre, classe, règne. */
+    @Transactional
+    public Species species(String latin, String... taxo) {
+        Species s = Species.find("latinName", latin).firstResult();
+        if (s != null && taxo.length == 0) return s;
+        if (s == null) s = new Species();
+        s.latinName = latin;
+        s.genus = taxo.length > 0 ? taxo[0] : latin.split(" ")[0];
+        s.species = latin.split(" ")[1];
+        if (taxo.length > 1) s.family = taxo[1];
+        if (taxo.length > 2) s.orderField = taxo[2];
+        if (taxo.length > 3) s.classField = taxo[3];
+        if (taxo.length > 4) s.kingdom = taxo[4];
+        if (!s.isPersistent()) s.persist();
+        return s;
+    }
+
+    /** Ajoute une photo dans `collection`, uploadée par `uploader` à `uploadedAt`. */
+    @Transactional
+    public Photo photo(Collection collection, AppUser uploader, Species species,
+                       String country, String region, OffsetDateTime uploadedAt) {
+        UploadAction ua = new UploadAction();
+        ua.uploadId = UUID.randomUUID();
+        ua.user = AppUser.findById(uploader.id);
+        ua.collection = Collection.findById(collection.id);
+        ua.createdAt = uploadedAt;
+        ua.imagesUploaded = 1;
+        ua.persist();
+        Photo p = new Photo();
+        p.collection = ua.collection;
+        p.specie = Species.findById(species.id);
+        p.uploadAction = ua;
+        p.country = country;
+        p.region = region;
+        p.continent = "Europe";
+        String path = "/media/main/images/" + collection.id + "/small/" + ua.uploadId + ".jpg";
+        p.photo = path;
+        p.thumbnail = path.replace("/small/", "/vignettes/");
+        p.hash = ua.uploadId.toString();
+        p.persist();
+        return p;
     }
 
     /** Ouvre une session et renvoie la valeur du cookie. */

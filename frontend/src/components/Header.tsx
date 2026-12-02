@@ -9,6 +9,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { useViewport } from '../hooks/useViewport';
 import { HelpDialog } from './HelpDialog';
+import { frPlural } from '../lib/plural';
 
 const NAVS = [
   { to: '/especes', label: 'Mes espèces', short: 'Espèces', icon: '☘' },
@@ -51,6 +52,13 @@ export function Header({ user }: { user: UserDto | null }) {
   }, []);
 
   const unseenCount = notifs.filter((n) => !n.seen).length;
+
+  /** Marque une notification comme vue (au survol, comme sur l'ancien site). */
+  function markSeen(n: NotificationDto) {
+    if (n.seen) return;
+    setNotifs((list) => list.map((x) => (x.uploadId === n.uploadId ? { ...x, seen: true } : x)));
+    Notifications.markSeen(n.uploadId).catch(() => {});
+  }
   const currentCollection = collections.find((c) => c.id === user?.currentCollectionId);
   const ownsCollection = currentCollection && currentCollection.ownerId === user?.id;
 
@@ -171,11 +179,8 @@ export function Header({ user }: { user: UserDto | null }) {
                     }}>Pas de nouvelles notifications.</div>
                   )}
                   {notifs.map((n) => (
-                    <div key={n.uploadId} onClick={async () => {
-                      if (!n.seen) {
-                        await Notifications.markSeen(n.uploadId);
-                        setNotifs(notifs.map((x) => x.uploadId === n.uploadId ? { ...x, seen: true } : x));
-                      }
+                    <div key={n.uploadId} onMouseEnter={() => markSeen(n)} onClick={async () => {
+                      markSeen(n);
                       await Collections.select(n.collectionId);
                       await refresh();
                       navigate(`/photos?upload_action_id=${n.uploadId}`);
@@ -190,8 +195,9 @@ export function Header({ user }: { user: UserDto | null }) {
                         color: Tokens.inkMuted, letterSpacing: 0.5,
                       }}>{new Date(n.createdAt).toLocaleString('fr-FR')}</div>
                       <div>
-                        <strong>@{n.username}</strong> a ajouté {n.imagesUploaded} photo{n.imagesUploaded > 1 ? 's' : ''}
-                        {' '}à <em>©{n.collectionTitle}</em>
+                        <strong>@{n.username}</strong> a ajouté {n.imagesUploaded}{' '}
+                        {frPlural(n.imagesUploaded, 'nouvelle photo', 'nouvelles photos')}
+                        {' '}à <em>©{n.collectionTitle}</em>.
                       </div>
                     </div>
                   ))}
@@ -232,6 +238,14 @@ export function Header({ user }: { user: UserDto | null }) {
                     border: `1px solid ${Tokens.inkMuted}`,
                     boxShadow: '0 6px 20px rgba(0,0,0,0.15)',
                   }}>
+                    <button onClick={() => navigate('/profil')} style={{
+                      width: '100%', textAlign: 'left', padding: '8px 12px', cursor: 'pointer', fontSize: 14,
+                      background: 'transparent', border: 'none', fontFamily: 'inherit', color: Tokens.ink,
+                    }}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = Tokens.paperDark)}
+                      onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}>
+                      Voir mon profil
+                    </button>
                     <button onClick={() => logout().then(() => navigate('/login'))} style={{
                       width: '100%', textAlign: 'left',
                       padding: '8px 12px', cursor: 'pointer', fontSize: 14,

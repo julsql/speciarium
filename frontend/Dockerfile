@@ -1,9 +1,13 @@
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
-COPY package.json ./
-RUN npm install --no-audit --no-fund
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY tsconfig.json vite.config.ts index.html ./
+COPY public public
+COPY scripts scripts
 COPY src src
+ARG SITE_URL=https://speciarium.julsql.fr
+ENV SITE_URL=$SITE_URL
 RUN npm run build
 
 FROM nginx:alpine

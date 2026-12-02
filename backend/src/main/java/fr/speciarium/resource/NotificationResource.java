@@ -1,5 +1,7 @@
 package fr.speciarium.resource;
 
+import fr.speciarium.model.CollectionAccount;
+
 import fr.speciarium.model.AppUser;
 import fr.speciarium.model.UploadAction;
 import fr.speciarium.model.UploadSeen;
@@ -58,11 +60,16 @@ public class NotificationResource {
 
     @POST
     @Path("/{id}/seen")
+    @Consumes(MediaType.WILDCARD)
     @Transactional
     public Response markSeen(@PathParam("id") UUID id) {
         AppUser user = current.require();
         UploadAction action = UploadAction.findById(id);
-        if (action == null) throw new NotFoundException();
+        // Introuvable ou hors des collections de l'utilisateur : même réponse.
+        if (action == null || CollectionAccount.count("collection.id = ?1 and user.id = ?2",
+                action.collection.id, user.id) == 0) {
+            throw new NotFoundException();
+        }
         long existing = UploadSeen.count("upload.uploadId = ?1 and user.id = ?2", id, user.id);
         if (existing == 0) {
             UploadSeen s = new UploadSeen();

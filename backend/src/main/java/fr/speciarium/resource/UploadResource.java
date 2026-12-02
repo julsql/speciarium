@@ -56,7 +56,7 @@ public class UploadResource {
         } catch (IllegalArgumentException e) {
             return Response.status(400).entity(Map.of("error", "upload_id invalide")).build();
         }
-        Collection collection = collections.requireAccessible(user, collectionId);
+        Collection collection = collections.requireOwned(user, collectionId);
 
         LOG.infof("=== Upload reçu: collection=%d, uploadId=%s, user=%s, images=%d, metaJson=%d chars, deleteJson=%d chars",
             collectionId, uploadId, user.username,
@@ -67,7 +67,7 @@ public class UploadResource {
         try {
             uploadService.ensureUploadAction(uploadId, user.id, collection.id);
 
-            progress.broadcast("Début de la suppression des images");
+            progress.send(uploadId, "Début de la suppression des images");
             List<String> toDelete = parseStringList(imageToDeleteJson);
             var deletedOrigins = uploadService.deleteImages(toDelete, collection.id);
             if (!toDelete.isEmpty()) {
@@ -75,7 +75,7 @@ public class UploadResource {
                 updateCounters(uploadId, toDelete.size(), 0, 0);
             }
 
-            progress.broadcast("Début du traitement des images");
+            progress.send(uploadId, "Début du traitement des images");
             List<UploadService.ImageMeta> metas = parseMetadata(metadataJson);
             Set<String> existingHashes = collectExistingHashes(collection.id);
 
@@ -100,7 +100,7 @@ public class UploadResource {
                         String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
                         errors.add(meta.filepath() + " : " + msg);
                         LOG.errorf(e, "Échec traitement image %s", meta.filepath());
-                        progress.broadcast("Erreur sur " + meta.filepath() + " : " + msg);
+                        progress.send(uploadId, "Erreur sur " + meta.filepath() + " : " + msg);
                     }
                 }
             }
@@ -110,7 +110,7 @@ public class UploadResource {
             }
             uploadService.reassignRenameOrigins(uploadId, deletedOrigins);
 
-            progress.broadcast("Done");
+            progress.send(uploadId, "Done");
             LOG.infof("=== Upload OK: %d ajoutées, %d modifiées, %d supprimées, %d échouées",
                 uploaded, changed, toDelete.size(), failed);
 
@@ -126,7 +126,7 @@ public class UploadResource {
         } catch (Exception e) {
             LOG.errorf(e, "=== Upload KO (collection=%d, upload=%s): %s",
                 collectionId, uploadId, e.getMessage());
-            progress.broadcast("Erreur serveur : " + e.getMessage());
+            progress.send(uploadId, "Erreur serveur : " + e.getMessage());
             return Response.status(500)
                 .entity(Map.of("error", "server_error", "message",
                     e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()))

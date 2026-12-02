@@ -11,6 +11,7 @@ export interface PhotoQuery {
   region?: string;
   year?: number;
   species_id?: number;
+  upload_action_id?: string;
   page?: number;
   per_page?: number;
 }

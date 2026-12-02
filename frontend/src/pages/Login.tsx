@@ -28,9 +28,9 @@ export function PageLogin() {
 
   return (
     <Paper deep style={{
-      height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      height: '100%', overflowY: 'auto', display: 'flex', padding: 16,
     }}>
-      <DoubleFrame padding={36} style={{ width: 420, background: Tokens.paperLight }}>
+      <DoubleFrame padding={36} style={{ width: 420, maxWidth: '100%', margin: 'auto', background: Tokens.paperLight }}>
         <div style={{ textAlign: 'center', marginBottom: 16 }}>
           <Logo size="md" />
         </div>
@@ -65,6 +65,7 @@ export function PageLogin() {
             style={{ background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
             mode démo
           </button>
+          <Link to="/forgot-password" style={{ color: Tokens.inkMuted }}>mot de passe oublié ?</Link>
           <Link to="/signup" style={{ color: Tokens.inkMuted }}>créer un compte →</Link>
         </div>
       </DoubleFrame>

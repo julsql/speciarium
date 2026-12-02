@@ -54,3 +54,9 @@ input, textarea, select {
   text-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
 }
 .leaflet-tooltip.cluster-count::before { display: none !important; }
+
+/* Confine les z-index internes de Leaflet (400–1000) à chaque carte :
+   sans ça, les calques passent au-dessus des menus du header. */
+.leaflet-container {
+  isolation: isolate;
+}

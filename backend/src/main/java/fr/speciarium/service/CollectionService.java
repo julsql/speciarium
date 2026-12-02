@@ -1,5 +1,6 @@
 package fr.speciarium.service;
 
+import fr.speciarium.common.ApiError;
 import fr.speciarium.model.AppUser;
 import fr.speciarium.model.Collection;
 import fr.speciarium.model.CollectionAccount;
@@ -10,16 +11,43 @@ import jakarta.ws.rs.NotFoundException;
 @ApplicationScoped
 public class CollectionService {
 
+    /**
+     * Collection fictive (jamais persistée) pour un utilisateur sans aucune
+     * collection : les requêtes filtrées dessus renvoient des listes vides.
+     */
+    public static final Collection NONE = new Collection();
+
+    static {
+        NONE.id = -1L;
+        NONE.title = "";
+    }
+
     public Collection requireAccessible(AppUser user, Long collectionId) {
-        Collection c = Collection.findById(collectionId);
+        Collection c = collectionId == null ? null : Collection.findById(collectionId);
         if (c == null) throw new NotFoundException("collection");
-        boolean owner = c.owner != null && c.owner.id.equals(user.id);
-        long linked = CollectionAccount.count(
-            "collection.id = ?1 and user.id = ?2", collectionId, user.id);
-        if (!owner && linked == 0) {
+        if (!isOwner(user, c) && !isMember(user, c)) {
             throw new ForbiddenException("collection_not_accessible");
         }
         return c;
+    }
+
+    /** Collection dont `user` est propriétaire (les superutilisateurs passent). */
+    public Collection requireOwned(AppUser user, Long collectionId) {
+        Collection c = requireAccessible(user, collectionId);
+        if (!isOwner(user, c) && !user.isSuperuser) throw ApiError.notOwner();
+        return c;
+    }
+
+    public static void denyDemo(AppUser user) {
+        if (user.isDemo) throw ApiError.demo();
+    }
+
+    public static boolean isOwner(AppUser user, Collection c) {
+        return c.owner != null && c.owner.id.equals(user.id);
+    }
+
+    public static boolean isMember(AppUser user, Collection c) {
+        return CollectionAccount.count("collection.id = ?1 and user.id = ?2", c.id, user.id) > 0;
     }
 
     public Collection requireActive(AppUser user) {
@@ -27,7 +55,6 @@ public class CollectionService {
         if (c != null) return c;
         // fallback : première collection liée
         CollectionAccount link = CollectionAccount.find("user.id", user.id).firstResult();
-        if (link == null) throw new NotFoundException("no_collection_for_user");
-        return link.collection;
+        return link != null ? link.collection : NONE;
     }
 }

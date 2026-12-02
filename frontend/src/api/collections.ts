@@ -10,4 +10,8 @@ export const Collections = {
   remove: (id: number) => api.del(`/api/collections/${id}`),
   share: (collectionId: number, username: string) =>
     api.post<void>('/api/collections/share', { collectionId, username }),
+  removeMember: (collectionId: number, username: string) =>
+    api.del(`/api/collections/${collectionId}/members/${encodeURIComponent(username)}`),
+  clean: (collectionId: number) =>
+    api.post<{ photoRowDelete: number; fileDelete: number }>(`/api/collections/${collectionId}/clean`),
 };

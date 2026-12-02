@@ -1,5 +1,10 @@
 package fr.speciarium.resource;
 
+import fr.speciarium.account.AccountDeletionService;
+import fr.speciarium.service.CollectionService;
+
+import fr.speciarium.security.PasswordPolicy;
+
 import fr.speciarium.model.AppUser;
 import fr.speciarium.model.UploadAction;
 import fr.speciarium.security.CurrentUser;
@@ -24,6 +29,7 @@ public class ProfileResource {
     @Inject CurrentUser current;
     @Inject DjangoPasswordHasher hasher;
     @Inject SessionStore sessions;
+    @Inject AccountDeletionService accounts;
 
     public static class UsernameRequest { public String username; }
     public static class EmailRequest { public String email; }
@@ -60,7 +66,8 @@ public class ProfileResource {
     @Path("/username")
     @Transactional
     public Response updateUsername(UsernameRequest req) {
-        AppUser user = current.require();
+        AppUser user = current.requireManaged();
+        CollectionService.denyDemo(user);
         if (req.username == null || req.username.isBlank()) {
             return Response.status(400).entity(Map.of("error", "username_required")).build();
         }
@@ -76,7 +83,8 @@ public class ProfileResource {
     @Path("/email")
     @Transactional
     public Response updateEmail(EmailRequest req) {
-        AppUser user = current.require();
+        AppUser user = current.requireManaged();
+        CollectionService.denyDemo(user);
         if (req.email == null || req.email.isBlank()) {
             return Response.status(400).entity(Map.of("error", "email_required")).build();
         }
@@ -92,12 +100,14 @@ public class ProfileResource {
     @Path("/password")
     @Transactional
     public Response updatePassword(PasswordRequest req) {
-        AppUser user = current.require();
+        AppUser user = current.requireManaged();
+        CollectionService.denyDemo(user);
         if (!hasher.verify(req.oldPassword, user.password)) {
             return Response.status(400).entity(Map.of("error", "wrong_password")).build();
         }
-        if (req.newPassword == null || req.newPassword.length() < 8) {
-            return Response.status(400).entity(Map.of("error", "password_too_short")).build();
+        String problem = PasswordPolicy.validate(req.newPassword, user.username);
+        if (problem != null) {
+            return Response.status(400).entity(Map.of("error", "weak_password", "message", problem)).build();
         }
         user.password = hasher.hash(req.newPassword);
         return Response.noContent().build();
@@ -105,15 +115,15 @@ public class ProfileResource {
 
     @POST
     @Path("/delete")
-    @Transactional
     public Response deleteAccount(DeleteRequest req) {
         AppUser user = current.require();
-        if (!hasher.verify(req.password, user.password)) {
-            return Response.status(400).entity(Map.of("error", "wrong_password")).build();
+        CollectionService.denyDemo(user);
+        if (req == null || !hasher.verify(req.password, user.password)) {
+            return Response.status(400).entity(Map.of("error", "wrong_password",
+                "message", "Mot de passe incorrect. Le compte n'a pas été supprimé.")).build();
         }
-        Long uid = user.id;
         if (current.getToken() != null) sessions.destroy(current.getToken());
-        AppUser.deleteById(uid);
+        accounts.deleteWithMedia(user.id);
         return Response.noContent().build();
     }
 }

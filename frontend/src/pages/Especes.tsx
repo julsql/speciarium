@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Tokens } from '../design/tokens';
 import { Divider, IconBtn, InkButton, Latin } from '../components/atoms';
+import { EmptyCollection, hasNoSearchCriteria } from '../components/EmptyCollection';
 import { PhotoGrid, PhotoThumb } from '../components/PhotoThumb';
 import { Lightbox, LightboxData } from '../components/Lightbox';
 import { ResponsiveSidebar } from '../components/ResponsiveSidebar';
@@ -297,7 +298,7 @@ export function PageEspeces() {
                   {rows.length === 0 && !loading && (
                     <tr><td colSpan={Object.values(visible).filter(Boolean).length} style={{
                       padding: 30, textAlign: 'center', fontStyle: 'italic', color: Tokens.inkMuted,
-                    }}>Aucune espèce trouvée.</td></tr>
+                    }}>{hasNoSearchCriteria(filters) ? <EmptyCollection /> : 'Aucune espèce trouvée.'}</td></tr>
                   )}
                 </tbody>
               </table>

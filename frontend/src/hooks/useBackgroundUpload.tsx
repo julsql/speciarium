@@ -1,3 +1,4 @@
+import { Collections } from '../api/collections';
 import { createContext, ReactNode, useCallback, useContext, useRef, useState } from 'react';
 import { Photos } from '../api/photos';
 
@@ -169,11 +170,9 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
     const { files, metadata, toDelete } = pending;
 
     const uploadId = crypto.randomUUID();
-    const wsHost = window.location.host.includes('5173')
-      ? 'localhost:8000'
-      : window.location.host;
     const wsProto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${wsProto}://${wsHost}/ws/progress`);
+    // Même origine (proxy Vite en dev, nginx en prod) ; canal propre à cet upload.
+    const ws = new WebSocket(`${wsProto}://${window.location.host}/ws/progress/${uploadId}`);
     let chunkBase = 0;
     let lastIndex = 0;
     let finished = false;
@@ -234,6 +233,8 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
           throw new Error(msg);
         }
       }
+      // Réconcilie fichiers et base (port du `clean` appelé par l'ancien front).
+      await Collections.clean(collectionId).catch((err) => console.warn('Nettoyage impossible', err));
       markDone(false);
     } catch (e: any) {
       console.error('Upload échoué', e);

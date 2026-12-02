@@ -12,6 +12,10 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - MEDIA_ROOT=/app/media
+      - SECRET_KEY=${SECRET_KEY}
+      - SITE_URL=${SITE_URL:-https://speciarium.julsql.fr}
+      - EMAIL_HOST_USER=${EMAIL_HOST_USER}
+      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD}
     volumes:
       - ./src/media:/app/media
     depends_on:
@@ -23,6 +27,8 @@ services:
   frontend:
     build:
       context: ./frontend
+      args:
+        SITE_URL: ${SITE_URL:-https://speciarium.julsql.fr}
     container_name: speciarium-frontend
     ports:
       - "8003:80"

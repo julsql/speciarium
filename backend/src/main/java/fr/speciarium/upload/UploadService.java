@@ -165,7 +165,7 @@ public class UploadService {
 
         boolean isNew = !existingHashes.contains(hash);
         LOG.infof("[%d] image traitée: %s (nouvelle=%s)", index, meta.filepath(), isNew);
-        progress.broadcastNumber(index + 1);
+        progress.sendNumber(uploadId, index + 1);
         return isNew;
     }
 

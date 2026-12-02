@@ -12,7 +12,8 @@ speciarium/
 └── docker-compose.yml
 ```
 
-- **Base de données** : Postgres 15, schéma Django préservé (mode JPA `validate`).
+- **Base de données** : Postgres 18, schéma Django préservé (mode JPA `validate`).
+  Les migrations Django restent la source de vérité du schéma.
   Les nouvelles entités JPA dans `backend/src/main/java/fr/speciarium/model/`
   pointent sur les tables `main_*` existantes.
 - **Hash de mot de passe** : `pbkdf2_sha256$<iter>$<salt>$<hash>` — compatible
@@ -40,8 +41,22 @@ speciarium/
 | `POST /api/collections/{id}/select` | définir la collection courante |
 | `GET /api/filter-options?field=` | options filtrées (port de `get_filtered_options`) |
 | `POST /api/upload-images/{collectionId}` | multipart : `images[]`, `metadata`, `imageToDelete`, `upload_id` |
+| `PATCH /api/collections/{id}` | renommer (propriétaire) |
+| `DELETE /api/collections/{id}` | supprimer (vide, pas la dernière) |
+| `POST /api/collections/share` | ajouter un spectateur (propriétaire) |
+| `DELETE /api/collections/{id}/members/{username}` | retirer un spectateur |
+| `POST /api/collections/{id}/clean` | réconcilier fichiers et base (après upload) |
+| `GET /api/retrospective` | récap de l'année (session) |
+| `GET /api/retrospective/season` | saison du récap (1er déc. → 1er janv.) |
+| `GET /api/retrospective/shared/{token}` | récap public partagé |
+| `POST /api/retrospective/regenerate` | nouveau lien de partage |
+| `POST /api/auth/password-reset` | envoi du lien de réinitialisation |
+| `GET/POST /api/auth/password-reset/{uid}/{token}` | vérifier / définir le mot de passe |
 | `GET /media/{path}` | fichiers médias |
-| `WS  /ws/progress` | progression de l'upload |
+| `WS  /ws/progress/{uploadId}` | progression d'un upload (canal propre à l'upload) |
+
+Règles de droits (portées de Django) : le compte témoin est en lecture seule ;
+upload, renommage, partage, retrait et nettoyage sont réservés au propriétaire.
 
 ### Upload — logique préservée
 
@@ -74,7 +89,10 @@ micro-service Python séparé invoqué via REST.
   - `Lightbox` (raccourcis clavier ←/→/Esc, thumbs strip, `MiniLocator`)
   - `MiniLocator` (mini-globe orthographique SVG centré sur les coordonnées)
 - Pages :
-  - `/login`, `/signup`
+  - `/` — landing publique, pré-rendue au build pour le SEO
+  - `/login`, `/signup`, `/forgot-password`, `/reset-password/:uid/:token`
+  - `/recap` — rétrospective ; `/profile/retrospective/:token` — récap public
+    (même URL que les liens partagés depuis Django)
   - `/especes` — table + sidebar filtres + panneau droit (photos + bouton Carte)
   - `/photos` — mur groupé (Année/Espèce/Lieu), 3 tailles, lightbox
   - `/carte` — fond parchemin sépia + pins de cluster + callout + rose des vents
@@ -91,13 +109,30 @@ profil serveur (champ JSON sur `AppUser`).
 # 1. Postgres + Redis
 docker compose up postgres redis
 
-# 2. Backend
+# 2. Backend (port 8000 par défaut ; -Dquarkus.http.port=8080 si Django tourne)
 cd backend && mvn quarkus:dev
 
 # 3. Frontend
 cd frontend && npm install && npm run dev
-# → http://localhost:5173 (proxy /api, /media, /ws vers :8000)
+# → http://localhost:5173 (proxy /api, /media, /ws vers BACKEND_URL, défaut :8000)
 ```
+
+## Tests
+
+```bash
+cd backend && mvn test     # JUnit + @QuarkusTest (Postgres/Redis éphémères via Docker)
+cd frontend && npm test    # Vitest + Testing Library
+```
+
+Les tests d'intégration démarrent un Postgres initialisé avec
+`backend/src/test/resources/schema.sql`. Après une migration Django :
+`backend/scripts/dump-test-schema.sh` (base locale `docker compose` démarrée).
+
+## SEO
+
+`npm run build` pré-rend la landing (`/`) et génère `login/`, `signup/`,
+`robots.txt`, `sitemap.xml` (URL du site : variable `SITE_URL`). Les routes
+privées sont servies par `spa.html` (noindex) via nginx.
 
 ## Lancement production
 
@@ -108,11 +143,8 @@ docker compose up -d --build
 
 ## Reste à faire
 
-- Notifications temps réel (sessions Django Channels → broadcast d'événements
-  via Redis pub/sub vers WebSocket Quarkus).
-- Rétrospective annuelle (`get_year_retrospective` Django) à porter.
-- Phylogénie (`ete3`) : décision séparée (micro-service Python ou bibliothèque
-  Java équivalente — à valider produit).
-- Reset password : email transactionnel (Quarkus Mailer).
-- Tests d'intégration sur l'upload (REST Assured + DB éphémère).
+- Administration : l'admin Django (`/admin/`) n'a pas d'équivalent ; garder
+  Django pour l'admin pendant la transition ou en écrire une.
+- Thèmes : la sélection est stockée mais le design « Cabinet » n'applique pas
+  encore les feuilles de style des thèmes Django.
 - Suppression du dossier `src/` Django une fois la bascule validée.

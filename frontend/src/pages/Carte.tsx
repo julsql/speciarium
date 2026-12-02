@@ -1,3 +1,4 @@
+import { countLabel } from '../lib/plural';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -44,8 +45,10 @@ export function PageCarte() {
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     const map = L.map(containerRef.current, {
-      worldCopyJump: true, preferCanvas: true,
+      worldCopyJump: true, preferCanvas: true, zoomControl: false,
     }).setView([20, 0], 2);
+    // En haut à gauche, le zoom recouvrirait l'encart du titre.
+    L.control.zoom({ position: 'bottomright', zoomInTitle: 'Zoomer', zoomOutTitle: 'Dézoomer' }).addTo(map);
     L.tileLayer(user?.mapTilesServer || DEFAULT_TILES, {
       attribution: DEFAULT_ATTRIBUTION,
     }).addTo(map);
@@ -150,7 +153,9 @@ export function PageCarte() {
     <div style={{ flex: 1, display: 'flex', minHeight: 0, height: '100%' }}>
       <ResponsiveSidebar showGroupBy={false} />
 
-      <main style={{ flex: 1, position: 'relative' }}>
+      {/* isolation : les z-index de Leaflet (400–1000) restent confinés à la carte
+          et ne passent plus au-dessus des menus du header. */}
+      <main style={{ flex: 1, position: 'relative', isolation: 'isolate' }}>
         <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} />
 
         <div style={{
@@ -175,7 +180,7 @@ export function PageCarte() {
               )}
               <div style={{
                 fontSize: 12, color: Tokens.inkMuted, fontStyle: 'italic', marginTop: 4,
-              }}>{photos.length} photographies sur {clusters.length} lieu{clusters.length > 1 ? 'x' : ''}</div>
+              }}>{countLabel(photos.length, 'photographie')} sur {countLabel(clusters.length, 'lieu', 'lieux')}</div>
               <button onClick={clearSpeciesFilter} style={{
                 marginTop: 8,
                 background: 'transparent', border: 'none', padding: 0,
@@ -188,7 +193,7 @@ export function PageCarte() {
               <div style={{ fontSize: 18, fontWeight: 600 }}>Atlas de la collection</div>
               <div style={{
                 fontSize: 12, color: Tokens.inkMuted, fontStyle: 'italic',
-              }}>{photos.length} photographies · {clusters.length} lieu{clusters.length > 1 ? 'x' : ''}</div>
+              }}>{countLabel(photos.length, 'photographie')} · {countLabel(clusters.length, 'lieu', 'lieux')}</div>
             </>
           )}
         </div>

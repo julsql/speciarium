@@ -19,6 +19,13 @@ async function request<T>(input: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+/** Message d'erreur lisible renvoyé par l'API (`{ error, message }`). */
+export function apiErrorMessage(e: unknown, fallback = 'Une erreur est survenue.'): string {
+  const payload = (e as { payload?: { message?: unknown; error?: unknown } })?.payload;
+  if (payload && typeof payload.message === 'string') return payload.message;
+  return fallback;
+}
+
 type QueryParams = Record<string, unknown> | object;
 
 export const api = {

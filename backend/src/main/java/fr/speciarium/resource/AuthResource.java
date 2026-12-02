@@ -1,5 +1,7 @@
 package fr.speciarium.resource;
 
+import fr.speciarium.security.PasswordPolicy;
+
 import fr.speciarium.dto.UserDto;
 import fr.speciarium.model.AppUser;
 import fr.speciarium.model.Collection;
@@ -59,6 +61,7 @@ public class AuthResource {
 
     @POST
     @Path("/demo")
+    @Consumes(MediaType.WILDCARD)
     @Transactional
     public Response demoLogin() {
         AppUser user = AppUser.find("isDemo", true).firstResult();
@@ -79,6 +82,10 @@ public class AuthResource {
             return Response.status(409).entity(Map.of("error", "email_taken")).build();
         }
 
+        String problem = PasswordPolicy.validate(req.password, req.username);
+        if (problem != null) {
+            return Response.status(400).entity(Map.of("error", "weak_password", "message", problem)).build();
+        }
         AppUser user = new AppUser();
         user.username = req.username;
         user.email = req.email;
@@ -88,7 +95,7 @@ public class AuthResource {
 
         // Création de la collection initiale (équivalent main/core/backend/create_user)
         Collection collection = new Collection();
-        collection.title = "Collection principale";
+        collection.title = "Collection de " + req.username;
         collection.owner = user;
         user.persist();
         collection.persist();
@@ -106,6 +113,7 @@ public class AuthResource {
 
     @POST
     @Path("/logout")
+    @Consumes(MediaType.WILDCARD)
     public Response logout() {
         if (current.getToken() != null) sessions.destroy(current.getToken());
         return clearCookieResponse();

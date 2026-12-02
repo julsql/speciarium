@@ -70,6 +70,8 @@ export interface CollectionDto {
   createdAt: string;
   photoCount: number;
   speciesCount: number;
+  /** Spectateurs (renseigné seulement pour le propriétaire). */
+  members: string[];
 }
 
 export interface ThemeDto {

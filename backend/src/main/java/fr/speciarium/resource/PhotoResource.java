@@ -35,6 +35,7 @@ public class PhotoResource {
         @QueryParam("start_date") String startDate,
         @QueryParam("end_date") String endDate,
         @QueryParam("species_id") Long speciesId,
+        @QueryParam("upload_action_id") java.util.UUID uploadActionId,
         @QueryParam("page") @DefaultValue("1") int page,
         @QueryParam("per_page") @DefaultValue("60") int perPage
     ) {
@@ -61,6 +62,7 @@ public class PhotoResource {
             catch (Exception ignored) {}
         }
         if (speciesId != null) { q.append(" and p.specie.id = :sid"); params.and("sid", speciesId); }
+        if (uploadActionId != null) { q.append(" and p.uploadAction.uploadId = :ua"); params.and("ua", uploadActionId); }
         q.append(" order by p.date desc nulls last, p.id desc");
 
         PanacheQuery<Photo> query = Photo.find(q.toString(), params);

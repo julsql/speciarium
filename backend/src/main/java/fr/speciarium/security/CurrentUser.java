@@ -44,6 +44,14 @@ public class CurrentUser implements ContainerRequestFilter {
         return user;
     }
 
+    /**
+     * Utilisateur rattaché à la transaction en cours : à utiliser pour toute
+     * modification (l'instance chargée par le filtre est détachée).
+     */
+    public AppUser requireManaged() {
+        return AppUser.findById(require().id);
+    }
+
     public AppUser get() {
         return user;
     }

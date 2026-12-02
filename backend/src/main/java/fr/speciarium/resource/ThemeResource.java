@@ -35,11 +35,10 @@ public class ThemeResource {
     @Path("/themes/{id}/select")
     @Transactional
     public Response selectTheme(@PathParam("id") Long id) {
-        AppUser user = current.require();
+        AppUser user = current.requireManaged();
         Theme t = Theme.findById(id);
         if (t == null) throw new NotFoundException();
         user.theme = t;
-        user.persist();
         return Response.noContent().build();
     }
 
@@ -57,11 +56,10 @@ public class ThemeResource {
     @Path("/map-tiles/{id}/select")
     @Transactional
     public Response selectMapTiles(@PathParam("id") Long id) {
-        AppUser user = current.require();
+        AppUser user = current.requireManaged();
         MapTiles m = MapTiles.findById(id);
         if (m == null) throw new NotFoundException();
         user.mapTiles = m;
-        user.persist();
         return Response.noContent().build();
     }
 }

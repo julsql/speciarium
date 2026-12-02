@@ -26,6 +26,7 @@ class AuthResourceTest {
 
         AppUser user = AppUser.findByUsername("nouvelle");
         assertNotNull(user.currentCollection);
+        assertEquals("Collection de nouvelle", user.currentCollection.title);
         assertEquals(11, user.retrospectiveShareToken.length());
     }
 

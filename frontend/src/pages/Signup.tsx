@@ -24,6 +24,7 @@ export function PageSignup() {
       const code = err?.payload?.error;
       setError(code === 'username_taken' ? 'Ce nom est déjà pris.'
         : code === 'email_taken' ? 'Cet email est déjà utilisé.'
+        : code === 'weak_password' ? err.payload.message
         : 'Inscription impossible.');
     } finally {
       setBusy(false);
@@ -32,9 +33,9 @@ export function PageSignup() {
 
   return (
     <Paper deep style={{
-      height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      height: '100%', overflowY: 'auto', display: 'flex', padding: 16,
     }}>
-      <DoubleFrame padding={36} style={{ width: 440, background: Tokens.paperLight }}>
+      <DoubleFrame padding={36} style={{ width: 440, maxWidth: '100%', margin: 'auto', background: Tokens.paperLight }}>
         <div style={{ textAlign: 'center', marginBottom: 16 }}>
           <Logo size="md" subtitle="Rejoindre le cabinet" />
         </div>

@@ -33,17 +33,19 @@ export function PagePhotos() {
     country: searchParams.get('country'),
     region: searchParams.get('region'),
     year: searchParams.get('year'),
+    upload: searchParams.get('upload_action_id'),
   });
 
   useEffect(() => {
     const q = {
       kingdom: searchParams.get('kingdom') || undefined,
-      class: searchParams.get('class_field') || undefined,
-      order: searchParams.get('order_field') || undefined,
+      class_field: searchParams.get('class_field') || undefined,
+      order_field: searchParams.get('order_field') || undefined,
       continent: searchParams.get('continent') || undefined,
       country: searchParams.get('country') || undefined,
       region: searchParams.get('region') || undefined,
       year: searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : undefined,
+      upload_action_id: searchParams.get('upload_action_id') || undefined,
     };
     Photos.list({ per_page: 2000, ...q }).then((r) => setItems(r.items));
   }, [filterKey, dataVersion]);
