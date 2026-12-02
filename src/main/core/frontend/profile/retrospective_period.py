@@ -3,6 +3,7 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 SITE_TZ = ZoneInfo("Europe/Paris")
+RETROSPECTIVE_URL_NAMES = {"retrospective", "retrospective_shared"}
 
 
 def today_local() -> date:
@@ -20,7 +21,16 @@ def retrospective_year(day: date) -> int:
 
 def retrospective_context(request) -> dict:
     today = today_local()
+    in_season = is_retrospective_season(today)
+    user = getattr(request, "user", None)
+    match = getattr(request, "resolver_match", None)
+    on_retrospective_page = bool(match and match.url_name in RETROSPECTIVE_URL_NAMES)
     return {
-        "show_retrospective_link": is_retrospective_season(today),
+        "show_retrospective_link": in_season,
+        "show_retrospective_banner": (
+            in_season
+            and bool(user and user.is_authenticated)
+            and not on_retrospective_page
+        ),
         "retrospective_year": retrospective_year(today),
     }

@@ -1,0 +1,76 @@
+.retrospective-banner {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1.5rem;
+    margin: 0 20px 20px;
+    padding: 1rem 3rem 1rem 1.5rem;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+    text-align: center;
+}
+
+.retrospective-banner[hidden] {
+    display: none;
+}
+
+.retrospective-banner__text {
+    font-size: 1.1rem;
+    color: #fff;
+}
+
+.retrospective-banner__text strong {
+    font-size: inherit;
+    color: inherit;
+}
+
+.retrospective-banner__cta {
+    padding: 0.5rem 1.25rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.15s ease;
+}
+
+.retrospective-banner__cta:hover {
+    transform: scale(1.05);
+}
+
+.retrospective-banner__cta:focus-visible,
+.retrospective-banner__close:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+.retrospective-banner__close {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    transform: translateY(-50%);
+    width: 2rem;
+    height: 2rem;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.retrospective-banner__close:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .retrospective-banner__cta {
+        transition: none;
+    }
+}

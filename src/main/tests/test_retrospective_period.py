@@ -75,6 +75,32 @@ class RetrospectiveLinkVisibilityTests(TestCase):
         response = self._profile_with_today(date(2026, 11, 30))
         self.assertNotContains(response, reverse("retrospective") + '"')
 
+    def test_banner_shown_in_december(self):
+        response = self._profile_with_today(date(2026, 12, 15))
+        self.assertContains(response, 'id="retrospective-banner"')
+        self.assertContains(response, "Ton récap 2026 est prêt")
+
+    def test_banner_hidden_outside_season(self):
+        response = self._profile_with_today(date(2026, 11, 30))
+        self.assertNotContains(response, 'id="retrospective-banner"')
+
+    def test_banner_hidden_on_retrospective_page(self):
+        with mock.patch(
+            "main.core.frontend.profile.retrospective_period.today_local",
+            return_value=date(2026, 12, 15),
+        ):
+            response = self.client.get(reverse("retrospective"))
+        self.assertNotContains(response, 'id="retrospective-banner"')
+
+    def test_banner_hidden_for_anonymous_users(self):
+        self.client.logout()
+        with mock.patch(
+            "main.core.frontend.profile.retrospective_period.today_local",
+            return_value=date(2026, 12, 15),
+        ):
+            response = self.client.get(reverse("retrospective_shared", args=[self.user.retrospective_share_token]))
+        self.assertNotContains(response, 'id="retrospective-banner"')
+
     def test_retrospective_page_targets_previous_year_on_january_first(self):
         with mock.patch(
             "main.core.frontend.profile.profile.today_local", return_value=date(2027, 1, 1)

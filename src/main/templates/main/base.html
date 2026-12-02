@@ -114,6 +114,28 @@
     {% endif %}
 </header>
 
+{% if show_retrospective_banner %}
+<link rel="stylesheet" href="{% static 'main/assets/styles/retrospective-banner.css' %}">
+<section class="retrospective-banner" id="retrospective-banner" aria-label="Récap {{ retrospective_year }}">
+    <p class="retrospective-banner__text">🎉 <strong>Ton récap {{ retrospective_year }} est prêt !</strong> Revis ton année naturaliste en photos, espèces et lieux.</p>
+    <a class="retrospective-banner__cta" href="{% url 'retrospective' %}">Voir mon récap</a>
+    <button type="button" class="retrospective-banner__close" aria-label="Masquer le bandeau du récap">×</button>
+</section>
+<script>
+    (function () {
+        var banner = document.getElementById("retrospective-banner");
+        var key = "retrospective-banner-dismissed-{{ retrospective_year }}";
+        try {
+            if (localStorage.getItem(key)) { banner.hidden = true; return; }
+        } catch (e) {}
+        banner.querySelector(".retrospective-banner__close").addEventListener("click", function () {
+            banner.hidden = true;
+            try { localStorage.setItem(key, "1"); } catch (e) {}
+        });
+    })();
+</script>
+{% endif %}
+
 <div class="container mt-5">
     {% block body %}{% endblock %}
 </div>
