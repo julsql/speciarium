@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Tokens } from '../design/tokens';
 
 export function bannerStorageKey(year: number): string {
@@ -16,6 +17,7 @@ function isDismissed(year: number): boolean {
 
 /** Bandeau de décembre invitant à consulter sa rétrospective ; masquable par année. */
 export function RetrospectiveBanner({ year }: { year: number }) {
+  const { t } = useTranslation('layout');
   const [hidden, setHidden] = useState(() => isDismissed(year));
   if (hidden) return null;
 
@@ -29,21 +31,21 @@ export function RetrospectiveBanner({ year }: { year: number }) {
   }
 
   return (
-    <div role="region" aria-label={`Récap ${year}`} style={{
+    <div role="region" aria-label={t('retrospectiveBanner.regionLabel', { year })} style={{
       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, flexWrap: 'wrap',
       padding: '8px 44px 8px 16px', position: 'relative', flexShrink: 0,
       background: Tokens.forest, color: Tokens.paperLight, fontSize: 15,
     }}>
       <span>
-        🎉 <strong>Ton récap {year} est prêt !</strong> Revis ton année naturaliste en photos, espèces et lieux.
+        🎉 <strong>{t('retrospectiveBanner.title', { year })}</strong> {t('retrospectiveBanner.body')}
       </span>
       <Link to="/recap" style={{
         color: Tokens.forest, background: Tokens.paperLight, padding: '3px 12px',
         textDecoration: 'none', fontWeight: 600, border: `1px solid ${Tokens.paperLight}`,
       }}>
-        Voir mon récap
+        {t('retrospectiveBanner.link')}
       </Link>
-      <button type="button" onClick={dismiss} aria-label="Masquer le bandeau du récap" style={{
+      <button type="button" onClick={dismiss} aria-label={t('retrospectiveBanner.dismiss')} style={{
         position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)',
         background: 'transparent', border: 'none', color: Tokens.paperLight,
         fontSize: 22, lineHeight: 1, cursor: 'pointer', padding: 4,

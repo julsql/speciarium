@@ -7,6 +7,15 @@ import jakarta.persistence.*;
 @Table(name = "main_theme")
 public class Theme extends PanacheEntityBase {
 
+    /** Thème « modern » de l'app Django : masqué et traité comme le thème clair. */
+    public static final String LEGACY = "modern";
+    public static final String DEFAULT = "default";
+
+    /** Nom du thème réellement appliqué (aucun thème ou ancien thème → thème par défaut). */
+    public static String effectiveName(Theme theme) {
+        return theme == null || LEGACY.equals(theme.name) ? DEFAULT : theme.name;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;

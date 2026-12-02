@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Paper } from './components/atoms';
 import { Header } from './components/Header';
@@ -17,6 +18,7 @@ import { useRetrospectiveSeason } from './hooks/useRetrospectiveSeason';
 import { Landing } from './pages/Landing';
 import { PageForgotPassword, PageResetPassword } from './pages/PasswordReset';
 import { pageForPath } from './seo/pages';
+import { applyThemeMode, themeMode } from './design/themes';
 import { useEffect } from 'react';
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -39,10 +41,11 @@ function Shell({ children }: { children: React.ReactNode }) {
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const loc = useLocation();
+  const { t } = useTranslation();
   if (loading) {
     return (
       <Paper style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <span style={{ color: Tokens.inkMuted, fontStyle: 'italic' }}>chargement…</span>
+        <span style={{ color: Tokens.inkMuted, fontStyle: 'italic' }}>{t('loading')}</span>
       </Paper>
     );
   }
@@ -56,6 +59,15 @@ function LandingRoute() {
   const navigate = useNavigate();
   if (user) return <Navigate to="/especes" replace />;
   return <Landing onDemo={() => demo().then(() => navigate('/especes'))} />;
+}
+
+/** Applique le thème (clair / sombre) choisi par l'utilisateur connecté. */
+function ThemeSync() {
+  const { user } = useAuth();
+  useEffect(() => {
+    if (user) applyThemeMode(themeMode(user.themeName));
+  }, [user]);
+  return null;
 }
 
 /** Titre de l'onglet aligné sur les métadonnées SEO des pages publiques. */
@@ -72,6 +84,7 @@ export default function App() {
     <AuthProvider>
       <BackgroundUploadProvider>
         <DocumentTitle />
+        <ThemeSync />
         <Routes>
           <Route path="/" element={<LandingRoute />} />
           <Route path="/login" element={<PageLogin />} />

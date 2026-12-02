@@ -39,6 +39,11 @@ public class TestData {
     }
 
     @Transactional
+    public void setTheme(AppUser user, String themeName) {
+        AppUser.<AppUser>findById(user.id).theme = fr.speciarium.model.Theme.find("name", themeName).firstResult();
+    }
+
+    @Transactional
     public AppUser demoUser() {
         AppUser user = user("temoin");
         AppUser.<AppUser>findById(user.id).isDemo = true;

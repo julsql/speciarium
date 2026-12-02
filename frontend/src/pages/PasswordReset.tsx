@@ -1,8 +1,10 @@
 import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { DoubleFrame, Divider, Logo, Paper } from '../components/atoms';
 import { Tokens } from '../design/tokens';
 import { Auth } from '../api/auth';
+import { apiErrorCode } from '../api/client';
 
 const input: CSSProperties = {
   background: 'transparent', border: 'none', borderBottom: `1px solid ${Tokens.inkMuted}`,
@@ -42,6 +44,7 @@ function ErrorText({ children }: { children: ReactNode }) {
 
 /** Demande d'un lien de réinitialisation par email. */
 export function PageForgotPassword() {
+  const { t } = useTranslation('auth');
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -55,7 +58,7 @@ export function PageForgotPassword() {
       await Auth.requestPasswordReset(email);
       setSent(true);
     } catch {
-      setError('Envoi impossible, veuillez réessayer.');
+      setError(t('forgotPassword.error'));
     } finally {
       setBusy(false);
     }
@@ -63,28 +66,25 @@ export function PageForgotPassword() {
 
   if (sent) {
     return (
-      <AuthCard title="Email envoyé">
-        <p>Si un compte existe pour cette adresse, vous recevrez un lien de réinitialisation sous peu.</p>
-        <Link to="/login" style={{ color: Tokens.forest }}>Retourner à la connexion</Link>
+      <AuthCard title={t('forgotPassword.sent.title')}>
+        <p>{t('forgotPassword.sent.text')}</p>
+        <Link to="/login" style={{ color: Tokens.forest }}>{t('forgotPassword.sent.backToLogin')}</Link>
       </AuthCard>
     );
   }
 
   return (
-    <AuthCard title="Réinitialisation du mot de passe">
-      <p style={{ marginTop: 0 }}>
-        Veuillez entrer votre adresse e-mail. Un lien de réinitialisation vous sera envoyé si un compte est
-        associé à cette adresse.
-      </p>
+    <AuthCard title={t('forgotPassword.title')}>
+      <p style={{ marginTop: 0 }}>{t('forgotPassword.intro')}</p>
       <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={fieldLabel}>Adresse email</span>
+          <span style={fieldLabel}>{t('forgotPassword.emailLabel')}</span>
           <input type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} style={input} />
         </label>
         {error && <ErrorText>{error}</ErrorText>}
-        <button type="submit" disabled={busy} style={submit}>{busy ? 'envoi…' : 'Envoyer le lien'}</button>
+        <button type="submit" disabled={busy} style={submit}>{busy ? t('forgotPassword.submitting') : t('forgotPassword.submit')}</button>
       </form>
-      <p style={{ marginBottom: 0, fontSize: 14 }}><Link to="/login" style={{ color: Tokens.inkMuted }}>← connexion</Link></p>
+      <p style={{ marginBottom: 0, fontSize: 14 }}><Link to="/login" style={{ color: Tokens.inkMuted }}>{t('forgotPassword.backToLogin')}</Link></p>
     </AuthCard>
   );
 }
@@ -93,6 +93,7 @@ type LinkState = 'checking' | 'valid' | 'invalid' | 'done';
 
 /** Saisie du nouveau mot de passe depuis le lien reçu par email. */
 export function PageResetPassword() {
+  const { t } = useTranslation('auth');
   const { uid = '', token = '' } = useParams();
   const [state, setState] = useState<LinkState>('checking');
   const [password, setPassword] = useState('');
@@ -107,7 +108,7 @@ export function PageResetPassword() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (password !== confirmation) {
-      setError('Les deux mots de passe ne correspondent pas.');
+      setError(t('resetPassword.mismatch'));
       return;
     }
     setBusy(true);
@@ -115,8 +116,8 @@ export function PageResetPassword() {
     try {
       await Auth.confirmPasswordReset(uid, token, password, confirmation);
       setState('done');
-    } catch (err: any) {
-      setError(err?.payload?.error ?? 'Réinitialisation impossible.');
+    } catch (err) {
+      setError(apiErrorCode(err) ?? t('resetPassword.error'));
     } finally {
       setBusy(false);
     }
@@ -124,40 +125,38 @@ export function PageResetPassword() {
 
   if (state === 'done') {
     return (
-      <AuthCard title="Mot de passe réinitialisé">
-        <p>Votre mot de passe a été changé avec succès.</p>
-        <Link to="/login" style={{ color: Tokens.forest }}>Connexion</Link>
+      <AuthCard title={t('resetPassword.done.title')}>
+        <p>{t('resetPassword.done.text')}</p>
+        <Link to="/login" style={{ color: Tokens.forest }}>{t('resetPassword.done.login')}</Link>
       </AuthCard>
     );
   }
 
   return (
-    <AuthCard title="Définir un nouveau mot de passe">
-      {state === 'checking' && <p style={{ fontStyle: 'italic', color: Tokens.inkMuted }}>vérification du lien…</p>}
+    <AuthCard title={t('resetPassword.title')}>
+      {state === 'checking' && <p style={{ fontStyle: 'italic', color: Tokens.inkMuted }}>{t('resetPassword.checking')}</p>}
       {state === 'invalid' && (
         <>
-          <p>Ce lien de réinitialisation n’est plus valide. Veuillez refaire une demande.</p>
-          <Link to="/forgot-password" style={{ color: Tokens.forest }}>Nouvelle demande</Link>
+          <p>{t('resetPassword.invalid.text')}</p>
+          <Link to="/forgot-password" style={{ color: Tokens.forest }}>{t('resetPassword.invalid.newRequest')}</Link>
         </>
       )}
       {state === 'valid' && (
         <>
-          <p style={{ marginTop: 0 }}>
-            Veuillez entrer votre nouveau mot de passe deux fois pour confirmation. Le mot de passe doit être sécurisé.
-          </p>
+          <p style={{ marginTop: 0 }}>{t('resetPassword.intro')}</p>
           <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={fieldLabel}>Nouveau mot de passe</span>
+              <span style={fieldLabel}>{t('resetPassword.passwordLabel')}</span>
               <input type="password" required autoFocus autoComplete="new-password" value={password}
                 onChange={(e) => setPassword(e.target.value)} style={input} />
             </label>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={fieldLabel}>Confirmation du mot de passe</span>
+              <span style={fieldLabel}>{t('resetPassword.confirmationLabel')}</span>
               <input type="password" required autoComplete="new-password" value={confirmation}
                 onChange={(e) => setConfirmation(e.target.value)} style={input} />
             </label>
             {error && <ErrorText>{error}</ErrorText>}
-            <button type="submit" disabled={busy} style={submit}>Réinitialiser le mot de passe</button>
+            <button type="submit" disabled={busy} style={submit}>{t('resetPassword.submit')}</button>
           </form>
         </>
       )}

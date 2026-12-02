@@ -1,0 +1,174 @@
+{
+  "header": {
+    "logoAlt": "papillon",
+    "nav": {
+      "especes": {
+        "label": "Mes espèces",
+        "short": "Espèces"
+      },
+      "photos": {
+        "label": "Mes photos",
+        "short": "Photos"
+      },
+      "carte": {
+        "label": "Ma carte",
+        "short": "Carte"
+      }
+    },
+    "byOwner": "par @{{username}}",
+    "uploadInProgress": "un import est déjà en cours",
+    "uploadFolder": "importer un dossier de photos",
+    "help": "aide",
+    "notifications": "notifications",
+    "noNotifications": "Pas de nouvelles notifications.",
+    "notification_one": "<strong>@{{username}}</strong> a ajouté {{count}} nouvelle photo à <em>©{{collection}}</em>.",
+    "notification_other": "<strong>@{{username}}</strong> a ajouté {{count}} nouvelles photos à <em>©{{collection}}</em>.",
+    "viewProfile": "Voir mon profil",
+    "logout": "Se déconnecter",
+    "notification_many": "<strong>@{{username}}</strong> a ajouté {{count}} de nouvelles photos à <em>©{{collection}}</em>."
+  },
+  "help": {
+    "title": "Aide — Speciarium",
+    "import": {
+      "title": "Importer vos photos",
+      "body": "Cliquez sur le bouton <strong>↑</strong> en haut. Sélectionnez un dossier dont les sous-dossiers sont organisés en <code>Pays / Région / Genre espèce détails ID.jpg</code>. Les métadonnées (date, GPS) sont extraites automatiquement."
+    },
+    "filters": {
+      "title": "Filtrer le catalogue",
+      "body": "La sidebar de gauche permet de filtrer par recherche, règne, classe, ordre, continent, pays, année. Les valeurs proposées se restreignent à la collection courante. Cliquez sur « + recherche avancée » pour les dates et le groupement."
+    },
+    "views": {
+      "title": "Espèces, photos et carte",
+      "especes": "<strong>Mes espèces</strong> — un tableau d'espèces, panneau de droite avec la grille de photos",
+      "photos": "<strong>Mes photos</strong> — toutes les photos, groupables par année / espèce / lieu",
+      "carte": "<strong>Ma carte</strong> — la collection géolocalisée sur Leaflet"
+    },
+    "collections": {
+      "title": "Collections",
+      "body": "Cliquez sur le titre de la collection sous le logo pour basculer. Dans votre profil, vous pouvez créer, renommer, partager (avec d'autres usagers de Speciarium) ou supprimer vos collections."
+    }
+  },
+  "emptyCollection": {
+    "title": "Votre collection est vide",
+    "question": "Avez-vous besoin d'aide sur le fonctionnement du site ou tout autre message ?",
+    "openGuide": "Voir le guide d'utilisation"
+  },
+  "retrospectiveBanner": {
+    "regionLabel": "Récap {{year}}",
+    "title": "Ton récap {{year}} est prêt !",
+    "body": "Revis ton année naturaliste en photos, espèces et lieux.",
+    "link": "Voir mon récap",
+    "dismiss": "Masquer le bandeau du récap"
+  },
+  "collections": {
+    "title": "Mes collections",
+    "noneOwned": "Aucune collection à toi.",
+    "newPrompt": "Nom de la nouvelle collection ?",
+    "newButton": "+ nouvelle collection",
+    "sharedWithMe": "Partagées avec moi",
+    "notEmptyAlert": "Avant de supprimer cette collection, veuillez d’abord retirer toutes les photos qu’elle contient.\n\nPour tout supprimer en une seule fois, importez un dossier ne contenant aucune image.\n⚠️ Attention : le dossier ne doit pas être totalement vide, sinon le navigateur ne pourra pas le détecter.",
+    "deleteConfirm": "Supprimer cette collection ?",
+    "active": "ACTIVE",
+    "byOwner": "par @{{username}}",
+    "view": "Voir",
+    "renamePrompt": "Nouveau nom ?",
+    "rename": "Renommer",
+    "sharePrompt": "Nom d’utilisateur à inviter ?",
+    "share": "Partager",
+    "delete": "Supprimer",
+    "noViewers": "Aucun spectateur",
+    "viewers": "Spectateurs :",
+    "removeMember": "Retirer @{{username}}",
+    "removeMemberConfirm": "Supprimer @{{username}} ?"
+  },
+  "sidebar": {
+    "openFilters": "Ouvrir les filtres",
+    "title": "Filtres",
+    "clearAll": "tout vider",
+    "search": "Recherche",
+    "searchPlaceholder": "papilio, mésange, France…",
+    "kingdom": "Règne",
+    "vernacular": "Nom vernaculaire",
+    "class": "Classe",
+    "order": "Ordre",
+    "family": "Famille",
+    "continent": "Continent",
+    "country": "Pays",
+    "region": "Région",
+    "year": "Année",
+    "from": "Du",
+    "to": "Au",
+    "groupBy": "Grouper par",
+    "compareWith": "Comparer avec",
+    "groupOptions": {
+      "none": "—",
+      "species": "Espèce",
+      "country": "Pays",
+      "continent": "Continent",
+      "region": "Région",
+      "year": "Année",
+      "kingdom": "Règne",
+      "class": "Classe",
+      "order": "Ordre",
+      "family": "Famille"
+    }
+  },
+  "lightbox": {
+    "takenOn": "Photo prise le {{date}} en {{country}}"
+  },
+  "photoGrid": {
+    "empty": "aucune photographie pour cette espèce"
+  },
+  "upload": {
+    "title": "Importer un dossier",
+    "intro": "Sélectionnez un dossier d'images organisé en <code>Pays/Région/...</code>.",
+    "chooseFolder": "Choisir un dossier",
+    "doNotClose": "Ne fermez pas cette fenêtre pendant le traitement.",
+    "confirm": "Confirmer",
+    "doneReload": "Import terminé. Recharger la page pour voir les nouvelles photos ?",
+    "reload": "Recharger",
+    "later": "Plus tard",
+    "inProgress": "Import en cours…",
+    "confirmTitle": "Confirmer l'import",
+    "backgroundNote": "L'import se fera en arrière-plan, tu peux continuer à naviguer.",
+    "start": "Lancer l'import",
+    "doneTitle": "Import terminé ✦",
+    "processed_one": "{{count}} image traitée.",
+    "processed_other": "{{count}} images traitées.",
+    "errorTitle": "Erreur d'import",
+    "stage": {
+      "scanning": "analyse du dossier",
+      "preprocessing": "prétraitement",
+      "sending": "envoi",
+      "adding": "ajout des images",
+      "done": "terminé"
+    },
+    "error": {
+      "generic": "Erreur",
+      "unknown": "Erreur inconnue",
+      "preprocessing": "Erreur lors du prétraitement",
+      "sending": "Erreur lors de l'envoi"
+    },
+    "noChange": "Aucune image n'a changé.",
+    "rootIgnored_one": "{{count}} image à la racine ignorée (sous-dossier requis).",
+    "rootIgnored_other": "{{count}} images à la racine ignorées (sous-dossier requis).",
+    "rootIgnoredWarning_one": "Attention : {{count}} image à la racine ignorée (sous-dossier requis).",
+    "rootIgnoredWarning_other": "Attention : {{count}} images à la racine ignorées (sous-dossier requis).",
+    "action": {
+      "add_one": "ajouter {{count}} nouvelle photo",
+      "add_other": "ajouter {{count}} nouvelles photos",
+      "change_one": "modifier {{count}} photo",
+      "change_other": "modifier {{count}} photos",
+      "remove_one": "supprimer {{count}} photo",
+      "remove_other": "supprimer {{count}} photos",
+      "add_many": "ajouter {{count}} de nouvelles photos",
+      "change_many": "modifier {{count}} de photos",
+      "remove_many": "supprimer {{count}} de photos"
+    },
+    "confirmQuestion": "Voulez-vous {{actions}} ?",
+    "confirmQuestionMany": "Voulez-vous {{actions}} et {{last}} ?",
+    "rootIgnored_many": "{{count}} d'images à la racine ignorées (sous-dossier requis).",
+    "rootIgnoredWarning_many": "Attention : {{count}} d'images à la racine ignorées (sous-dossier requis).",
+    "processed_many": "{{count}} d'images traitées."
+  }
+}

@@ -1,7 +1,9 @@
 import { Tokens } from '../design/tokens';
+import { Trans, useTranslation } from 'react-i18next';
 import { Divider, DoubleFrame, InkButton } from './atoms';
 
 export function HelpDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation(['layout', 'common']);
   return (
     <div onClick={onClose} style={{
       position: 'fixed', inset: 0, zIndex: 200,
@@ -13,37 +15,31 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
           <h2 style={{
             margin: 0, fontFamily: '"Cormorant Garamond", serif',
             fontSize: 26, fontWeight: 600, marginBottom: 8,
-          }}>Aide — Speciarium</h2>
+          }}>{t('help.title')}</h2>
           <Divider glyph="❦" style={{ margin: '14px 0 20px' }} />
 
-          <Section title="Importer vos photos">
-            Cliquez sur le bouton <strong>↑</strong> en haut. Sélectionnez un dossier dont
-            les sous-dossiers sont organisés en <code>Pays / Région / Genre espèce détails ID.jpg</code>.
-            Les métadonnées (date, GPS) sont extraites automatiquement.
+          <Section title={t('help.import.title')}>
+            <Trans t={t} i18nKey="help.import.body" components={{ strong: <strong />, code: <code /> }} />
           </Section>
 
-          <Section title="Filtrer le catalogue">
-            La sidebar de gauche permet de filtrer par recherche, règne, classe, ordre,
-            continent, pays, année. Les valeurs proposées se restreignent à la collection
-            courante. Cliquez sur « + recherche avancée » pour les dates et le groupement.
+          <Section title={t('help.filters.title')}>
+            {t('help.filters.body')}
           </Section>
 
-          <Section title="Espèces, photos et carte">
+          <Section title={t('help.views.title')}>
             <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
-              <li><strong>Mes espèces</strong> — un tableau d'espèces, panneau de droite avec la grille de photos</li>
-              <li><strong>Mes photos</strong> — toutes les photos, groupables par année / espèce / lieu</li>
-              <li><strong>Ma carte</strong> — la collection géolocalisée sur Leaflet</li>
+              {(['especes', 'photos', 'carte'] as const).map((k) => (
+                <li key={k}><Trans t={t} i18nKey={`help.views.${k}`} components={{ strong: <strong /> }} /></li>
+              ))}
             </ul>
           </Section>
 
-          <Section title="Collections">
-            Cliquez sur le titre de la collection sous le logo pour basculer. Dans votre
-            profil, vous pouvez créer, renommer, partager (avec d'autres usagers de
-            Speciarium) ou supprimer vos collections.
+          <Section title={t('help.collections.title')}>
+            {t('help.collections.body')}
           </Section>
 
           <div style={{ marginTop: 20, display: 'flex', justifyContent: 'flex-end' }}>
-            <InkButton onClick={onClose}>Fermer</InkButton>
+            <InkButton onClick={onClose}>{t('common:close')}</InkButton>
           </div>
         </DoubleFrame>
       </div>

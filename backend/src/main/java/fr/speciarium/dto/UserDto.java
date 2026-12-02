@@ -1,6 +1,7 @@
 package fr.speciarium.dto;
 
 import fr.speciarium.model.AppUser;
+import fr.speciarium.model.Theme;
 
 public record UserDto(
     Long id,
@@ -20,7 +21,7 @@ public record UserDto(
             u.isDemo,
             u.isStaff,
             u.currentCollection != null ? u.currentCollection.id : null,
-            u.theme != null ? u.theme.name : null,
+            Theme.effectiveName(u.theme),
             u.mapTiles != null ? u.mapTiles.server : null
         );
     }

@@ -1,16 +1,25 @@
+/**
+ * Couleurs du design « Cabinet », exposées en variables CSS pour que le thème
+ * (clair / sombre, cf. global.css et design/themes.ts) s'applique partout.
+ */
 export const Tokens = {
-  paper: '#f1e6cf',
-  paperDark: '#e8dbbf',
-  paperLight: '#f7eed8',
-  paperEdge: '#d9c9a3',
-  ink: '#2a1d10',
-  inkSoft: '#4a3825',
-  inkMuted: '#7a604a',
-  inkLight: '#a08868',
-  forest: 'oklch(0.42 0.09 150)',
-  oxblood: 'oklch(0.42 0.09 25)',
-  indigo: 'oklch(0.42 0.09 260)',
+  paper: 'var(--paper)',
+  paperDark: 'var(--paper-dark)',
+  paperLight: 'var(--paper-light)',
+  paperEdge: 'var(--paper-edge)',
+  ink: 'var(--ink)',
+  inkSoft: 'var(--ink-soft)',
+  inkMuted: 'var(--ink-muted)',
+  inkLight: 'var(--ink-light)',
+  forest: 'var(--forest)',
+  oxblood: 'var(--oxblood)',
+  indigo: 'var(--indigo)',
 } as const;
+
+/** Couleur de thème avec opacité (`percent` de 0 à 100). */
+export function alpha(color: string, percent: number): string {
+  return `color-mix(in srgb, ${color} ${percent}%, transparent)`;
+}
 
 export const PAPER_BG = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.40   0 0 0 0 0.28   0 0 0 0 0.16   0 0 0 0.07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/></svg>")`;
 

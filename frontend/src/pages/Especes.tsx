@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Tokens } from '../design/tokens';
+import { Tokens, alpha } from '../design/tokens';
 import { Divider, IconBtn, InkButton, Latin } from '../components/atoms';
 import { EmptyCollection, hasNoSearchCriteria } from '../components/EmptyCollection';
 import { PhotoGrid, PhotoThumb } from '../components/PhotoThumb';
@@ -12,21 +13,26 @@ import { useViewport } from '../hooks/useViewport';
 import { formatDate } from '../design/format';
 import type { ComparisonResult, SpeciesRowDto } from '../types/api';
 
-const ALL_COLS: { key: string; label: string; sortKey?: string }[] = [
-  { key: 'photo', label: 'Photo' },
-  { key: 'latin', label: 'Nom latin', sortKey: 'latin_name' },
-  { key: 'french', label: 'Nom vernaculaire', sortKey: 'french_name' },
-  { key: 'kingdom', label: 'Règne', sortKey: 'kingdom' },
-  { key: 'class', label: 'Classe', sortKey: 'class_field' },
-  { key: 'order', label: 'Ordre', sortKey: 'order_field' },
-  { key: 'family', label: 'Famille', sortKey: 'family' },
-  { key: 'genus', label: 'Genre', sortKey: 'genus' },
-  { key: 'continent', label: 'Continent' },
-  { key: 'country', label: 'Pays' },
-  { key: 'region', label: 'Région' },
-  { key: 'year', label: 'Année', sortKey: 'min_year' },
-  { key: 'date', label: 'Dates' },
-  { key: 'n', label: 'Photos', sortKey: 'number_picture' },
+type ColKey =
+  | 'photo' | 'latin' | 'french' | 'kingdom' | 'class' | 'order' | 'family'
+  | 'genus' | 'continent' | 'country' | 'region' | 'year' | 'date' | 'n';
+
+// Libellés : clés `especes:columns.<key>`.
+const ALL_COLS: { key: ColKey; sortKey?: string }[] = [
+  { key: 'photo' },
+  { key: 'latin', sortKey: 'latin_name' },
+  { key: 'french', sortKey: 'french_name' },
+  { key: 'kingdom', sortKey: 'kingdom' },
+  { key: 'class', sortKey: 'class_field' },
+  { key: 'order', sortKey: 'order_field' },
+  { key: 'family', sortKey: 'family' },
+  { key: 'genus', sortKey: 'genus' },
+  { key: 'continent' },
+  { key: 'country' },
+  { key: 'region' },
+  { key: 'year', sortKey: 'min_year' },
+  { key: 'date' },
+  { key: 'n', sortKey: 'number_picture' },
 ];
 
 const DEFAULT_COLS: Record<string, boolean> = {
@@ -49,8 +55,9 @@ export function PageEspeces() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { dataVersion } = useBackgroundUpload();
-  const { isCompact, isMobile } = useViewport();
+  const { isMobile } = useViewport();
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const { t } = useTranslation(['especes', 'common']);
 
   const [rows, setRows] = useState<SpeciesRowDto[]>([]);
   const [total, setTotal] = useState(0);
@@ -193,17 +200,19 @@ export function PageEspeces() {
             <h2 style={{
               margin: 0, fontFamily: '"Cormorant Garamond", serif',
               fontSize: isMobile ? 22 : 30, fontWeight: 600,
-            }}>{filters.group_by ? `Groupé par ${filters.group_by.toLowerCase()}` : 'Mes espèces'}</h2>
+            }}>{filters.group_by
+              ? t('groupedBy', { groupBy: filters.group_by.toLowerCase() })
+              : t('title')}</h2>
             <div style={{ color: Tokens.inkMuted, fontSize: 13, marginTop: 2, fontStyle: 'italic' }}>
               {grouped
-                ? `${grouped.rows.filter((r) => !r.isTotal).length} valeurs`
-                : `${total} espèce${total > 1 ? 's' : ''}`}
-              {loading && ' · chargement…'}
+                ? t('valueCount', { count: grouped.rows.filter((r) => !r.isTotal).length })
+                : t('common:count.species', { count: total })}
+              {loading && ` · ${t('common:loading')}`}
             </div>
           </div>
           {!grouped && (
             <div style={{ position: 'relative' }}>
-              <IconBtn title="colonnes" active={colMenu} onClick={() => setColMenu(!colMenu)}>⊞</IconBtn>
+              <IconBtn title={t('columnsButton')} active={colMenu} onClick={() => setColMenu(!colMenu)}>⊞</IconBtn>
               {colMenu && <ColumnsMenu visible={visible} setVisible={setVisible} onClose={() => setColMenu(false)} />}
             </div>
           )}
@@ -240,7 +249,7 @@ export function PageEspeces() {
                           whiteSpace: 'nowrap', background: Tokens.paperDark,
                           cursor: c.sortKey ? 'pointer' : 'default',
                         }}>
-                        {c.label}
+                        {t(`columns.${c.key}`)}
                         {c.sortKey && filters.sort === c.sortKey && (
                           <span style={{ opacity: 0.5, marginLeft: 4 }}>
                             {filters.direction === 'asc' ? '↑' : '↓'}
@@ -298,7 +307,7 @@ export function PageEspeces() {
                   {rows.length === 0 && !loading && (
                     <tr><td colSpan={Object.values(visible).filter(Boolean).length} style={{
                       padding: 30, textAlign: 'center', fontStyle: 'italic', color: Tokens.inkMuted,
-                    }}>{hasNoSearchCriteria(filters) ? <EmptyCollection /> : 'Aucune espèce trouvée.'}</td></tr>
+                    }}>{hasNoSearchCriteria(filters) ? <EmptyCollection /> : t('empty')}</td></tr>
                   )}
                 </tbody>
               </table>
@@ -317,9 +326,9 @@ export function PageEspeces() {
                   }}>
                   {[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
-                <span>par page</span>
+                <span>{t('pagination.perPage')}</span>
               </div>
-              <span>Page {filters.page} / {totalPages}</span>
+              <span>{t('pagination.page', { page: filters.page, total: totalPages })}</span>
               <div style={{ display: 'flex', gap: 4 }}>
                 <PageBtn label="‹" disabled={filters.page <= 1}
                   onClick={() => update({ page: filters.page - 1 })} />
@@ -334,7 +343,6 @@ export function PageEspeces() {
       {!grouped && (!isMobile || detailsOpen) && (
         <SpeciesDetailsPanel
           selected={selected}
-          isCompact={isCompact}
           isMobile={isMobile}
           onClose={() => setDetailsOpen(false)}
           onOpenLightbox={(i) => selected && setLightbox({
@@ -354,14 +362,14 @@ export function PageEspeces() {
   );
 }
 
-function SpeciesDetailsPanel({ selected, isCompact, isMobile, onClose, onOpenLightbox, onViewMap }: {
+function SpeciesDetailsPanel({ selected, isMobile, onClose, onOpenLightbox, onViewMap }: {
   selected: SpeciesRowDto | undefined;
-  isCompact: boolean;
   isMobile: boolean;
   onClose: () => void;
   onOpenLightbox: (index: number) => void;
   onViewMap: () => void;
 }) {
+  const { t } = useTranslation('especes');
   const content = selected ? (
     <>
       <div style={{
@@ -371,7 +379,7 @@ function SpeciesDetailsPanel({ selected, isCompact, isMobile, onClose, onOpenLig
           fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase',
           color: Tokens.inkMuted,
           fontFamily: '"Cormorant Garamond", serif',
-        }}>Espèce sélectionnée</div>
+        }}>{t('details.selected')}</div>
         {isMobile && (
           <button onClick={onClose} style={{
             background: 'transparent', border: 'none', cursor: 'pointer',
@@ -401,13 +409,13 @@ function SpeciesDetailsPanel({ selected, isCompact, isMobile, onClose, onOpenLig
       {selected.allPhotos.some((p) => p.latitude != null && p.longitude != null) && (
         <InkButton icon="✦" onClick={onViewMap}
           style={{ width: '100%', justifyContent: 'center' }}>
-          Voir sur la carte
+          {t('details.viewOnMap')}
         </InkButton>
       )}
     </>
   ) : (
     <div style={{ color: Tokens.inkMuted, fontStyle: 'italic', fontSize: 13 }}>
-      Cliquez sur une espèce pour la voir.
+      {t('details.placeholder')}
     </div>
   );
 
@@ -503,6 +511,7 @@ function SpeciesComments({ photos }: { photos: { date: string | null; details: s
   const entries = photos
     .filter((p) => p.details && p.details.trim())
     .map((p) => ({ date: p.date, text: p.details.trim() }));
+  const { t } = useTranslation('especes');
   if (entries.length === 0) return null;
 
   // Déduplique sur le texte (les mêmes notes peuvent revenir sur plusieurs photos).
@@ -518,7 +527,7 @@ function SpeciesComments({ photos }: { photos: { date: string | null; details: s
         fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase',
         color: Tokens.inkMuted, marginBottom: 6,
         fontFamily: '"Cormorant Garamond", serif',
-      }}>Commentaires</div>
+      }}>{t('details.comments')}</div>
       <div style={{
         background: Tokens.paperLight,
         border: `1px solid ${Tokens.inkLight}`,
@@ -577,18 +586,19 @@ function ColumnsMenu({ visible, setVisible, onClose }: {
   setVisible: (v: Record<string, boolean>) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation(['especes', 'common']);
   return (
     <div style={{
       position: 'absolute', top: 'calc(100% + 8px)', right: 0,
       width: 240, padding: 14,
       background: Tokens.paperLight,
       border: `1px solid ${Tokens.inkMuted}`,
-      boxShadow: `4px 4px 0 ${Tokens.inkLight}33`, zIndex: 5,
+      boxShadow: `4px 4px 0 ${alpha(Tokens.inkLight, 20)}`, zIndex: 5,
     }}>
       <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8, color: Tokens.inkSoft }}>
-        Colonnes visibles
+        {t('columnsMenu.title')}
       </div>
-      {ALL_COLS.map(({ key, label }) => (
+      {ALL_COLS.map(({ key }) => (
         <label key={key} style={{
           display: 'flex', alignItems: 'center', gap: 10,
           padding: '4px 0', fontSize: 14, cursor: 'pointer',
@@ -597,7 +607,7 @@ function ColumnsMenu({ visible, setVisible, onClose }: {
           <input type="checkbox" checked={!!visible[key]}
             onChange={(e) => setVisible({ ...visible, [key]: e.target.checked })}
             style={{ accentColor: Tokens.ink }} />
-          {label}
+          {t(`columns.${key}`)}
         </label>
       ))}
       <div style={{
@@ -605,17 +615,18 @@ function ColumnsMenu({ visible, setVisible, onClose }: {
         marginTop: 10, paddingTop: 8, display: 'flex',
       }}>
         <span style={{ fontSize: 12, color: Tokens.inkMuted, cursor: 'pointer', marginLeft: 'auto' }}
-          onClick={onClose}>Fermer</span>
+          onClick={onClose}>{t('common:close')}</span>
       </div>
     </div>
   );
 }
 
 function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupBy: string }) {
+  const { t } = useTranslation('especes');
   if (!data || data.columns.length === 0) {
     return (
       <div style={{ flex: 1, padding: 30, textAlign: 'center', fontStyle: 'italic', color: Tokens.inkMuted }}>
-        Aucun résultat.
+        {t('grouped.noResult')}
       </div>
     );
   }
@@ -623,7 +634,7 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
   // Total par colonne (somme des counts, hors ligne "Total en commun")
   const totals = columns.map((c) =>
     rows.filter((r) => !r.isTotal)
-      .reduce((acc, r) => acc + (Number((r as any)[`collection_${c.id}`]) || 0), 0)
+      .reduce((acc, r) => acc + (Number(r[`collection_${c.id}`]) || 0), 0)
   );
 
   return (
@@ -665,17 +676,17 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
                 <td key={c.id} style={{
                   ...tdStyle, textAlign: 'right',
                   fontFamily: '"JetBrains Mono", monospace',
-                }}>{(r as any)[`collection_${c.id}`] ?? 0}</td>
+                }}>{r[`collection_${c.id}`] ?? 0}</td>
               ))}
             </tr>
           ))}
           <tr style={{ borderTop: `1.5px solid ${Tokens.inkSoft}`, background: Tokens.paperDark }}>
-            <td style={{ ...tdStyle, fontWeight: 600 }}>Total</td>
-            {totals.map((t, i) => (
+            <td style={{ ...tdStyle, fontWeight: 600 }}>{t('grouped.total')}</td>
+            {totals.map((sum, i) => (
               <td key={i} style={{
                 ...tdStyle, textAlign: 'right',
                 fontFamily: '"JetBrains Mono", monospace', fontWeight: 600,
-              }}>{t}</td>
+              }}>{sum}</td>
             ))}
           </tr>
         </tbody>
@@ -692,9 +703,9 @@ const thStyle: React.CSSProperties = {
 };
 
 function stripEmpty<T extends Record<string, unknown>>(o: T): Partial<T> {
-  const out: any = {};
+  const out: Partial<T> = {};
   for (const [k, v] of Object.entries(o)) {
-    if (v != null && v !== '') out[k] = v;
+    if (v != null && v !== '') out[k as keyof T] = v as T[keyof T];
   }
   return out;
 }

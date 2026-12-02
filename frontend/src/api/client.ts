@@ -1,3 +1,18 @@
+import i18n from '../i18n';
+
+/** Erreur HTTP renvoyée par l'API : conserve le statut et le corps de la réponse. */
+export class ApiError extends Error {
+  readonly status: number;
+  readonly payload: unknown;
+
+  constructor(status: number, payload: unknown) {
+    super(`HTTP ${status}`);
+    this.name = 'ApiError';
+    this.status = status;
+    this.payload = payload;
+  }
+}
+
 async function request<T>(input: string, init?: RequestInit): Promise<T> {
   const res = await fetch(input, {
     credentials: 'include',
@@ -10,20 +25,23 @@ async function request<T>(input: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     let payload: unknown;
     try { payload = await res.json(); } catch { payload = await res.text(); }
-    const err = new Error(`HTTP ${res.status}`);
-    (err as any).status = res.status;
-    (err as any).payload = payload;
-    throw err;
+    throw new ApiError(res.status, payload);
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
 
 /** Message d'erreur lisible renvoyé par l'API (`{ error, message }`). */
-export function apiErrorMessage(e: unknown, fallback = 'Une erreur est survenue.'): string {
+export function apiErrorMessage(e: unknown, fallback = i18n.t('common:error')): string {
   const payload = (e as { payload?: { message?: unknown; error?: unknown } })?.payload;
   if (payload && typeof payload.message === 'string') return payload.message;
   return fallback;
+}
+
+/** Code d'erreur métier renvoyé par l'API (`payload.error`), s'il existe. */
+export function apiErrorCode(e: unknown): string | undefined {
+  const payload = (e as { payload?: { error?: unknown } })?.payload;
+  return payload && typeof payload.error === 'string' ? payload.error : undefined;
 }
 
 type QueryParams = Record<string, unknown> | object;

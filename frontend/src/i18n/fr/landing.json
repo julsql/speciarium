@@ -1,0 +1,63 @@
+{
+  "intro": {
+    "motto": "Natura artis magistra",
+    "title": "Votre encyclopédie personnelle des espèces",
+    "text": "Speciarium est conçu comme votre propre encyclopédie des espèces rencontrées et photographiées sur Terre : des données encyclopédiques, une carte des lieux de prise de vue et un outil de recherche dans votre base.",
+    "login": "Se connecter",
+    "signup": "Créer un compte",
+    "demo": "Visiter en mode témoin"
+  },
+  "features": {
+    "title": "Fonctionnalités",
+    "catalogue": {
+      "title": "Catalogue d'espèces",
+      "text": "Taxonomie complète (règne, classe, ordre, famille, genre, espèce) et nom vernaculaire, récupérés depuis iNaturalist et GBIF."
+    },
+    "gallery": {
+      "title": "Galerie photo",
+      "text": "Envoyez un dossier entier de photos : leurs métadonnées sont extraites automatiquement et les photos déjà envoyées sont ignorées."
+    },
+    "map": {
+      "title": "Carte interactive",
+      "text": "Visualisez les lieux de vos observations, avec plusieurs fonds de carte au choix."
+    },
+    "search": {
+      "title": "Recherche avancée",
+      "text": "Filtrez par nom, classe, ordre, famille, continent, pays, région, année ou période."
+    },
+    "collections": {
+      "title": "Collections partagées",
+      "text": "Partagez une collection avec d'autres utilisateurs et consultez les leurs."
+    },
+    "retrospective": {
+      "title": "Rétrospective annuelle",
+      "text": "Retrouvez les statistiques de vos observations de l'année."
+    }
+  },
+  "howTo": {
+    "title": "Comment ça marche ?",
+    "steps": {
+      "folder": "Préparez un dossier avec un sous-dossier par pays (et, si vous le souhaitez, par région).",
+      "naming": "Nommez chaque photo par le nom scientifique de l'espèce, par exemple « Giraffa camelopardalis angolensis LD311684.jpg ».",
+      "upload": "Envoyez le dossier : Speciarium détecte les nouvelles photos et celles qui ont été modifiées."
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "text": "Un bug ou une idée d'amélioration ? Écrivez à <mail>contact@speciarium.julsql.fr</mail>."
+  },
+  "seo": {
+    "home": {
+      "title": "Speciarium – Votre encyclopédie personnelle des espèces",
+      "description": "Speciarium catalogue vos photos d'espèces : taxonomie iNaturalist et GBIF, carte des lieux d'observation, recherche avancée et collections partagées."
+    },
+    "login": {
+      "title": "Connexion – Speciarium, votre encyclopédie des espèces",
+      "description": "Connectez-vous à Speciarium pour retrouver votre collection de photos d'espèces, la carte de vos observations et la recherche dans votre catalogue."
+    },
+    "signup": {
+      "title": "Créer un compte – Speciarium, encyclopédie des espèces",
+      "description": "Créez votre compte Speciarium et bâtissez votre encyclopédie des espèces rencontrées : photos, taxonomie, carte des observations et collections."
+    }
+  }
+}

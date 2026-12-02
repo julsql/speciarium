@@ -1,6 +1,7 @@
 import { Collections } from '../api/collections';
 import { createContext, ReactNode, useCallback, useContext, useRef, useState } from 'react';
 import { Photos } from '../api/photos';
+import i18n from '../i18n';
 
 const CHUNK_SIZE = 100;
 const RESIZE_MAX = 1000;
@@ -83,7 +84,7 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
   async function scan(collectionId: number, rawList: FileList) {
     setState({
       stage: 'scanning', current: 0, total: rawList.length,
-      label: 'analyse du dossier', collectionId,
+      label: i18n.t('layout:upload.stage.scanning'), collectionId,
     });
     try {
       const remoteKeys = await Photos.hashes().then((r) => r.keys);
@@ -98,10 +99,10 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
       const files = Array.from(rawList);
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        setState((s) => ({ ...s, current: i + 1, total: files.length, label: 'prétraitement' }));
+        setState((s) => ({ ...s, current: i + 1, total: files.length, label: i18n.t('layout:upload.stage.preprocessing') }));
         const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
         if (file.name.startsWith('.') || !SUPPORTED.includes(ext)) continue;
-        const rel = (file as any).webkitRelativePath as string;
+        const rel = file.webkitRelativePath;
         const parts = rel.normalize('NFC').split('/');
         if (parts.length < 3) { rootCount++; continue; }
         const cleaned = parts.slice(1).join('/');
@@ -130,8 +131,8 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
 
       if (resized.length === 0 && toDelete.length === 0) {
         const msg = rootCount > 0
-          ? `${rootCount} image${rootCount > 1 ? 's' : ''} à la racine ignorée${rootCount > 1 ? 's' : ''} (sous-dossier requis).`
-          : "Aucune image n'a changé.";
+          ? i18n.t('layout:upload.rootIgnored', { count: rootCount })
+          : i18n.t('layout:upload.noChange');
         window.alert(msg);
         setState({ stage: 'idle', current: 0, total: 0, label: '', collectionId: null });
         return;
@@ -144,10 +145,11 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
         stage: 'confirm', current: 0, total: 0, label: '',
         collectionId, pending,
       });
-    } catch (e: any) {
+    } catch (e) {
       setState({
         stage: 'error', current: 0, total: 0,
-        label: '', collectionId, error: e?.message ?? 'Erreur',
+        label: '', collectionId,
+        error: e instanceof Error ? e.message : i18n.t('layout:upload.error.generic'),
       });
     }
   }
@@ -158,7 +160,7 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
     if (!pending || collectionId == null) return;
     setState({
       stage: 'uploading', current: 0, total: pending.files.length,
-      label: 'envoi', collectionId, pending,
+      label: i18n.t('layout:upload.stage.sending'), collectionId, pending,
     });
     doUpload(pending, collectionId);
   }, []);
@@ -182,11 +184,11 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
       finished = true;
       try { ws.close(); } catch { /* ignore */ }
       if (failed) {
-        setState((s) => ({ ...s, stage: 'error', error: errorMsg ?? "Erreur lors de l'envoi" }));
+        setState((s) => ({ ...s, stage: 'error', error: errorMsg ?? i18n.t('layout:upload.error.sending') }));
       } else {
         setState({
           stage: 'done', current: lastIndex || files.length, total: files.length,
-          label: 'terminé', collectionId,
+          label: i18n.t('layout:upload.stage.done'), collectionId,
         });
         setDataVersion((v) => v + 1);
         setTimeout(() => {
@@ -202,7 +204,7 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
         const data = JSON.parse(event.data);
         if (typeof data.progress === 'number') {
           lastIndex = chunkBase + data.progress;
-          setState((s) => ({ ...s, current: lastIndex, label: 'ajout des images' }));
+          setState((s) => ({ ...s, current: lastIndex, label: i18n.t('layout:upload.stage.adding') }));
         }
         // On ignore "Done" : c'est le frontend (boucle for ci-dessous) qui sait
         // quand tous les chunks sont envoyés ; chaque POST renvoie "Done" mais
@@ -236,9 +238,9 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
       // Réconcilie fichiers et base (port du `clean` appelé par l'ancien front).
       await Collections.clean(collectionId).catch((err) => console.warn('Nettoyage impossible', err));
       markDone(false);
-    } catch (e: any) {
+    } catch (e) {
       console.error('Upload échoué', e);
-      markDone(true, e?.message ?? "Erreur lors de l'envoi");
+      markDone(true, e instanceof Error ? e.message : i18n.t('layout:upload.error.sending'));
     }
   }
 

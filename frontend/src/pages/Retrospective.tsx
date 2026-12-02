@@ -1,20 +1,16 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { DoubleFrame, Divider, Logo, Paper } from '../components/atoms';
 import { Tokens } from '../design/tokens';
 import { Retrospective, sharedPath, type RetrospectiveDto } from '../api/retrospective';
-import { countLabel, frPlural } from '../lib/plural';
 import { shareOrCopy } from '../lib/share';
 
-export const MONTHS = [
-  'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
-  'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
-];
+const monthFormat = new Intl.DateTimeFormat('fr', { month: 'long', timeZone: 'UTC' });
 
-const SHARE_FEEDBACK = {
-  copied: 'Lien copié dans le presse-papiers !',
-  failed: 'Copie impossible, voici ton lien : ',
-} as const;
+/** Noms des mois (« janvier » … « décembre »). */
+export const MONTHS = Array.from({ length: 12 }, (_, i) =>
+  monthFormat.format(new Date(Date.UTC(2000, i, 1))));
 
 const card: CSSProperties = { background: Tokens.paperLight, height: '100%' };
 const label: CSSProperties = {
@@ -32,6 +28,7 @@ function StatCard({ title, value, caption }: { title: string; value: ReactNode; 
 }
 
 function RankedList({ title, items }: { title: string; items: { name: string; count: number }[] }) {
+  const { t } = useTranslation(['retrospective', 'common']);
   return (
     <DoubleFrame padding={18} style={card}>
       <h2 style={{ ...label, fontSize: 18, marginBottom: 10 }}>{title}</h2>
@@ -45,7 +42,7 @@ function RankedList({ title, items }: { title: string; items: { name: string; co
               #{i + 1}
             </span>
             <span style={{ flex: 1 }}>{it.name}</span>
-            <span style={{ color: Tokens.inkSoft }}>{countLabel(it.count, 'photo')}</span>
+            <span style={{ color: Tokens.inkSoft }}>{t('common:count.photo', { count: it.count })}</span>
           </li>
         ))}
       </ol>
@@ -54,16 +51,20 @@ function RankedList({ title, items }: { title: string; items: { name: string; co
 }
 
 function MonthlyChart({ months }: { months: RetrospectiveDto['photosPerMonth'] }) {
+  const { t } = useTranslation(['retrospective', 'common']);
   const max = Math.max(1, ...months.map((m) => m.count));
   return (
     <DoubleFrame padding={18} style={card}>
-      <h2 style={{ ...label, fontSize: 18, marginBottom: 12 }}>📈 Activité mensuelle</h2>
+      <h2 style={{ ...label, fontSize: 18, marginBottom: 12 }}>{t('monthly.title')}</h2>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 170 }}>
         {months.map((m) => (
           <div key={m.month} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
             <span style={{ fontSize: 12, color: Tokens.inkMuted }}>{m.count || ''}</span>
             <div
-              title={`${MONTHS[m.month - 1]} : ${countLabel(m.count, 'photo')}`}
+              title={t('monthly.bar', {
+                month: MONTHS[m.month - 1],
+                photos: t('common:count.photo', { count: m.count }),
+              })}
               style={{
                 width: '100%', maxWidth: 36, height: Math.round((m.count / max) * 130),
                 minHeight: m.count ? 2 : 0, background: Tokens.forest, opacity: 0.85,
@@ -78,20 +79,23 @@ function MonthlyChart({ months }: { months: RetrospectiveDto['photosPerMonth'] }
 }
 
 function ShareBlock({ data }: { data: RetrospectiveDto }) {
+  const { t } = useTranslation(['retrospective', 'common']);
   const [feedback, setFeedback] = useState('');
   const url = `${window.location.origin}${sharedPath(data.shareToken!)}`;
 
   async function onShare() {
     setFeedback('');
     const outcome = await shareOrCopy({
-      title: `Mon Recap ${data.year}`,
-      text: `Découvre mon bilan ${data.year} sur Speciarium ! 🐦\n`
-        + `${countLabel(data.totalPhotos, 'photo')}, ${countLabel(data.longestStreak, 'jour')} de streak... `
-        + 'Es-tu meilleur que moi ?',
+      title: t('share.title', { year: data.year }),
+      text: t('share.text', {
+        year: data.year,
+        photos: t('common:count.photo', { count: data.totalPhotos }),
+        days: t('common:count.day', { count: data.longestStreak }),
+      }),
       url,
     });
-    if (outcome === 'copied') setFeedback(SHARE_FEEDBACK.copied);
-    if (outcome === 'failed') setFeedback(SHARE_FEEDBACK.failed + url);
+    if (outcome === 'copied') setFeedback(t('share.copied'));
+    if (outcome === 'failed') setFeedback(t('share.failed', { url }));
   }
 
   return (
@@ -100,7 +104,7 @@ function ShareBlock({ data }: { data: RetrospectiveDto }) {
         padding: '10px 22px', background: Tokens.ink, color: Tokens.paperLight, border: 'none',
         fontFamily: 'inherit', fontSize: 17, cursor: 'pointer',
       }}>
-        📤 Partager mon Recap
+        {t('share.button')}
       </button>
       <p role="status" aria-live="polite" style={{ marginTop: 12, minHeight: '1.4em', color: Tokens.inkSoft }}>
         {feedback}
@@ -110,36 +114,37 @@ function ShareBlock({ data }: { data: RetrospectiveDto }) {
 }
 
 export function RetrospectiveView({ data, isOwner }: { data: RetrospectiveDto; isOwner: boolean }) {
+  const { t } = useTranslation(['retrospective', 'common']);
   return (
     <div style={{ maxWidth: 960, margin: '0 auto', padding: '28px 20px 40px', display: 'grid', gap: 22 }}>
       <header style={{ textAlign: 'center' }}>
-        <p style={{ ...label, fontSize: 16 }}>{isOwner ? 'VOTRE' : 'LE'} RÉCAP {data.year}</p>
+        <p style={{ ...label, fontSize: 16 }}>{t(isOwner ? 'header.kickerOwner' : 'header.kickerShared', { year: data.year })}</p>
         <h1 style={{ fontSize: 38, fontWeight: 500, margin: '6px 0' }}>
-          🐦 L'année de {data.username} en photos
+          {t('header.title', { username: data.username })}
         </h1>
         <p style={{ fontStyle: 'italic', color: Tokens.inkSoft, margin: 0 }}>
-          Découvrez {isOwner ? 'vos' : 'mes'} statistiques naturalistes de l'année
+          {t(isOwner ? 'header.subtitleOwner' : 'header.subtitleShared')}
         </p>
       </header>
       <Divider />
 
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-        <StatCard title="📸 Photos ajoutées" value={data.totalPhotos}
-          caption={`${frPlural(data.totalPhotos, 'photo')} cette année`} />
-        <StatCard title="🔥 Meilleur streak" value={data.longestStreak}
-          caption={`${frPlural(data.longestStreak, 'jour')} ${frPlural(data.longestStreak, 'consécutif')}`} />
-        <StatCard title="🌱 Streak actuel" value={data.currentStreak}
-          caption={`${frPlural(data.currentStreak, 'jour')} d'affilée`} />
+        <StatCard title={t('stats.photos.title')} value={data.totalPhotos}
+          caption={t('stats.photos.caption', { count: data.totalPhotos })} />
+        <StatCard title={t('stats.longestStreak.title')} value={data.longestStreak}
+          caption={t('stats.longestStreak.caption', { count: data.longestStreak })} />
+        <StatCard title={t('stats.currentStreak.title')} value={data.currentStreak}
+          caption={t('stats.currentStreak.caption', { count: data.currentStreak })} />
       </section>
 
       {(data.topLocations.length > 0 || data.topClasses.length > 0) && (
         <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
           {data.topLocations.length > 0 && (
-            <RankedList title="📍 Lieux les plus visités"
+            <RankedList title={t('topLocations')}
               items={data.topLocations.map((l) => ({ name: l.locationName, count: l.count }))} />
           )}
           {data.topClasses.length > 0 && (
-            <RankedList title="🦅 Classes préférées"
+            <RankedList title={t('topClasses')}
               items={data.topClasses.map((c) => ({ name: c.className, count: c.count }))} />
           )}
         </section>
@@ -147,12 +152,13 @@ export function RetrospectiveView({ data, isOwner }: { data: RetrospectiveDto; i
 
       {data.topCommonUser && (
         <DoubleFrame padding={18} style={card} accent={Tokens.oxblood}>
-          <h3 style={label}>💞 La paire parfaite</h3>
+          <h3 style={label}>{t('perfectPair.title')}</h3>
           <div style={{ fontSize: 34, fontWeight: 600, margin: '6px 0' }}>@{data.topCommonUser.username}</div>
           <div style={{ color: Tokens.inkSoft, fontStyle: 'italic' }}>
-            {countLabel(data.topCommonUser.commonSpeciesCount, 'espèce')}
-            {' · '}
-            {data.topCommonUser.commonCountriesCount} pays en commun
+            {t('perfectPair.common', {
+              count: data.topCommonUser.commonCountriesCount,
+              species: t('common:count.species', { count: data.topCommonUser.commonSpeciesCount }),
+            })}
           </div>
         </DoubleFrame>
       )}
@@ -170,6 +176,7 @@ function Loading({ children }: { children: ReactNode }) {
 
 /** Ma rétrospective (dans l'application). */
 export function PageMyRecap() {
+  const { t } = useTranslation(['retrospective', 'common']);
   const [data, setData] = useState<RetrospectiveDto | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -177,8 +184,8 @@ export function PageMyRecap() {
   }, []);
   return (
     <div style={{ flex: 1, overflow: 'auto' }}>
-      {error && <Loading>Impossible de charger le récap.</Loading>}
-      {!error && !data && <Loading>chargement…</Loading>}
+      {error && <Loading>{t('loadError')}</Loading>}
+      {!error && !data && <Loading>{t('common:loading')}</Loading>}
       {data && <RetrospectiveView data={data} isOwner />}
     </div>
   );
@@ -186,6 +193,7 @@ export function PageMyRecap() {
 
 /** Rétrospective publique partagée par lien (aucun compte requis). */
 export function PageSharedRecap() {
+  const { t } = useTranslation(['retrospective', 'common']);
   const { token = '' } = useParams();
   const [data, setData] = useState<RetrospectiveDto | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -204,8 +212,8 @@ export function PageSharedRecap() {
       <div style={{ padding: '14px 24px', borderBottom: `1px solid ${Tokens.inkLight}` }}>
         <Link to="/" style={{ textDecoration: 'none' }}><Logo size="sm" /></Link>
       </div>
-      {notFound && <Loading>Ce récap n'existe pas ou son lien a été renouvelé.</Loading>}
-      {!notFound && !data && <Loading>chargement…</Loading>}
+      {notFound && <Loading>{t('notFound')}</Loading>}
+      {!notFound && !data && <Loading>{t('common:loading')}</Loading>}
       {data && <RetrospectiveView data={data} isOwner={false} />}
     </Paper>
   );

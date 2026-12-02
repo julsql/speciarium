@@ -25,9 +25,9 @@ public class ThemeResource {
     @Path("/themes")
     public List<ThemeDto> themes() {
         AppUser user = current.require();
-        Long currentId = user.theme != null ? user.theme.id : null;
-        return Theme.<Theme>listAll().stream()
-            .map(t -> new ThemeDto(t.id, t.name, t.description, t.sheet, t.id.equals(currentId)))
+        String currentName = Theme.effectiveName(user.theme);
+        return Theme.<Theme>list("name <> ?1 order by id", Theme.LEGACY).stream()
+            .map(t -> new ThemeDto(t.id, t.name, t.description, t.sheet, t.name.equals(currentName)))
             .toList();
     }
 
@@ -37,7 +37,7 @@ public class ThemeResource {
     public Response selectTheme(@PathParam("id") Long id) {
         AppUser user = current.requireManaged();
         Theme t = Theme.findById(id);
-        if (t == null) throw new NotFoundException();
+        if (t == null || Theme.LEGACY.equals(t.name)) throw new NotFoundException();
         user.theme = t;
         return Response.noContent().build();
     }

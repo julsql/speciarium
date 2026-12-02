@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Tokens } from '../design/tokens';
 import { Latin } from '../components/atoms';
@@ -17,6 +18,7 @@ const SIZES: Record<Size, number> = { sm: 80, md: 130, lg: 200 };
 
 export function PagePhotos() {
   const [searchParams] = useSearchParams();
+  const { t } = useTranslation(['photos', 'common']);
   const { dataVersion } = useBackgroundUpload();
   const { isMobile } = useViewport();
   const [items, setItems] = useState<PhotoDto[]>([]);
@@ -54,14 +56,14 @@ export function PagePhotos() {
     const result: Record<string, PhotoDto[]> = {};
     items.forEach((p) => {
       let key: string;
-      if (grouping === 'year') key = p.year ? String(p.year) : 'Année inconnue';
+      if (grouping === 'year') key = p.year ? String(p.year) : t('unknownYear');
       else if (grouping === 'species') key = `${p.latinName}${p.frenchName ? ' · ' + p.frenchName : ''}`;
       else if (grouping === 'place') key = `${p.country}${p.region ? ' · ' + p.region : ''}`;
       else key = '';
       (result[key] ||= []).push(p);
     });
     return result;
-  }, [items, grouping]);
+  }, [items, grouping, t]);
 
   const speciesCount = useMemo(() => new Set(items.map((p) => p.speciesId)).size, [items]);
 
@@ -96,15 +98,18 @@ export function PagePhotos() {
             <h2 style={{
               margin: 0, fontFamily: '"Cormorant Garamond", serif',
               fontSize: 28, fontWeight: 600,
-            }}>Photographies</h2>
+            }}>{t('title')}</h2>
             <div style={{
               color: Tokens.inkMuted, fontSize: 13, marginTop: 2, fontStyle: 'italic',
-            }}>{items.length} photographies sur {speciesCount} espèces</div>
+            }}>{t('summary', {
+              photos: t('common:count.photography', { count: items.length }),
+              species: t('common:count.species', { count: speciesCount }),
+            })}</div>
           </div>
           <div style={{ flex: 1 }} />
-          <span style={{ fontSize: 13, color: Tokens.inkMuted, fontStyle: 'italic' }}>Grouper&nbsp;:</span>
+          <span style={{ fontSize: 13, color: Tokens.inkMuted, fontStyle: 'italic' }}>{t('groupBy')}</span>
           <div style={{ display: 'flex', border: `1px solid ${Tokens.inkMuted}` }}>
-            {([['year', 'Année'], ['species', 'Espèce'], ['place', 'Lieu']] as [Grouping, string][])
+            {([['year', t('grouping.year')], ['species', t('grouping.species')], ['place', t('grouping.place')]] as [Grouping, string][])
               .map(([k, l], i, arr) => (
                 <button key={k} onClick={() => setGrouping(k)} style={{
                   padding: '6px 14px',
@@ -146,7 +151,7 @@ export function PagePhotos() {
                   <span style={{
                     fontFamily: '"JetBrains Mono", monospace', fontSize: 11,
                     color: Tokens.inkMuted, letterSpacing: 1,
-                  }}>{photos.length} photo{photos.length > 1 ? 's' : ''}</span>
+                  }}>{t('common:count.photo', { count: photos.length })}</span>
                 </div>
               )}
               <div style={{
@@ -179,7 +184,7 @@ export function PagePhotos() {
           {items.length === 0 && (
             <div style={{
               padding: 50, textAlign: 'center', fontStyle: 'italic', color: Tokens.inkMuted,
-            }}>Aucune photo dans cette collection.</div>
+            }}>{t('empty')}</div>
           )}
         </div>
       </main>

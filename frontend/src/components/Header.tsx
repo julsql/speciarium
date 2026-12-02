@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Tokens } from '../design/tokens';
+import { Tokens, alpha } from '../design/tokens';
 import { IconBtn } from './atoms';
 import { Notifications } from '../api/notifications';
 import { Collections } from '../api/collections';
@@ -9,15 +9,16 @@ import { useAuth } from '../hooks/useAuth';
 import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { useViewport } from '../hooks/useViewport';
 import { HelpDialog } from './HelpDialog';
-import { frPlural } from '../lib/plural';
+import { Trans, useTranslation } from 'react-i18next';
 
 const NAVS = [
-  { to: '/especes', label: 'Mes espèces', short: 'Espèces', icon: '☘' },
-  { to: '/photos', label: 'Mes photos', short: 'Photos', icon: '◌' },
-  { to: '/carte', label: 'Ma carte', short: 'Carte', icon: '✦' },
-];
+  { to: '/especes', key: 'especes', icon: '☘' },
+  { to: '/photos', key: 'photos', icon: '◌' },
+  { to: '/carte', key: 'carte', icon: '✦' },
+] as const;
 
 export function Header({ user }: { user: UserDto | null }) {
+  const { t } = useTranslation('layout');
   const navigate = useNavigate();
   const { logout, refresh } = useAuth();
   const [notifs, setNotifs] = useState<NotificationDto[]>([]);
@@ -83,7 +84,7 @@ export function Header({ user }: { user: UserDto | null }) {
           <div onClick={() => navigate('/especes')} style={{
             display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer',
           }}>
-            <img src="/images/papillon.png" alt="papillon" style={{
+            <img src="/images/papillon.png" alt={t('header.logoAlt')} style={{
               width: isMobile ? 34 : 42, height: isMobile ? 34 : 42, objectFit: 'contain',
               filter: 'sepia(0.3)',
             }} />
@@ -124,7 +125,7 @@ export function Header({ user }: { user: UserDto | null }) {
                   {c.title}
                   {c.ownerId !== user?.id && c.ownerUsername && (
                     <span style={{ marginLeft: 6, fontStyle: 'italic', color: Tokens.inkMuted, fontSize: 11 }}>
-                      par @{c.ownerUsername}
+                      {t('header.byOwner', { username: c.ownerUsername })}
                     </span>
                   )}
                 </div>
@@ -144,8 +145,8 @@ export function Header({ user }: { user: UserDto | null }) {
               fontWeight: isActive ? 600 : 400,
               textDecoration: 'none',
               display: 'inline-flex', alignItems: 'center', gap: 6,
-            })} title={n.label}>
-              {isMobile ? n.icon : (isCompact ? n.short : n.label)}
+            })} title={t(`header.nav.${n.key}.label`)}>
+              {isMobile ? n.icon : t(`header.nav.${n.key}.${isCompact ? 'short' : 'label'}`)}
             </NavLink>
           ))}
         </nav>
@@ -153,17 +154,17 @@ export function Header({ user }: { user: UserDto | null }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {user && ownsCollection && !user.isDemo && user.currentCollectionId != null && (
             <IconBtn title={uploadState.stage !== 'idle'
-              ? 'un import est déjà en cours'
-              : 'importer un dossier de photos'}
+              ? t('header.uploadInProgress')
+              : t('header.uploadFolder')}
               active={uploadState.stage !== 'idle'}
               onClick={() => uploadState.stage === 'idle' && pickFolder(user.currentCollectionId!)}>↑</IconBtn>
           )}
 
-          <IconBtn title="aide" onClick={() => setOpenHelp(true)}>?</IconBtn>
+          <IconBtn title={t('header.help')} onClick={() => setOpenHelp(true)}>?</IconBtn>
 
           {user && (
             <div style={{ position: 'relative' }}>
-              <IconBtn title="notifications" badge={unseenCount > 0 ? String(unseenCount) : undefined}
+              <IconBtn title={t('header.notifications')} badge={unseenCount > 0 ? String(unseenCount) : undefined}
                 onClick={() => setOpenNotif(!openNotif)}>◔</IconBtn>
               {openNotif && (
                 <div style={{
@@ -176,7 +177,7 @@ export function Header({ user }: { user: UserDto | null }) {
                   {notifs.length === 0 && (
                     <div style={{
                       padding: 14, fontStyle: 'italic', color: Tokens.inkMuted, fontSize: 13,
-                    }}>Pas de nouvelles notifications.</div>
+                    }}>{t('header.noNotifications')}</div>
                   )}
                   {notifs.map((n) => (
                     <div key={n.uploadId} onMouseEnter={() => markSeen(n)} onClick={async () => {
@@ -188,16 +189,16 @@ export function Header({ user }: { user: UserDto | null }) {
                     }} style={{
                       padding: '10px 14px', borderBottom: `1px dotted ${Tokens.inkLight}`,
                       cursor: 'pointer', fontSize: 13,
-                      background: n.seen ? 'transparent' : `${Tokens.paperDark}66`,
+                      background: n.seen ? 'transparent' : alpha(Tokens.paperDark, 40),
                     }}>
                       <div style={{
                         fontFamily: '"JetBrains Mono", monospace', fontSize: 10,
                         color: Tokens.inkMuted, letterSpacing: 0.5,
                       }}>{new Date(n.createdAt).toLocaleString('fr-FR')}</div>
                       <div>
-                        <strong>@{n.username}</strong> a ajouté {n.imagesUploaded}{' '}
-                        {frPlural(n.imagesUploaded, 'nouvelle photo', 'nouvelles photos')}
-                        {' '}à <em>©{n.collectionTitle}</em>.
+                        <Trans t={t} i18nKey="header.notification" count={n.imagesUploaded}
+                          values={{ username: n.username, collection: n.collectionTitle }}
+                          components={{ strong: <strong />, em: <em /> }} />
                       </div>
                     </div>
                   ))}
@@ -244,7 +245,7 @@ export function Header({ user }: { user: UserDto | null }) {
                     }}
                       onMouseEnter={(e) => (e.currentTarget.style.background = Tokens.paperDark)}
                       onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}>
-                      Voir mon profil
+                      {t('header.viewProfile')}
                     </button>
                     <button onClick={() => logout().then(() => navigate('/login'))} style={{
                       width: '100%', textAlign: 'left',
@@ -254,7 +255,7 @@ export function Header({ user }: { user: UserDto | null }) {
                     }}
                       onMouseEnter={(e) => (e.currentTarget.style.background = Tokens.paperDark)}
                       onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}>
-                      Se déconnecter
+                      {t('header.logout')}
                     </button>
                   </div>
                 </div>

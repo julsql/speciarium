@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import { Tokens } from '../design/tokens';
 import { DoubleFrame, InkButton } from './atoms';
 import { Photos } from '../api/photos';
@@ -30,6 +32,7 @@ export function UploadDialog({ collectionId, onClose }: {
   collectionId: number;
   onClose: () => void;
 }) {
+  const { t } = useTranslation(['layout', 'common']);
   const inputRef = useRef<HTMLInputElement>(null);
   const [stage, setStage] = useState<Stage>('idle');
   const [progress, setProgress] = useState<{ current: number; total: number; label: string } | null>(null);
@@ -65,11 +68,11 @@ export function UploadDialog({ collectionId, onClose }: {
       const files = Array.from(rawList);
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        setProgress({ current: i + 1, total: files.length, label: 'prétraitement' });
+        setProgress({ current: i + 1, total: files.length, label: t('upload.stage.preprocessing') });
 
         const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
         if (file.name.startsWith('.') || !SUPPORTED.includes(ext)) continue;
-        const rel = (file as any).webkitRelativePath as string;
+        const rel = file.webkitRelativePath;
         const parts = rel.normalize('NFC').split('/');
         if (parts.length < 3) { rootCount++; continue; }
         const cleaned = parts.slice(1).join('/');
@@ -99,9 +102,9 @@ export function UploadDialog({ collectionId, onClose }: {
       if (resized.length === 0 && toDelete.length === 0) {
         setStage('idle');
         if (rootCount > 0) {
-          window.alert(`${rootCount} image${rootCount > 1 ? 's' : ''} à la racine ignorée${rootCount > 1 ? 's' : ''} (sous-dossier requis).`);
+          window.alert(t('upload.rootIgnored', { count: rootCount }));
         } else {
-          window.alert("Aucune image n'a changé.");
+          window.alert(t('upload.noChange'));
         }
         onClose();
         return;
@@ -109,9 +112,9 @@ export function UploadDialog({ collectionId, onClose }: {
 
       setPending({ files: resized, metadata, toDelete, rootCount, summary: { added, changed, removed } });
       setStage('confirm');
-    } catch (e: any) {
+    } catch (e) {
       console.error(e);
-      setError(e?.message ?? 'Erreur lors du prétraitement');
+      setError(e instanceof Error ? e.message : t('upload.error.preprocessing'));
       setStage('error');
     }
   }
@@ -119,7 +122,7 @@ export function UploadDialog({ collectionId, onClose }: {
   async function confirmUpload() {
     if (!pending) return;
     setStage('uploading');
-    setProgress({ current: 0, total: pending.files.length, label: 'envoi' });
+    setProgress({ current: 0, total: pending.files.length, label: t('upload.stage.sending') });
 
     const uploadId = crypto.randomUUID();
     const wsHost = window.location.host.includes('5173')
@@ -137,7 +140,7 @@ export function UploadDialog({ collectionId, onClose }: {
           if (lastIndex >= pending.files.length) ws.close();
         } else if (typeof data.progress === 'number') {
           lastIndex = chunkBase + data.progress;
-          setProgress({ current: lastIndex, total: pending.files.length, label: 'ajout des images' });
+          setProgress({ current: lastIndex, total: pending.files.length, label: t('upload.stage.adding') });
         }
       } catch { /* ignore non-JSON */ }
     };
@@ -158,11 +161,11 @@ export function UploadDialog({ collectionId, onClose }: {
         });
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       }
-    } catch (e: any) {
+    } catch (e) {
       console.error(e);
-      setError(e?.message ?? "Erreur lors de l'envoi");
+      setError(e instanceof Error ? e.message : t('upload.error.sending'));
       setStage('error');
-      try { ws.close(); } catch {}
+      try { ws.close(); } catch { /* socket déjà fermée : on ignore */ }
     }
   }
 
@@ -181,12 +184,12 @@ export function UploadDialog({ collectionId, onClose }: {
           <h2 style={{
             margin: 0, fontFamily: '"Cormorant Garamond", serif',
             fontSize: 24, fontWeight: 600, marginBottom: 14,
-          }}>Importer un dossier</h2>
+          }}>{t('upload.title')}</h2>
 
           <input
             ref={inputRef}
             type="file"
-            // @ts-ignore - webkitdirectory n'est pas dans les types standards
+            // @ts-expect-error - webkitdirectory n'est pas dans les types standards
             webkitdirectory=""
             directory=""
             multiple
@@ -196,9 +199,9 @@ export function UploadDialog({ collectionId, onClose }: {
 
           {stage === 'idle' && (
             <div style={{ fontStyle: 'italic', color: Tokens.inkMuted }}>
-              Sélectionnez un dossier d'images organisé en <code>Pays/Région/...</code>.
+              <Trans t={t} i18nKey="upload.intro" components={{ code: <code /> }} />
               <div style={{ marginTop: 14 }}>
-                <InkButton onClick={() => inputRef.current?.click()}>Choisir un dossier</InkButton>
+                <InkButton onClick={() => inputRef.current?.click()}>{t('upload.chooseFolder')}</InkButton>
               </div>
             </div>
           )}
@@ -219,7 +222,7 @@ export function UploadDialog({ collectionId, onClose }: {
               {stage === 'uploading' && (
                 <p style={{
                   marginTop: 14, fontSize: 12, color: Tokens.inkMuted, fontStyle: 'italic',
-                }}>Ne fermez pas cette fenêtre pendant le traitement.</p>
+                }}>{t('upload.doNotClose')}</p>
               )}
             </>
           )}
@@ -230,8 +233,8 @@ export function UploadDialog({ collectionId, onClose }: {
                 {confirmMessage(pending.summary, pending.rootCount)}
               </p>
               <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-                <InkButton onClick={confirmUpload}>Confirmer</InkButton>
-                <InkButton variant="outline" onClick={onClose}>Annuler</InkButton>
+                <InkButton onClick={confirmUpload}>{t('upload.confirm')}</InkButton>
+                <InkButton variant="outline" onClick={onClose}>{t('common:cancel')}</InkButton>
               </div>
             </>
           )}
@@ -239,11 +242,11 @@ export function UploadDialog({ collectionId, onClose }: {
           {stage === 'done' && (
             <>
               <p style={{ color: Tokens.ink, margin: '0 0 14px' }}>
-                Import terminé. Recharger la page pour voir les nouvelles photos&nbsp;?
+                {t('upload.doneReload')}
               </p>
               <div style={{ display: 'flex', gap: 10 }}>
-                <InkButton onClick={reloadAndClose}>Recharger</InkButton>
-                <InkButton variant="outline" onClick={onClose}>Plus tard</InkButton>
+                <InkButton onClick={reloadAndClose}>{t('upload.reload')}</InkButton>
+                <InkButton variant="outline" onClick={onClose}>{t('upload.later')}</InkButton>
               </div>
             </>
           )}
@@ -251,7 +254,7 @@ export function UploadDialog({ collectionId, onClose }: {
           {stage === 'error' && (
             <>
               <p style={{ color: Tokens.oxblood, fontStyle: 'italic' }}>{error}</p>
-              <InkButton variant="outline" onClick={onClose}>Fermer</InkButton>
+              <InkButton variant="outline" onClick={onClose}>{t('common:close')}</InkButton>
             </>
           )}
         </DoubleFrame>
@@ -262,14 +265,14 @@ export function UploadDialog({ collectionId, onClose }: {
 
 function confirmMessage(summary: { added: number; changed: number; removed: number }, rootCount: number) {
   const parts: string[] = [];
-  if (summary.added > 0) parts.push(`ajouter ${summary.added} nouvelle${summary.added > 1 ? 's' : ''} photo${summary.added > 1 ? 's' : ''}`);
-  if (summary.changed > 0) parts.push(`modifier ${summary.changed} photo${summary.changed > 1 ? 's' : ''}`);
-  if (summary.removed > 0) parts.push(`supprimer ${summary.removed} photo${summary.removed > 1 ? 's' : ''}`);
+  if (summary.added > 0) parts.push(i18n.t('layout:upload.action.add', { count: summary.added }));
+  if (summary.changed > 0) parts.push(i18n.t('layout:upload.action.change', { count: summary.changed }));
+  if (summary.removed > 0) parts.push(i18n.t('layout:upload.action.remove', { count: summary.removed }));
   let msg = parts.length === 1
-    ? `Voulez-vous ${parts[0]} ?`
-    : `Voulez-vous ${parts.slice(0, -1).join(', ')} et ${parts[parts.length - 1]} ?`;
+    ? i18n.t('layout:upload.confirmQuestion', { actions: parts[0] })
+    : i18n.t('layout:upload.confirmQuestionMany', { actions: parts.slice(0, -1).join(', '), last: parts[parts.length - 1] });
   if (rootCount > 0) {
-    msg = `Attention : ${rootCount} image${rootCount > 1 ? 's' : ''} à la racine ignorée${rootCount > 1 ? 's' : ''} (sous-dossier requis).\n\n${msg}`;
+    msg = `${i18n.t('layout:upload.rootIgnoredWarning', { count: rootCount })}\n\n${msg}`;
   }
   return msg;
 }
@@ -317,20 +320,19 @@ async function readDateTime(file: File): Promise<string | null> {
     while (offset < view.byteLength) {
       const marker = view.getUint16(offset); offset += 2;
       if (marker === 0xffe1) { // APP1
-        const size = view.getUint16(offset);
         if (view.getUint32(offset + 2) !== 0x45786966) return null; // 'Exif'
-        return parseExifDateTime(view, offset + 8, size - 8);
+        return parseExifDateTime(view, offset + 8);
       }
       const size = view.getUint16(offset);
       offset += size;
     }
-  } catch (e) {
+  } catch {
     return null;
   }
   return null;
 }
 
-function parseExifDateTime(view: DataView, tiffStart: number, length: number): string | null {
+function parseExifDateTime(view: DataView, tiffStart: number): string | null {
   const little = view.getUint16(tiffStart) === 0x4949;
   const get16 = (o: number) => little ? view.getUint16(o, true) : view.getUint16(o, false);
   const get32 = (o: number) => little ? view.getUint32(o, true) : view.getUint32(o, false);
@@ -367,7 +369,6 @@ async function readGps(file: File): Promise<{ latitude: number | null; longitude
     while (offset < view.byteLength) {
       const marker = view.getUint16(offset); offset += 2;
       if (marker === 0xffe1) {
-        const size = view.getUint16(offset);
         if (view.getUint32(offset + 2) !== 0x45786966) return { latitude: null, longitude: null };
         return parseGps(view, offset + 8) ?? { latitude: null, longitude: null };
       }

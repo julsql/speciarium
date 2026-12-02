@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import '../i18n';
 
 // Node ≥ 25 expose un `localStorage` global inutilisable sans --localstorage-file,
 // qui masque celui de jsdom : on fournit un stockage mémoire.

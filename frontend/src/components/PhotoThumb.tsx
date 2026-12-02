@@ -1,4 +1,5 @@
 import { CSSProperties, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Tokens } from '../design/tokens';
 
 export interface PhotoLike {
@@ -55,6 +56,7 @@ export function PhotoGrid({ photos, onOpen }: {
 }) {
   // Index de la photo affichée en hero. Au clic sur une vignette → on la
   // remonte ici ; au clic sur la hero → on ouvre la lightbox.
+  const { t } = useTranslation('layout');
   const [heroIndex, setHeroIndex] = useState(0);
 
   // Si la liste change (collection rechargée, espèce différente), on remet à 0.
@@ -65,7 +67,7 @@ export function PhotoGrid({ photos, onOpen }: {
       <div style={{
         padding: 20, textAlign: 'center', fontStyle: 'italic',
         color: Tokens.inkMuted, fontSize: 13,
-      }}>aucune photographie pour cette espèce</div>
+      }}>{t('photoGrid.empty')}</div>
     );
   }
   if (photos.length === 1) {

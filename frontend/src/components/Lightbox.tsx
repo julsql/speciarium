@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PAPER_BG_DEEP, Tokens } from '../design/tokens';
 import { PhotoThumb } from './PhotoThumb';
 import { MiniLocator } from './MiniLocator';
@@ -28,6 +29,7 @@ export function Lightbox({ open, data, onClose, onChange }: {
   onClose: () => void;
   onChange: (index: number) => void;
 }) {
+  const { t } = useTranslation('layout');
   const { isCompact, isMobile } = useViewport();
   useEffect(() => {
     if (!open || !data) return;
@@ -142,7 +144,7 @@ export function Lightbox({ open, data, onClose, onChange }: {
             </div>
             {(photo.details || photo.country) && (
               <div style={{ fontSize: 14, opacity: 0.85 }}>
-                Photo prise le {dateStr} en {photo.country}
+                {t('lightbox.takenOn', { date: dateStr, country: photo.country })}
                 {photo.region ? ` (${photo.region})` : ''}
                 {photo.details ? `. ${photo.details}` : '.'}
               </div>

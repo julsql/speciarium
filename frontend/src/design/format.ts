@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 /**
  * Formate une date ISO yyyy-MM-dd en format français dd/mm/yyyy.
  * Renvoie '—' si la chaîne est nulle ou non parseable.
@@ -27,5 +28,5 @@ export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso);
   if (!m) return formatDate(iso);
-  return `${m[3]}/${m[2]}/${m[1]} à ${m[4]}h${m[5]}`;
+  return i18n.t('common:dateTime', { date: `${m[3]}/${m[2]}/${m[1]}`, hours: m[4], minutes: m[5] });
 }

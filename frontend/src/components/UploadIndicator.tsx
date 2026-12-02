@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import { Tokens } from '../design/tokens';
 import { DoubleFrame, InkButton } from './atoms';
 import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
@@ -8,6 +10,7 @@ import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
  * en stage='confirm'.
  */
 export function UploadIndicator() {
+  const { t } = useTranslation(['layout', 'common']);
   const { state, confirm, cancel, reset } = useBackgroundUpload();
 
   if (state.stage === 'idle') return null;
@@ -31,7 +34,7 @@ export function UploadIndicator() {
             fontSize: 13, fontWeight: 600, color: Tokens.inkSoft,
             marginBottom: 4, display: 'flex', justifyContent: 'space-between',
           }}>
-            <span>Import en cours…</span>
+            <span>{t('upload.inProgress')}</span>
             <span style={{ fontFamily: '"JetBrains Mono", monospace', fontWeight: 400 }}>
               {state.current}/{state.total}
             </span>
@@ -65,7 +68,7 @@ export function UploadIndicator() {
               <h2 style={{
                 margin: 0, fontFamily: '"Cormorant Garamond", serif',
                 fontSize: 22, fontWeight: 600, marginBottom: 14,
-              }}>Confirmer l'import</h2>
+              }}>{t('upload.confirmTitle')}</h2>
 
               <p style={{ margin: '0 0 14px', color: Tokens.ink, fontSize: 14 }}>
                 {confirmMessage(state.pending.summary, state.pending.rootCount)}
@@ -73,11 +76,11 @@ export function UploadIndicator() {
               <p style={{
                 margin: '0 0 14px', color: Tokens.inkMuted, fontSize: 12, fontStyle: 'italic',
               }}>
-                L'import se fera en arrière-plan, tu peux continuer à naviguer.
+                {t('upload.backgroundNote')}
               </p>
               <div style={{ display: 'flex', gap: 10 }}>
-                <InkButton onClick={confirm}>Lancer l'import</InkButton>
-                <InkButton variant="outline" onClick={cancel}>Annuler</InkButton>
+                <InkButton onClick={confirm}>{t('upload.start')}</InkButton>
+                <InkButton variant="outline" onClick={cancel}>{t('common:cancel')}</InkButton>
               </div>
             </DoubleFrame>
           </div>
@@ -97,9 +100,9 @@ export function UploadIndicator() {
           <div style={{
             fontFamily: '"Cormorant Garamond", serif',
             fontSize: 14, fontWeight: 600, color: Tokens.forest,
-          }}>Import terminé ✦</div>
+          }}>{t('upload.doneTitle')}</div>
           <div style={{ fontSize: 12, color: Tokens.inkMuted, fontStyle: 'italic', marginTop: 2 }}>
-            {state.current} image{state.current > 1 ? 's' : ''} traitée{state.current > 1 ? 's' : ''}.
+            {t('upload.processed', { count: state.current })}
           </div>
         </div>
       )}
@@ -117,9 +120,9 @@ export function UploadIndicator() {
           <div style={{
             fontFamily: '"Cormorant Garamond", serif',
             fontSize: 14, fontWeight: 600, color: Tokens.oxblood,
-          }}>Erreur d'import</div>
+          }}>{t('upload.errorTitle')}</div>
           <div style={{ fontSize: 12, color: Tokens.inkMuted, fontStyle: 'italic', marginTop: 2 }}>
-            {state.error ?? 'Erreur inconnue'}
+            {state.error ?? t('upload.error.unknown')}
           </div>
         </div>
       )}
@@ -129,14 +132,14 @@ export function UploadIndicator() {
 
 function confirmMessage(summary: { added: number; changed: number; removed: number }, rootCount: number) {
   const parts: string[] = [];
-  if (summary.added > 0) parts.push(`ajouter ${summary.added} nouvelle${summary.added > 1 ? 's' : ''} photo${summary.added > 1 ? 's' : ''}`);
-  if (summary.changed > 0) parts.push(`modifier ${summary.changed} photo${summary.changed > 1 ? 's' : ''}`);
-  if (summary.removed > 0) parts.push(`supprimer ${summary.removed} photo${summary.removed > 1 ? 's' : ''}`);
+  if (summary.added > 0) parts.push(i18n.t('layout:upload.action.add', { count: summary.added }));
+  if (summary.changed > 0) parts.push(i18n.t('layout:upload.action.change', { count: summary.changed }));
+  if (summary.removed > 0) parts.push(i18n.t('layout:upload.action.remove', { count: summary.removed }));
   let msg = parts.length === 1
-    ? `Voulez-vous ${parts[0]} ?`
-    : `Voulez-vous ${parts.slice(0, -1).join(', ')} et ${parts[parts.length - 1]} ?`;
+    ? i18n.t('layout:upload.confirmQuestion', { actions: parts[0] })
+    : i18n.t('layout:upload.confirmQuestionMany', { actions: parts.slice(0, -1).join(', '), last: parts[parts.length - 1] });
   if (rootCount > 0) {
-    msg = `${rootCount} image${rootCount > 1 ? 's' : ''} à la racine ignorée${rootCount > 1 ? 's' : ''} (sous-dossier requis).\n\n${msg}`;
+    msg = `${i18n.t('layout:upload.rootIgnored', { count: rootCount })}\n\n${msg}`;
   }
   return msg;
 }

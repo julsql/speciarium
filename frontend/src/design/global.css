@@ -1,3 +1,36 @@
+:root {
+  color-scheme: light;
+  --paper: #f1e6cf;
+  --paper-dark: #e8dbbf;
+  --paper-light: #f7eed8;
+  --paper-edge: #d9c9a3;
+  --ink: #2a1d10;
+  --ink-soft: #4a3825;
+  --ink-muted: #7a604a;
+  --ink-light: #a08868;
+  --forest: oklch(0.42 0.09 150);
+  --oxblood: oklch(0.42 0.09 25);
+  --indigo: oklch(0.42 0.09 260);
+  --page-bg: #f0eee9;
+}
+
+/* Thème sombre : mêmes rôles, encre claire sur fond nuit. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #1d1813;
+  --paper-dark: #15110d;
+  --paper-light: #272019;
+  --paper-edge: #3b3127;
+  --ink: #efe4cc;
+  --ink-soft: #d8c8a8;
+  --ink-muted: #ad9a7b;
+  --ink-light: #6f604d;
+  --forest: oklch(0.74 0.11 150);
+  --oxblood: oklch(0.7 0.13 25);
+  --indigo: oklch(0.74 0.09 260);
+  --page-bg: #120f0b;
+}
+
 html, body, #root {
   margin: 0;
   padding: 0;
@@ -7,8 +40,8 @@ html, body, #root {
 
 body {
   font-family: "EB Garamond", serif;
-  color: #2a1d10;
-  background: #f0eee9;
+  color: var(--ink);
+  background: var(--page-bg);
   -webkit-font-smoothing: antialiased;
 }
 

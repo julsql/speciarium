@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Tokens } from '../design/tokens';
+import { Trans, useTranslation } from 'react-i18next';
+import { Tokens, alpha } from '../design/tokens';
 import { useRetrospectiveSeason } from '../hooks/useRetrospectiveSeason';
-import { CornerFlourish, Divider, InkButton, CatalogTag } from '../components/atoms';
+import { CornerFlourish, InkButton } from '../components/atoms';
 import { Collections } from '../api/collections';
-import { apiErrorMessage } from '../api/client';
+import { apiErrorCode, apiErrorMessage } from '../api/client';
 import { CollectionsPanel } from '../components/CollectionsPanel';
 import { Themes, MapTiles } from '../api/themes';
+import { labelOf, MAP_TILES_LABELS, THEME_LABELS } from '../design/themes';
 import { Profile } from '../api/profile';
 import { Species } from '../api/species';
 import { Photos } from '../api/photos';
@@ -18,6 +20,7 @@ import type {
 } from '../types/api';
 
 export function PageProfil() {
+  const { t } = useTranslation(['profil', 'common']);
   const { user, refresh, logout } = useAuth();
   const { dataVersion } = useBackgroundUpload();
   const { isCompact, isMobile } = useViewport();
@@ -51,11 +54,11 @@ export function PageProfil() {
   const classStats = useMemo(() => {
     const map: Record<string, number> = {};
     species.forEach((s) => {
-      const key = s.classField || 'Non classé';
+      const key = s.classField || t('classes.unclassified');
       map[key] = (map[key] ?? 0) + 1;
     });
     return map;
-  }, [species]);
+  }, [species, t]);
   const maxClass = Math.max(1, ...Object.values(classStats));
 
   // "Membre depuis" approximée par la création de la plus ancienne collection
@@ -100,12 +103,12 @@ export function PageProfil() {
           {season?.inSeason && (
             <InkButton icon="🎉" onClick={() => navigate('/recap')}
               style={{ background: Tokens.forest, marginRight: 8 }}>
-              Mon récap {season.year}
+              {t('myRecap', { year: season.year })}
             </InkButton>
           )}
           <InkButton variant="outline" icon="↩"
             onClick={() => logout().then(() => navigate('/login'))}>
-            Déconnexion
+            {t('logout')}
           </InkButton>
         </div>
 
@@ -115,10 +118,10 @@ export function PageProfil() {
           gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
           gap: 14, marginBottom: 32,
         }}>
-          <StatCard n={stats.species.toString()} label="Espèces" />
-          <StatCard n={stats.photos.toString()} label="Photographies" />
-          <StatCard n={stats.countries.toString()} label="Pays parcourus" />
-          <StatCard n={memberSince?.toString() ?? '—'} label="Membre depuis" small />
+          <StatCard n={stats.species.toString()} label={t('stats.species')} />
+          <StatCard n={stats.photos.toString()} label={t('stats.photographs')} />
+          <StatCard n={stats.countries.toString()} label={t('stats.countries')} />
+          <StatCard n={memberSince?.toString() ?? '—'} label={t('stats.memberSince')} small />
         </div>
 
         <div style={{
@@ -132,7 +135,7 @@ export function PageProfil() {
             }} />
 
           <section>
-            <SectionTitle>Activité récente</SectionTitle>
+            <SectionTitle>{t('recentActivity.title')}</SectionTitle>
             <div style={{
               background: Tokens.paperLight, border: `1px solid ${Tokens.inkLight}`,
               maxHeight: 480, overflowY: 'auto', overflowX: 'hidden',
@@ -140,7 +143,7 @@ export function PageProfil() {
               {uploads.length === 0 && (
                 <div style={{
                   padding: 16, fontStyle: 'italic', color: Tokens.inkMuted, fontSize: 13,
-                }}>Aucun upload pour le moment.</div>
+                }}>{t('recentActivity.empty')}</div>
               )}
               {uploads.map((u, i) => (
                 <div key={u.uploadId} style={{
@@ -155,10 +158,19 @@ export function PageProfil() {
                   }}>+</div>
                   <div style={{ flex: 1, fontSize: 13.5 }}>
                     <div>
-                      <strong>{u.imagesUploaded}</strong> ajoutée{u.imagesUploaded > 1 ? 's' : ''}
-                      {u.imagesChanged > 0 && <>, <strong>{u.imagesChanged}</strong> modifiée{u.imagesChanged > 1 ? 's' : ''}</>}
-                      {u.imagesDeleted > 0 && <>, <strong>{u.imagesDeleted}</strong> supprimée{u.imagesDeleted > 1 ? 's' : ''}</>}
-                      {' '}à <em style={{ fontWeight: 500 }}>©{u.collectionTitle}</em>
+                      <Trans t={t} i18nKey="recentActivity.added" count={u.imagesUploaded}
+                        components={{ strong: <strong /> }} />
+                      {u.imagesChanged > 0 && (
+                        <Trans t={t} i18nKey="recentActivity.changed" count={u.imagesChanged}
+                          components={{ strong: <strong /> }} />
+                      )}
+                      {u.imagesDeleted > 0 && (
+                        <Trans t={t} i18nKey="recentActivity.deleted" count={u.imagesDeleted}
+                          components={{ strong: <strong /> }} />
+                      )}
+                      <Trans t={t} i18nKey="recentActivity.target"
+                        values={{ collection: u.collectionTitle }}
+                        components={{ collection: <em style={{ fontWeight: 500 }} /> }} />
                     </div>
                     <div style={{
                       fontSize: 11.5, color: Tokens.inkMuted, fontStyle: 'italic', marginTop: 1,
@@ -168,7 +180,7 @@ export function PageProfil() {
               ))}
             </div>
 
-            <SectionTitle style={{ marginTop: 24 }}>Répartition par classe</SectionTitle>
+            <SectionTitle style={{ marginTop: 24 }}>{t('classes.title')}</SectionTitle>
             <div style={{
               background: Tokens.paperLight,
               border: `1px solid ${Tokens.inkLight}`,
@@ -197,7 +209,7 @@ export function PageProfil() {
               ))}
               {Object.keys(classStats).length === 0 && (
                 <div style={{ fontStyle: 'italic', color: Tokens.inkMuted, fontSize: 13 }}>
-                  Aucune donnée.
+                  {t('classes.empty')}
                 </div>
               )}
             </div>
@@ -209,9 +221,9 @@ export function PageProfil() {
           gridTemplateColumns: isCompact ? '1fr' : '1fr 1fr',
           gap: 24, marginBottom: 32,
         }}>
-          <PickerPanel<ThemeDto> title="Thème" items={themes}
+          <PickerPanel<ThemeDto> title={t('pickers.theme')} items={themes} labels={THEME_LABELS}
             onPick={async (id) => { await Themes.select(id); setThemes(await Themes.list()); await refresh(); }} />
-          <PickerPanel<MapTilesDto> title="Fond de carte" items={mapTiles}
+          <PickerPanel<MapTilesDto> title={t('pickers.mapTiles')} items={mapTiles} labels={MAP_TILES_LABELS}
             onPick={async (id) => { await MapTiles.select(id); setMapTiles(await MapTiles.list()); await refresh(); }} />
         </div>
 
@@ -260,20 +272,10 @@ function SectionTitle({ children, style = {} }: { children: React.ReactNode; sty
   );
 }
 
-function ButtonLink({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
-  return (
-    <button onClick={onClick} style={{
-      background: 'transparent', border: 'none',
-      color: Tokens.inkSoft, fontStyle: 'italic', fontSize: 12,
-      cursor: 'pointer', textDecoration: 'underline',
-    }}>{children}</button>
-  );
-}
-
 function PickerPanel<T extends { id: number; name: string; description: string; active: boolean }>({
-  title, items, onPick,
+  title, items, labels, onPick,
 }: {
-  title: string; items: T[]; onPick: (id: number) => Promise<void>;
+  title: string; items: T[]; labels: Parameters<typeof labelOf>[0]; onPick: (id: number) => Promise<void>;
 }) {
   return (
     <section>
@@ -292,8 +294,10 @@ function PickerPanel<T extends { id: number; name: string; description: string; 
               onChange={() => !it.active && onPick(it.id)}
               style={{ accentColor: Tokens.ink }} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: '"Cormorant Garamond", serif', fontWeight: 600 }}>{it.name}</div>
-              <div style={{ fontSize: 11.5, color: Tokens.inkMuted, fontStyle: 'italic' }}>{it.description}</div>
+              <div style={{ fontFamily: '"Cormorant Garamond", serif', fontWeight: 600 }}>{labelOf(labels, it).label}</div>
+              {labelOf(labels, it).description && (
+                <div style={{ fontSize: 11.5, color: Tokens.inkMuted, fontStyle: 'italic' }}>{labelOf(labels, it).description}</div>
+              )}
             </div>
           </label>
         ))}
@@ -303,6 +307,7 @@ function PickerPanel<T extends { id: number; name: string; description: string; 
 }
 
 function AccountSettings() {
+  const { t } = useTranslation(['profil', 'common']);
   const { user, refresh } = useAuth();
   const { isCompact } = useViewport();
   const [newUsername, setNewUsername] = useState('');
@@ -320,59 +325,59 @@ function AccountSettings() {
       await fn();
       setMsg({ type: 'ok', text: success });
       await refresh();
-    } catch (e: any) {
-      const code = e?.payload?.error ?? 'unknown';
-      setMsg({ type: 'err', text: code === 'username_taken' ? 'Nom déjà pris.'
-        : code === 'email_taken' ? 'Email déjà utilisé.'
-        : code === 'wrong_password' ? 'Mot de passe incorrect.'
-        : code === 'weak_password' ? e.payload.message
-        : 'Erreur.' });
+    } catch (e) {
+      const code = apiErrorCode(e) ?? 'unknown';
+      setMsg({ type: 'err', text: code === 'username_taken' ? t('account.errors.usernameTaken')
+        : code === 'email_taken' ? t('account.errors.emailTaken')
+        : code === 'wrong_password' ? t('account.errors.wrongPassword')
+        : code === 'weak_password' ? apiErrorMessage(e, t('account.errors.generic'))
+        : t('account.errors.generic') });
     }
   }
 
   return (
     <section style={{ marginBottom: 40 }}>
-      <SectionTitle>Paramètres du compte</SectionTitle>
+      <SectionTitle>{t('account.title')}</SectionTitle>
       <div style={{
         background: Tokens.paperLight, border: `1px solid ${Tokens.inkLight}`,
         padding: 20, display: 'grid',
         gridTemplateColumns: isCompact ? '1fr' : '1fr 1fr', gap: 20,
       }}>
         <div>
-          <Label>Nom d'utilisateur ({user?.username})</Label>
-          <input type="text" value={newUsername} placeholder="nouveau pseudo"
+          <Label>{t('account.username.label', { username: user?.username })}</Label>
+          <input type="text" value={newUsername} placeholder={t('account.username.placeholder')}
             onChange={(e) => setNewUsername(e.target.value)} style={input} />
           <SmallBtn onClick={() => trySave(
-            () => Profile.updateUsername(newUsername), 'Pseudo mis à jour.')}>
-            Mettre à jour
+            () => Profile.updateUsername(newUsername), t('account.username.success'))}>
+            {t('account.update')}
           </SmallBtn>
         </div>
 
         <div>
-          <Label>Email ({user?.email})</Label>
-          <input type="email" value={newEmail} placeholder="nouvel email"
+          <Label>{t('account.email.label', { email: user?.email })}</Label>
+          <input type="email" value={newEmail} placeholder={t('account.email.placeholder')}
             onChange={(e) => setNewEmail(e.target.value)} style={input} />
           <SmallBtn onClick={() => trySave(
-            () => Profile.updateEmail(newEmail), 'Email mis à jour.')}>
-            Mettre à jour
+            () => Profile.updateEmail(newEmail), t('account.email.success'))}>
+            {t('account.update')}
           </SmallBtn>
         </div>
 
         <div style={{ gridColumn: '1 / -1' }}>
-          <Label>Changer le mot de passe</Label>
-          <input type="password" placeholder="mot de passe actuel" value={oldPwd}
+          <Label>{t('account.password.label')}</Label>
+          <input type="password" placeholder={t('account.password.current')} value={oldPwd}
             onChange={(e) => setOldPwd(e.target.value)} style={input} />
-          <input type="password" placeholder="nouveau (min 8 caractères)" value={newPwd}
+          <input type="password" placeholder={t('account.password.new')} value={newPwd}
             onChange={(e) => setNewPwd(e.target.value)} style={input} />
-          <input type="password" placeholder="confirmation" value={confirmPwd}
+          <input type="password" placeholder={t('account.password.confirmation')} value={confirmPwd}
             onChange={(e) => setConfirmPwd(e.target.value)} style={input} />
           <SmallBtn onClick={() => {
             if (newPwd !== confirmPwd) {
-              setMsg({ type: 'err', text: 'Les mots de passe ne correspondent pas.' });
+              setMsg({ type: 'err', text: t('account.password.mismatch') });
               return;
             }
-            trySave(() => Profile.updatePassword(oldPwd, newPwd), 'Mot de passe mis à jour.');
-          }}>Changer le mot de passe</SmallBtn>
+            trySave(() => Profile.updatePassword(oldPwd, newPwd), t('account.password.success'));
+          }}>{t('account.password.submit')}</SmallBtn>
         </div>
 
         {msg && (
@@ -385,29 +390,29 @@ function AccountSettings() {
 
         <div style={{
           gridColumn: '1 / -1',
-          borderTop: `1px solid ${Tokens.oxblood}33`, paddingTop: 14, marginTop: 4,
+          borderTop: `1px solid ${alpha(Tokens.oxblood, 20)}`, paddingTop: 14, marginTop: 4,
         }}>
-          <Label style={{ color: Tokens.oxblood }}>Zone dangereuse</Label>
+          <Label style={{ color: Tokens.oxblood }}>{t('account.danger.title')}</Label>
           {!showDelete ? (
             <button onClick={() => setShowDelete(true)} style={{
               ...smallBtn, color: Tokens.oxblood, borderColor: Tokens.oxblood,
-            }}>Supprimer mon compte</button>
+            }}>{t('account.danger.delete')}</button>
           ) : (
             <>
-              <input type="password" placeholder="mot de passe" value={deletePwd}
+              <input type="password" placeholder={t('account.danger.password')} value={deletePwd}
                 onChange={(e) => setDeletePwd(e.target.value)} style={input} />
               <button onClick={async () => {
-                if (!window.confirm('Suppression définitive ?')) return;
+                if (!window.confirm(t('account.danger.confirmPrompt'))) return;
                 try {
                   await Profile.deleteAccount(deletePwd);
                   navigate('/login');
-                } catch (e: any) {
-                  setMsg({ type: 'err', text: apiErrorMessage(e, 'Erreur.') });
+                } catch (e) {
+                  setMsg({ type: 'err', text: apiErrorMessage(e, t('account.errors.generic')) });
                 }
               }} style={{ ...smallBtn, color: Tokens.paperLight, background: Tokens.oxblood, borderColor: Tokens.oxblood }}>
-                Confirmer la suppression
+                {t('account.danger.confirm')}
               </button>
-              <button onClick={() => setShowDelete(false)} style={smallBtn}>Annuler</button>
+              <button onClick={() => setShowDelete(false)} style={smallBtn}>{t('common:cancel')}</button>
             </>
           )}
         </div>

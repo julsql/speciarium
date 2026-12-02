@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Tokens } from '../design/tokens';
 import { ChipBtn, Divider } from './atoms';
 import { Filters } from '../api/filters';
@@ -8,7 +9,12 @@ import { useAuth } from '../hooks/useAuth';
 import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import type { CollectionDto } from '../types/api';
 
-const GROUP_OPTIONS = ['', 'Espèce', 'Pays', 'Continent', 'Région', 'Année', 'Règne', 'Classe', 'Ordre', 'Famille'];
+/** Valeurs envoyées à l'API (`group_by`) → clé du libellé affiché. */
+const GROUP_OPTIONS = [
+  ['', 'none'], ['Espèce', 'species'], ['Pays', 'country'], ['Continent', 'continent'],
+  ['Région', 'region'], ['Année', 'year'], ['Règne', 'kingdom'], ['Classe', 'class'],
+  ['Ordre', 'order'], ['Famille', 'family'],
+] as const;
 
 export interface SidebarFiltersProps {
   showGroupBy?: boolean;
@@ -18,6 +24,7 @@ export interface SidebarFiltersProps {
 }
 
 export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }: SidebarFiltersProps) {
+  const { t } = useTranslation('layout');
   const { user } = useAuth();
   const { dataVersion } = useBackgroundUpload();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -135,10 +142,10 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
         <h3 style={{
           margin: 0, fontFamily: '"Cormorant Garamond", serif',
           fontSize: 20, fontWeight: 600,
-        }}>Filtres</h3>
+        }}>{t('sidebar.title')}</h3>
         <div style={{ display: 'flex', gap: 12, alignItems: 'baseline' }}>
           <span onClick={clearAll} style={{ fontSize: 12, color: Tokens.inkMuted, cursor: 'pointer' }}>
-            tout vider
+            {t('sidebar.clearAll')}
           </span>
           {asDrawer && (
             <button onClick={onClose} style={{
@@ -150,14 +157,14 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
       </div>
       <Divider glyph="✦" style={{ margin: '12px 0 18px' }} />
 
-      <FilterBlock label="Recherche">
+      <FilterBlock label={t('sidebar.search')}>
         <SearchInput value={v.search}
-          placeholder="papilio, mésange, France…"
+          placeholder={t('sidebar.searchPlaceholder')}
           onChange={(val) => update({ search: val })} />
       </FilterBlock>
 
       {kingdomChoices.length > 0 && (
-        <FilterBlock label="Règne">
+        <FilterBlock label={t('sidebar.kingdom')}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {kingdomChoices.map((k) => (
               <ChipBtn key={k} active={v.kingdom === k}
@@ -169,61 +176,61 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
         </FilterBlock>
       )}
 
-      <FilterBlock label="Nom vernaculaire">
+      <FilterBlock label={t('sidebar.vernacular')}>
         <DatalistInput value={v.french_name}
           onChange={(val) => update({ french_name: val })} />
       </FilterBlock>
 
-      <FilterBlock label="Classe">
+      <FilterBlock label={t('sidebar.class')}>
         <DatalistInput value={v.class_field}
           options={classOpts}
           onChange={(val) => update({ class_field: val })} italic />
       </FilterBlock>
 
-      <FilterBlock label="Ordre">
+      <FilterBlock label={t('sidebar.order')}>
         <DatalistInput value={v.order_field}
           options={orderOpts}
           onChange={(val) => update({ order_field: val })} italic />
       </FilterBlock>
 
-      <FilterBlock label="Famille">
+      <FilterBlock label={t('sidebar.family')}>
         <DatalistInput value={v.family}
           options={familyOpts}
           onChange={(val) => update({ family: val })} italic />
       </FilterBlock>
 
-      <FilterBlock label="Continent">
+      <FilterBlock label={t('sidebar.continent')}>
         <DatalistInput value={v.continent}
           options={continentOpts}
           onChange={(val) => update({ continent: val })} />
       </FilterBlock>
 
-      <FilterBlock label="Pays">
+      <FilterBlock label={t('sidebar.country')}>
         <DatalistInput value={v.country}
           options={countryOpts}
           onChange={(val) => update({ country: val })} />
       </FilterBlock>
 
-      <FilterBlock label="Région">
+      <FilterBlock label={t('sidebar.region')}>
         <DatalistInput value={v.region}
           options={regionOpts}
           onChange={(val) => update({ region: val })} />
       </FilterBlock>
 
-      <FilterBlock label="Année">
+      <FilterBlock label={t('sidebar.year')}>
         <DatalistInput value={v.year}
           options={yearOpts}
           type="number"
           onChange={(val) => update({ year: val })} />
       </FilterBlock>
 
-      <FilterBlock label="Du">
+      <FilterBlock label={t('sidebar.from')}>
         <input type="date" value={v.start_date}
           onChange={(e) => update({ start_date: e.target.value })}
           style={inputUnderline} />
       </FilterBlock>
 
-      <FilterBlock label="Au">
+      <FilterBlock label={t('sidebar.to')}>
         <input type="date" value={v.end_date}
           onChange={(e) => update({ end_date: e.target.value })}
           style={inputUnderline} />
@@ -231,19 +238,19 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
 
       {showGroupBy && (
         <>
-          <FilterBlock label="Grouper par">
+          <FilterBlock label={t('sidebar.groupBy')}>
             <select value={v.group_by}
               onChange={(e) => {
                 const next = e.target.value;
                 update({ group_by: next, compare_with: next ? v.compare_with : '' });
               }}
               style={inputUnderline}>
-              {GROUP_OPTIONS.map((g) => <option key={g} value={g}>{g || '—'}</option>)}
+              {GROUP_OPTIONS.map(([g, k]) => <option key={g} value={g}>{t(`sidebar.groupOptions.${k}`)}</option>)}
             </select>
           </FilterBlock>
 
           {v.group_by && otherCollections.length > 0 && (
-            <FilterBlock label="Comparer avec">
+            <FilterBlock label={t('sidebar.compareWith')}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {otherCollections.map((c) => {
                   const checked = compareIds.includes(c.id);

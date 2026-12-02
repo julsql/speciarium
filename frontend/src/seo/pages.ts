@@ -1,4 +1,5 @@
 /** Pages publiques indexables : métadonnées SEO, robots.txt et sitemap. */
+import i18n from '../i18n';
 
 export const DEFAULT_SITE_URL = 'https://speciarium.julsql.fr';
 export const OG_IMAGE_PATH = '/images/og-image.jpg';
@@ -14,28 +15,22 @@ export interface PublicPage {
 export const PUBLIC_PAGES: PublicPage[] = [
   {
     path: '/',
-    title: 'Speciarium – Votre encyclopédie personnelle des espèces',
-    description:
-      "Speciarium catalogue vos photos d'espèces : taxonomie iNaturalist et GBIF, "
-      + "carte des lieux d'observation, recherche avancée et collections partagées.",
+    title: i18n.t('landing:seo.home.title'),
+    description: i18n.t('landing:seo.home.description'),
     priority: '1.0',
     changefreq: 'monthly',
   },
   {
     path: '/login',
-    title: 'Connexion – Speciarium, votre encyclopédie des espèces',
-    description:
-      "Connectez-vous à Speciarium pour retrouver votre collection de photos d'espèces, "
-      + 'la carte de vos observations et la recherche dans votre catalogue.',
+    title: i18n.t('landing:seo.login.title'),
+    description: i18n.t('landing:seo.login.description'),
     priority: '0.5',
     changefreq: 'monthly',
   },
   {
     path: '/signup',
-    title: 'Créer un compte – Speciarium, encyclopédie des espèces',
-    description:
-      'Créez votre compte Speciarium et bâtissez votre encyclopédie des espèces '
-      + 'rencontrées : photos, taxonomie, carte des observations et collections.',
+    title: i18n.t('landing:seo.signup.title'),
+    description: i18n.t('landing:seo.signup.description'),
     priority: '0.5',
     changefreq: 'monthly',
   },

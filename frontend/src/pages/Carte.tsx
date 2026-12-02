@@ -1,9 +1,9 @@
-import { countLabel } from '../lib/plural';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import L from 'leaflet';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Tokens } from '../design/tokens';
-import { DoubleFrame, IconBtn, InkButton, Latin } from '../components/atoms';
+import { Tokens, alpha } from '../design/tokens';
+import { DoubleFrame, Latin } from '../components/atoms';
 import { PhotoThumb } from '../components/PhotoThumb';
 import { ResponsiveSidebar } from '../components/ResponsiveSidebar';
 import { Photos } from '../api/photos';
@@ -29,6 +29,7 @@ export function PageCarte() {
   const { dataVersion } = useBackgroundUpload();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { t } = useTranslation(['carte', 'common']);
 
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,7 +49,7 @@ export function PageCarte() {
       worldCopyJump: true, preferCanvas: true, zoomControl: false,
     }).setView([20, 0], 2);
     // En haut à gauche, le zoom recouvrirait l'encart du titre.
-    L.control.zoom({ position: 'bottomright', zoomInTitle: 'Zoomer', zoomOutTitle: 'Dézoomer' }).addTo(map);
+    L.control.zoom({ position: 'bottomright', zoomInTitle: t('zoomIn'), zoomOutTitle: t('zoomOut') }).addTo(map);
     L.tileLayer(user?.mapTilesServer || DEFAULT_TILES, {
       attribution: DEFAULT_ATTRIBUTION,
     }).addTo(map);
@@ -139,7 +140,7 @@ export function PageCarte() {
 
     if (clusters.length > 0 && !selectedCluster) {
       const group = L.featureGroup(markersLayerRef.current.getLayers() as L.Layer[]);
-      try { mapRef.current.fitBounds(group.getBounds().pad(0.1)); } catch {}
+      try { mapRef.current.fitBounds(group.getBounds().pad(0.1)); } catch { /* bornes invalides : on garde la vue courante */ }
     }
   }, [clusters, selectedCluster?.lat, selectedCluster?.lng]);
 
@@ -148,6 +149,11 @@ export function PageCarte() {
     next.delete('species_id');
     setSearchParams(next, { replace: true });
   }
+
+  const countArgs = {
+    photos: t('common:count.photography', { count: photos.length }),
+    places: t('common:count.place', { count: clusters.length }),
+  };
 
   return (
     <div style={{ flex: 1, display: 'flex', minHeight: 0, height: '100%' }}>
@@ -161,7 +167,7 @@ export function PageCarte() {
         <div style={{
           position: 'absolute', top: 12, left: 12, zIndex: 500,
           padding: '8px 12px',
-          background: `${Tokens.paperLight}EE`,
+          background: alpha(Tokens.paperLight, 93),
           border: `1px solid ${Tokens.inkMuted}`,
           fontFamily: '"Cormorant Garamond", serif',
           maxWidth: 'min(340px, calc(100vw - 24px))',
@@ -171,7 +177,7 @@ export function PageCarte() {
               <div style={{
                 fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase',
                 color: Tokens.inkMuted, marginBottom: 4,
-              }}>Espèce</div>
+              }}>{t('focus.label')}</div>
               <Latin style={{ fontSize: 17 }}>{focusSpecies.latinName}</Latin>
               {focusSpecies.frenchName && (
                 <div style={{ fontFamily: '"Italianno", cursive', fontSize: 22, lineHeight: 1 }}>
@@ -180,20 +186,20 @@ export function PageCarte() {
               )}
               <div style={{
                 fontSize: 12, color: Tokens.inkMuted, fontStyle: 'italic', marginTop: 4,
-              }}>{countLabel(photos.length, 'photographie')} sur {countLabel(clusters.length, 'lieu', 'lieux')}</div>
+              }}>{t('focus.summary', countArgs)}</div>
               <button onClick={clearSpeciesFilter} style={{
                 marginTop: 8,
                 background: 'transparent', border: 'none', padding: 0,
                 color: Tokens.inkMuted, fontSize: 12, fontStyle: 'italic',
                 cursor: 'pointer', textDecoration: 'underline',
-              }}>retirer le filtre espèce</button>
+              }}>{t('focus.clear')}</button>
             </>
           ) : (
             <>
-              <div style={{ fontSize: 18, fontWeight: 600 }}>Atlas de la collection</div>
+              <div style={{ fontSize: 18, fontWeight: 600 }}>{t('title')}</div>
               <div style={{
                 fontSize: 12, color: Tokens.inkMuted, fontStyle: 'italic',
-              }}>{countLabel(photos.length, 'photographie')} · {countLabel(clusters.length, 'lieu', 'lieux')}</div>
+              }}>{t('summary', countArgs)}</div>
             </>
           )}
         </div>

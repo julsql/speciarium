@@ -1,10 +1,13 @@
 import { FormEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Paper, DoubleFrame, Divider, Logo, InkButton } from '../components/atoms';
+import { Paper, DoubleFrame, Divider, Logo } from '../components/atoms';
 import { Tokens } from '../design/tokens';
 import { useAuth } from '../hooks/useAuth';
+import { apiErrorCode, apiErrorMessage } from '../api/client';
 
 export function PageSignup() {
+  const { t } = useTranslation('auth');
   const { signup } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
@@ -20,12 +23,12 @@ export function PageSignup() {
     try {
       await signup(username, email, password);
       navigate('/especes');
-    } catch (err: any) {
-      const code = err?.payload?.error;
-      setError(code === 'username_taken' ? 'Ce nom est déjà pris.'
-        : code === 'email_taken' ? 'Cet email est déjà utilisé.'
-        : code === 'weak_password' ? err.payload.message
-        : 'Inscription impossible.');
+    } catch (err) {
+      const code = apiErrorCode(err);
+      setError(code === 'username_taken' ? t('signup.errors.usernameTaken')
+        : code === 'email_taken' ? t('signup.errors.emailTaken')
+        : code === 'weak_password' ? apiErrorMessage(err, t('signup.errors.generic'))
+        : t('signup.errors.generic'));
     } finally {
       setBusy(false);
     }
@@ -37,19 +40,19 @@ export function PageSignup() {
     }}>
       <DoubleFrame padding={36} style={{ width: 440, maxWidth: '100%', margin: 'auto', background: Tokens.paperLight }}>
         <div style={{ textAlign: 'center', marginBottom: 16 }}>
-          <Logo size="md" subtitle="Rejoindre le cabinet" />
+          <Logo size="md" subtitle={t('signup.subtitle')} />
         </div>
         <Divider glyph="❀" style={{ margin: '20px 0 24px' }} />
         <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Field label="Nom d'utilisateur">
+          <Field label={t('fields.username')}>
             <input value={username} onChange={(e) => setUsername(e.target.value)}
               required minLength={3} autoFocus style={inputStyle} />
           </Field>
-          <Field label="Email">
+          <Field label={t('fields.email')}>
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
               required style={inputStyle} />
           </Field>
-          <Field label="Mot de passe">
+          <Field label={t('fields.password')}>
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
               required minLength={8} style={inputStyle} />
           </Field>
@@ -60,11 +63,11 @@ export function PageSignup() {
             marginTop: 6, padding: '10px 16px',
             background: Tokens.ink, color: Tokens.paperLight, border: 'none',
             cursor: 'pointer', fontFamily: '"EB Garamond", serif', fontSize: 15,
-          }}>{busy ? 'création…' : 'Créer mon compte'}</button>
+          }}>{busy ? t('signup.submitting') : t('signup.submit')}</button>
         </form>
         <Divider glyph="·" style={{ margin: '20px 0' }} />
         <div style={{ textAlign: 'center', fontSize: 13 }}>
-          <Link to="/login" style={{ color: Tokens.inkMuted }}>déjà membre ?</Link>
+          <Link to="/login" style={{ color: Tokens.inkMuted }}>{t('signup.alreadyMember')}</Link>
         </div>
       </DoubleFrame>
     </Paper>

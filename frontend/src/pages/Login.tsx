@@ -1,10 +1,12 @@
 import { FormEvent, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { Paper, DoubleFrame, Divider, Logo } from '../components/atoms';
 import { Tokens } from '../design/tokens';
 import { useAuth } from '../hooks/useAuth';
 
 export function PageLogin() {
+  const { t } = useTranslation('auth');
   const { login, demo } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
@@ -20,7 +22,7 @@ export function PageLogin() {
       await login(username, password);
       navigate('/especes');
     } catch {
-      setError('Identifiants invalides.');
+      setError(t('login.invalidCredentials'));
     } finally {
       setBusy(false);
     }
@@ -36,11 +38,11 @@ export function PageLogin() {
         </div>
         <Divider glyph="❦" style={{ margin: '20px 0 24px' }} />
         <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Field label="Nom d'utilisateur">
+          <Field label={t('fields.username')}>
             <input value={username} onChange={(e) => setUsername(e.target.value)}
               required autoFocus style={inputStyle} />
           </Field>
-          <Field label="Mot de passe">
+          <Field label={t('fields.password')}>
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
               required style={inputStyle} />
           </Field>
@@ -54,7 +56,7 @@ export function PageLogin() {
             background: Tokens.ink, color: Tokens.paperLight, border: 'none',
             cursor: busy ? 'wait' : 'pointer',
             fontFamily: '"EB Garamond", serif', fontSize: 15,
-          }}>{busy ? 'connexion…' : 'Entrer'}</button>
+          }}>{busy ? t('login.submitting') : t('login.submit')}</button>
         </form>
         <Divider glyph="·" style={{ margin: '20px 0' }} />
         <div style={{
@@ -63,10 +65,10 @@ export function PageLogin() {
         }}>
           <button onClick={() => demo().then(() => navigate('/especes'))}
             style={{ background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
-            mode démo
+            {t('login.demo')}
           </button>
-          <Link to="/forgot-password" style={{ color: Tokens.inkMuted }}>mot de passe oublié ?</Link>
-          <Link to="/signup" style={{ color: Tokens.inkMuted }}>créer un compte →</Link>
+          <Link to="/forgot-password" style={{ color: Tokens.inkMuted }}>{t('login.forgotPassword')}</Link>
+          <Link to="/signup" style={{ color: Tokens.inkMuted }}>{t('login.signup')}</Link>
         </div>
       </DoubleFrame>
     </Paper>

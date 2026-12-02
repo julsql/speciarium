@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Tokens } from '../design/tokens';
-import { IconBtn } from './atoms';
 import { SidebarFilters, SidebarFiltersProps } from './SidebarFilters';
 import { useViewport } from '../hooks/useViewport';
 
@@ -11,6 +11,7 @@ import { useViewport } from '../hooks/useViewport';
  *   rendu en absolu en haut à gauche du contenu principal.
  */
 export function ResponsiveSidebar(props: SidebarFiltersProps) {
+  const { t } = useTranslation('layout');
   const { isCompact } = useViewport();
   const [open, setOpen] = useState(false);
 
@@ -20,7 +21,7 @@ export function ResponsiveSidebar(props: SidebarFiltersProps) {
 
   return (
     <>
-      <button onClick={() => setOpen(true)} aria-label="Ouvrir les filtres" style={{
+      <button onClick={() => setOpen(true)} aria-label={t('sidebar.openFilters')} style={{
         position: 'fixed', bottom: 24, left: 16, zIndex: 90,
         width: 52, height: 52, borderRadius: '50%',
         background: Tokens.ink,

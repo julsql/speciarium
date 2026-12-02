@@ -3,13 +3,11 @@ import { Divider } from './atoms';
 import { Tokens } from '../design/tokens';
 import { Collections } from '../api/collections';
 import { apiErrorMessage } from '../api/client';
-import { countLabel } from '../lib/plural';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import type { CollectionDto } from '../types/api';
 
-export const NOT_EMPTY_ALERT =
-  'Avant de supprimer cette collection, veuillez d’abord retirer toutes les photos qu’elle contient.\n\n'
-  + 'Pour tout supprimer en une seule fois, importez un dossier ne contenant aucune image.\n'
-  + '⚠️ Attention : le dossier ne doit pas être totalement vide, sinon le navigateur ne pourra pas le détecter.';
+export const NOT_EMPTY_ALERT = i18n.t('layout:collections.notEmptyAlert');
 
 const sectionTitle: CSSProperties = {
   margin: 0, marginBottom: 10, fontFamily: '"Cormorant Garamond", serif', fontSize: 18, fontWeight: 600,
@@ -34,6 +32,7 @@ export function CollectionsPanel({ collections, currentId, ownerId, readOnly, on
   onChange: () => void;
   onSelect: (id: number) => Promise<void>;
 }) {
+  const { t } = useTranslation('layout');
   const [error, setError] = useState<string | null>(null);
   const mine = collections.filter((c) => c.ownerId === ownerId);
   const shared = collections.filter((c) => c.ownerId !== ownerId);
@@ -56,7 +55,7 @@ export function CollectionsPanel({ collections, currentId, ownerId, readOnly, on
 
   return (
     <section>
-      <h3 style={sectionTitle}>Mes collections</h3>
+      <h3 style={sectionTitle}>{t('collections.title')}</h3>
       <div style={{ background: Tokens.paperLight, border: `1px solid ${Tokens.inkLight}`, padding: 14 }}>
         {error && (
           <p role="alert" style={{ color: Tokens.oxblood, fontStyle: 'italic', fontSize: 13, margin: '0 0 8px' }}>
@@ -64,18 +63,18 @@ export function CollectionsPanel({ collections, currentId, ownerId, readOnly, on
           </p>
         )}
         {mine.length === 0 && (
-          <div style={{ fontStyle: 'italic', color: Tokens.inkMuted, fontSize: 13 }}>Aucune collection à toi.</div>
+          <div style={{ fontStyle: 'italic', color: Tokens.inkMuted, fontSize: 13 }}>{t('collections.noneOwned')}</div>
         )}
         {mine.map((c) => row(c, true))}
         {!readOnly && (
           <button type="button" onClick={() => {
-            const title = window.prompt('Nom de la nouvelle collection ?');
+            const title = window.prompt(t('collections.newPrompt'));
             if (title !== null) run(() => Collections.create(title));
           }} style={{
             width: '100%', padding: 8, marginTop: 8, background: 'transparent',
             border: `1px dashed ${Tokens.inkMuted}`, color: Tokens.inkMuted,
             fontFamily: '"EB Garamond", serif', fontSize: 14, fontStyle: 'italic', cursor: 'pointer',
-          }}>+ nouvelle collection</button>
+          }}>{t('collections.newButton')}</button>
         )}
 
         {shared.length > 0 && (
@@ -84,7 +83,7 @@ export function CollectionsPanel({ collections, currentId, ownerId, readOnly, on
             <div style={{
               fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', color: Tokens.inkMuted,
               marginBottom: 6, fontFamily: '"Cormorant Garamond", serif',
-            }}>Partagées avec moi</div>
+            }}>{t('collections.sharedWithMe')}</div>
             {shared.map((c) => row(c, false))}
           </>
         )}
@@ -100,12 +99,13 @@ function CollectionRow({ c, active, owned, onSelect, run }: {
   onSelect: () => void;
   run: (action: () => Promise<unknown>) => Promise<void>;
 }) {
+  const { t } = useTranslation(['layout', 'common']);
   function remove() {
     if (c.photoCount > 0) {
       window.alert(NOT_EMPTY_ALERT);
       return;
     }
-    if (window.confirm('Supprimer cette collection ?')) run(() => Collections.remove(c.id));
+    if (window.confirm(t('collections.deleteConfirm'))) run(() => Collections.remove(c.id));
   }
 
   return (
@@ -114,42 +114,42 @@ function CollectionRow({ c, active, owned, onSelect, run }: {
         <div style={{ flex: 1 }}>
           <div style={{ fontFamily: '"Cormorant Garamond", serif', fontWeight: active ? 700 : 500 }}>
             {c.title}
-            {active && <span style={{ marginLeft: 8, fontSize: 10, color: Tokens.oxblood, letterSpacing: 1 }}>ACTIVE</span>}
+            {active && <span style={{ marginLeft: 8, fontSize: 10, color: Tokens.oxblood, letterSpacing: 1 }}>{t('collections.active')}</span>}
             {!owned && c.ownerUsername && (
               <span style={{ marginLeft: 8, fontSize: 11, color: Tokens.inkMuted, fontStyle: 'italic' }}>
-                par @{c.ownerUsername}
+                {t('collections.byOwner', { username: c.ownerUsername })}
               </span>
             )}
           </div>
           <div style={{ fontSize: 11.5, color: Tokens.inkMuted }}>
-            {countLabel(c.speciesCount, 'espèce')} · {countLabel(c.photoCount, 'photo')}
+            {t('common:count.species', { count: c.speciesCount })} · {t('common:count.photo', { count: c.photoCount })}
           </div>
         </div>
-        {!active && <LinkButton onClick={onSelect}>Voir</LinkButton>}
+        {!active && <LinkButton onClick={onSelect}>{t('collections.view')}</LinkButton>}
         {owned && (
           <>
             <LinkButton onClick={() => {
-              const next = window.prompt('Nouveau nom ?', c.title);
+              const next = window.prompt(t('collections.renamePrompt'), c.title);
               if (next !== null && next.trim() !== c.title) run(() => Collections.rename(c.id, next));
-            }}>Renommer</LinkButton>
+            }}>{t('collections.rename')}</LinkButton>
             <LinkButton onClick={() => {
-              const username = window.prompt('Nom d’utilisateur à inviter ?');
+              const username = window.prompt(t('collections.sharePrompt'));
               if (username) run(() => Collections.share(c.id, username.trim()));
-            }}>Partager</LinkButton>
-            <LinkButton danger onClick={remove}>Supprimer</LinkButton>
+            }}>{t('collections.share')}</LinkButton>
+            <LinkButton danger onClick={remove}>{t('collections.delete')}</LinkButton>
           </>
         )}
       </div>
       {owned && (
         <div style={{ fontSize: 12, color: Tokens.inkMuted, marginTop: 4 }}>
-          {c.members.length === 0 ? <em>Aucun spectateur</em> : (
+          {c.members.length === 0 ? <em>{t('collections.noViewers')}</em> : (
             <>
-              Spectateurs :{' '}
+              {t('collections.viewers')}{' '}
               {c.members.map((m) => (
                 <span key={m} style={{ marginRight: 8 }}>
                   @{m}
-                  <button type="button" aria-label={`Retirer @${m}`} onClick={() => {
-                    if (window.confirm(`Supprimer @${m} ?`)) run(() => Collections.removeMember(c.id, m));
+                  <button type="button" aria-label={t('collections.removeMember', { username: m })} onClick={() => {
+                    if (window.confirm(t('collections.removeMemberConfirm', { username: m }))) run(() => Collections.removeMember(c.id, m));
                   }} style={{
                     background: 'none', border: 'none', color: Tokens.oxblood, cursor: 'pointer', padding: '0 2px',
                   }}>×</button>
