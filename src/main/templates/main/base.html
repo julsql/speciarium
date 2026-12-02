@@ -18,6 +18,7 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Great+Vibes&display=swap">
     {% endif %}
     <link rel="stylesheet" href="{% static 'main/assets/styles/' %}{{ user.theme.sheet|default:'main-old' }}.css">
+    {% if show_retrospective_link %}<link rel="stylesheet" href="{% static 'main/assets/styles/retrospective-banner.css' %}">{% endif %}
     {% block leaflet_css %}<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>{% endblock %}
     <script defer src="https://stats.julsql.fr/js/app.js" data-website-id="36bb1a86-b212-448e-88f8-26ef6e40ed11" data-domains="speciarium.julsql.fr"></script>
 </head>
@@ -115,7 +116,6 @@
 </header>
 
 {% if show_retrospective_banner %}
-<link rel="stylesheet" href="{% static 'main/assets/styles/retrospective-banner.css' %}">
 <section class="retrospective-banner" id="retrospective-banner" aria-label="Récap {{ retrospective_year }}">
     <p class="retrospective-banner__text">🎉 <strong>Ton récap {{ retrospective_year }} est prêt !</strong> Revis ton année naturaliste en photos, espèces et lieux.</p>
     <a class="retrospective-banner__cta" href="{% url 'retrospective' %}">Voir mon récap</a>
