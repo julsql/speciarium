@@ -11,8 +11,8 @@ import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { useViewport } from '../hooks/useViewport';
 import { formatDate } from '../design/format';
 import type { PhotoDto } from '../types/api';
+import { groupPhotos, type Grouping } from './photoSections';
 
-type Grouping = '' | 'year' | 'species' | 'place';
 type Size = 'sm' | 'md' | 'lg';
 const SIZES: Record<Size, number> = { sm: 80, md: 130, lg: 200 };
 
@@ -52,18 +52,10 @@ export function PagePhotos() {
     Photos.list({ per_page: 2000, ...q }).then((r) => setItems(r.items));
   }, [filterKey, dataVersion]);
 
-  const sections = useMemo(() => {
-    const result: Record<string, PhotoDto[]> = {};
-    items.forEach((p) => {
-      let key: string;
-      if (grouping === 'year') key = p.year ? String(p.year) : t('unknownYear');
-      else if (grouping === 'species') key = `${p.latinName}${p.frenchName ? ' · ' + p.frenchName : ''}`;
-      else if (grouping === 'place') key = `${p.country}${p.region ? ' · ' + p.region : ''}`;
-      else key = '';
-      (result[key] ||= []).push(p);
-    });
-    return result;
-  }, [items, grouping, t]);
+  const sections = useMemo(
+    () => groupPhotos(items, grouping, t('unknownYear')),
+    [items, grouping, t],
+  );
 
   const speciesCount = useMemo(() => new Set(items.map((p) => p.speciesId)).size, [items]);
 
@@ -82,7 +74,7 @@ export function PagePhotos() {
   const h = SIZES[size];
 
   return (
-    <div style={{ flex: 1, display: 'flex', minHeight: 0, height: '100%' }}>
+    <div style={{ flex: 1, display: 'flex', minHeight: 0, minWidth: 0, height: '100%' }}>
       <ResponsiveSidebar />
 
       <main style={{
@@ -139,7 +131,7 @@ export function PagePhotos() {
           flex: 1, overflow: 'auto',
           padding: isMobile ? '18px 14px 100px' : '24px 32px',
         }}>
-          {Object.entries(sections).map(([title, photos]) => (
+          {sections.map(([title, photos]) => (
             <section key={title || '__flat'} style={{ marginBottom: 36 }}>
               {title && (
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 12 }}>

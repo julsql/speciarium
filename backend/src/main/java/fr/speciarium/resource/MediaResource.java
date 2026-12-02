@@ -50,6 +50,8 @@ public class MediaResource {
                 throw new NotFoundException();
             }
         }
+        // Le staging des uploads en cours n'est pas public.
+        if (target.startsWith(root.resolve("staging"))) throw new NotFoundException();
         if (Files.isDirectory(target)) throw new NotFoundException();
 
         String contentType = Files.probeContentType(target);

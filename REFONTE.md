@@ -35,12 +35,14 @@ speciarium/
 | `GET /api/species` | liste paginée + filtres + tri |
 | `GET /api/species/{id}/photos` | photos d'une espèce dans la collection courante |
 | `GET /api/photos` | mur de photos paginé + filtres |
-| `GET /api/photos/hash` | clés `<path>:<hash>` (parité avec `get_hash`) |
+| `GET /api/photos/hash?collection_id=` | clés `<path>:<hash>` (propriétaire ou membre ; défaut : collection active) |
 | `GET /api/collections` | collections accessibles |
 | `POST /api/collections` | créer |
 | `POST /api/collections/{id}/select` | définir la collection courante |
 | `GET /api/filter-options?field=` | options filtrées (port de `get_filtered_options`) |
-| `POST /api/upload-images/{collectionId}` | multipart : `images[]`, `metadata`, `imageToDelete`, `upload_id` |
+| `POST /api/upload-images/{collectionId}` | lot multipart `images[]`, `metadata`, `upload_id` → 202 `{uploadId, accepted, skipped}` |
+| `POST /api/upload-images/{collectionId}/finalize` | JSON `{upload_id, imageToDelete}` → 202, suppressions après traitement |
+| `GET /api/upload-images/status/{uploadId}` | `UploadStatus` (auteur de l'envoi uniquement) |
 | `PATCH /api/collections/{id}` | renommer (propriétaire) |
 | `DELETE /api/collections/{id}` | supprimer (vide, pas la dernière) |
 | `POST /api/collections/share` | ajouter un spectateur (propriétaire) |
@@ -53,29 +55,39 @@ speciarium/
 | `POST /api/auth/password-reset` | envoi du lien de réinitialisation |
 | `GET/POST /api/auth/password-reset/{uid}/{token}` | vérifier / définir le mot de passe |
 | `GET /media/{path}` | fichiers médias |
-| `WS  /ws/progress/{uploadId}` | progression d'un upload (canal propre à l'upload) |
+| `WS  /ws/progress/{uploadId}` | `{"type":"status", ...UploadStatus}` à chaque étape |
 
 Règles de droits (portées de Django) : le compte témoin est en lecture seule ;
 upload, renommage, partage, retrait et nettoyage sont réservés au propriétaire.
 
-### Upload — logique préservée
+### Upload v2 (contrat : `docs/upload-contract.md`)
 
-Le pipeline `UploadService.treatOne` reproduit `treatment_image` Python :
+Asynchrone : le lot est déplacé dans un staging persistant
+`${media}/staging/{uploadId}/` (`{clé}.bin` + `{clé}.json`, `finalize.json`) puis
+traité par `UploadQueue` (pool `speciarium.upload.workers`, défaut 3) ; statut et
+compteurs persistés dans `main_uploadaction` (migration Django `0014`).
 
-1. Hash SHA-256 (fallback sur valeur transmise depuis le client)
-2. `PhotoMetadataExtractor.extractLocation` : pays/région/continent depuis le chemin
-3. `PhotoMetadataExtractor.extractLatin` : `Genre espèce (détails) id` → latin + détails
-4. EXIF date + GPS (via `metadata-extractor`)
-5. Redimensionnement vignette 300px + small 1000px (`Thumbnailator`)
-6. Si espèce inconnue → `TaxonomyService.lookup` interroge GBIF (`/species/suggest`)
-   puis iNaturalist (`/taxa?locale=fr`) pour le nom vernaculaire
-7. Persistance Species + Photo, lien `UploadAction`
-8. Broadcast WS `{ "progress": <index+1> }`
+1. Lot : garde de chemin (`normalize` + `startsWith`, sinon 400), idempotence
+   `(collection, vignette, hash)` déjà en base ou déjà en staging → `skipped`.
+2. Espèces inconnues du lot résolues avant traitement, en parallèle (4), hors
+   transaction ; création find-or-create (retry sur violation d'unicité).
+3. Par image (une transaction) : chemin → pays/région/continent, latin/détails ;
+   date + GPS depuis `metadata` du client (EXIF serveur lu une fois en repli) ;
+   le fichier reçu (déjà 1000px) devient « small » tel quel, seule la vignette 300
+   est générée (webp lu via TwelveMonkeys, vignette encodée en PNG). Fichiers
+   écrits en temporaire et déplacés après commit.
+4. Compteurs : « modifié » = hash déjà présent hors de cet upload (les suppressions
+   n'ayant lieu qu'à la finalisation, un renommage est compté modifié).
+5. Finalisation, quand la file de l'upload est vide : suppressions (lignes en lots,
+   fichiers après commit et seulement s'ils ne sont plus référencés),
+   `reassign_rename_origins`, `CollectionCleaner.clean`, statut `done`.
+6. Au démarrage, les uploads `running`/`finalizing` sont repris depuis le staging.
 
-Logique de suppression et `reassign_rename_origins` portée à l'identique.
-La taxonomie via `ete3` (NCBI Taxonomy, Python-only) n'est pas portée — seul
-GBIF est interrogé. Si le besoin se fait sentir, encapsuler `ete3` dans un
-micro-service Python séparé invoqué via REST.
+Taxonomie (`TaxonomyService`, port de `info_species.py`) : taxon iNaturalist à
+correspondance exacte (nom ou `matched_term`), lignée via `/taxa/{id}`, puis GBIF
+`/species/match` (indice de règne iNat) pour combler les rangs vides. HTTP derrière
+`TaxonomyApi` (timeouts 5 s / 10 s), cache mémoire borné ; en cas d'erreur réseau
+l'espèce est créée sans taxonomie (non mise en cache).
 
 ## Frontend (React)
 

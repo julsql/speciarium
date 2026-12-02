@@ -120,40 +120,30 @@
     "empty": "aucune photographie pour cette espèce"
   },
   "upload": {
-    "title": "Importer un dossier",
-    "intro": "Sélectionnez un dossier d'images organisé en <code>Pays/Région/...</code>.",
-    "chooseFolder": "Choisir un dossier",
-    "doNotClose": "Ne fermez pas cette fenêtre pendant le traitement.",
-    "confirm": "Confirmer",
-    "doneReload": "Import terminé. Recharger la page pour voir les nouvelles photos ?",
-    "reload": "Recharger",
-    "later": "Plus tard",
     "inProgress": "Import en cours…",
     "confirmTitle": "Confirmer l'import",
     "backgroundNote": "L'import se fera en arrière-plan, tu peux continuer à naviguer.",
     "start": "Lancer l'import",
     "doneTitle": "Import terminé ✦",
-    "processed_one": "{{count}} image traitée.",
-    "processed_other": "{{count}} images traitées.",
     "errorTitle": "Erreur d'import",
     "stage": {
-      "scanning": "analyse du dossier",
-      "preprocessing": "prétraitement",
+      "cleaning": "nettoyage de la collection",
+      "analysing": "analyse des photos",
       "sending": "envoi",
-      "adding": "ajout des images",
-      "done": "terminé"
+      "sendingBatch": "envoi du lot {{sent}} sur {{total}}",
+      "processing": "traitement des images",
+      "finalizing": "finalisation"
     },
     "error": {
-      "generic": "Erreur",
       "unknown": "Erreur inconnue",
       "preprocessing": "Erreur lors du prétraitement",
-      "sending": "Erreur lors de l'envoi"
+      "sending": "Erreur lors de l'envoi",
+      "unreadable": "Image illisible",
+      "server": "Le traitement de l'import a échoué côté serveur."
     },
     "noChange": "Aucune image n'a changé.",
     "rootIgnored_one": "{{count}} image à la racine ignorée (sous-dossier requis).",
     "rootIgnored_other": "{{count}} images à la racine ignorées (sous-dossier requis).",
-    "rootIgnoredWarning_one": "Attention : {{count}} image à la racine ignorée (sous-dossier requis).",
-    "rootIgnoredWarning_other": "Attention : {{count}} images à la racine ignorées (sous-dossier requis).",
     "action": {
       "add_one": "ajouter {{count}} nouvelle photo",
       "add_other": "ajouter {{count}} nouvelles photos",
@@ -168,7 +158,35 @@
     "confirmQuestion": "Voulez-vous {{actions}} ?",
     "confirmQuestionMany": "Voulez-vous {{actions}} et {{last}} ?",
     "rootIgnored_many": "{{count}} d'images à la racine ignorées (sous-dossier requis).",
-    "rootIgnoredWarning_many": "Attention : {{count}} d'images à la racine ignorées (sous-dossier requis).",
-    "processed_many": "{{count}} d'images traitées."
+    "counter": "{{current}}/{{total}}",
+    "interrupted": "L'envoi a été interrompu avant la fin. Réimporte le dossier : seules les photos manquantes seront envoyées.",
+    "reimport": "Réimporter le dossier",
+    "result": {
+      "added_one": "{{count}} photo ajoutée",
+      "added_many": "{{count}} de photos ajoutées",
+      "added_other": "{{count}} photos ajoutées",
+      "changed_one": "{{count}} photo modifiée",
+      "changed_many": "{{count}} de photos modifiées",
+      "changed_other": "{{count}} photos modifiées",
+      "deleted_one": "{{count}} photo supprimée",
+      "deleted_many": "{{count}} de photos supprimées",
+      "deleted_other": "{{count}} photos supprimées",
+      "nothing": "Aucune modification."
+    },
+    "failed_one": "{{count}} image en échec",
+    "failed_many": "{{count}} d'images en échec",
+    "failed_other": "{{count}} images en échec",
+    "errorItem": "{{path}} : {{message}}",
+    "cancel": {
+      "button": "Annuler l'import",
+      "question": "Annuler l'import ? Les photos déjà envoyées seront retirées.",
+      "yes": "Oui",
+      "no": "Non",
+      "inProgress": "Annulation en cours…",
+      "done": "Import annulé : aucune modification n'a été appliquée.",
+      "tooLateFinalizing": "Trop tard pour annuler : l'import est en cours de finalisation.",
+      "tooLateFinished": "Trop tard pour annuler : l'import est déjà terminé.",
+      "failed": "Annulation impossible, réessaie."
+    }
   }
 }

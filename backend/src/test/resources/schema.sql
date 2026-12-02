@@ -505,9 +505,17 @@ CREATE TABLE public.main_uploadaction (
     collection_id bigint NOT NULL,
     user_id bigint NOT NULL,
     images_changed integer NOT NULL,
+    errors text NOT NULL,
+    failed integer NOT NULL,
+    processed integer NOT NULL,
+    status character varying(16) NOT NULL,
+    total integer NOT NULL,
+    CONSTRAINT main_uploadaction_failed_check CHECK ((failed >= 0)),
     CONSTRAINT main_uploadaction_images_changed_check CHECK ((images_changed >= 0)),
     CONSTRAINT main_uploadaction_images_deleted_check CHECK ((images_deleted >= 0)),
-    CONSTRAINT main_uploadaction_images_uploaded_check CHECK ((images_uploaded >= 0))
+    CONSTRAINT main_uploadaction_images_uploaded_check CHECK ((images_uploaded >= 0)),
+    CONSTRAINT main_uploadaction_processed_check CHECK ((processed >= 0)),
+    CONSTRAINT main_uploadaction_total_check CHECK ((total >= 0))
 );
 
 
@@ -948,10 +956,24 @@ CREATE INDEX main_maptiles_name_3b58d259_like ON public.main_maptiles USING btre
 
 
 --
+-- Name: main_photos_coll_thumb_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX main_photos_coll_thumb_idx ON public.main_photos USING btree (collection_id, thumbnail);
+
+
+--
 -- Name: main_photos_collection_id_17b7ee5e; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX main_photos_collection_id_17b7ee5e ON public.main_photos USING btree (collection_id);
+
+
+--
+-- Name: main_photos_hash_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX main_photos_hash_idx ON public.main_photos USING btree (hash);
 
 
 --

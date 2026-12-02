@@ -27,7 +27,7 @@ export function Header({ user }: { user: UserDto | null }) {
   const [openCol, setOpenCol] = useState(false);
   const [userHover, setUserHover] = useState(false);
   const [openHelp, setOpenHelp] = useState(false);
-  const { pickFolder, state: uploadState } = useBackgroundUpload();
+  const { pickFolder, busy: uploadBusy } = useBackgroundUpload();
   const { isMobile, isCompact } = useViewport();
 
   const root = useRef<HTMLDivElement>(null);
@@ -153,11 +153,11 @@ export function Header({ user }: { user: UserDto | null }) {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {user && ownsCollection && !user.isDemo && user.currentCollectionId != null && (
-            <IconBtn title={uploadState.stage !== 'idle'
+            <IconBtn title={uploadBusy
               ? t('header.uploadInProgress')
               : t('header.uploadFolder')}
-              active={uploadState.stage !== 'idle'}
-              onClick={() => uploadState.stage === 'idle' && pickFolder(user.currentCollectionId!)}>↑</IconBtn>
+              active={uploadBusy}
+              onClick={() => !uploadBusy && pickFolder(user.currentCollectionId!)}>↑</IconBtn>
           )}
 
           <IconBtn title={t('header.help')} onClick={() => setOpenHelp(true)}>?</IconBtn>

@@ -34,6 +34,34 @@ public class UploadAction extends PanacheEntityBase {
     @Column(name = "images_changed", nullable = false)
     public int imagesChanged = 0;
 
+    /** running | finalizing | done | failed | cancelling | cancelled (cf. docs/upload-contract.md). */
+    @Column(length = 16, nullable = false)
+    public String status = STATUS_DONE;
+
+    /** Images acceptées en file. */
+    @Column(nullable = false)
+    public int total = 0;
+
+    /** Images traitées (réussites + échecs). */
+    @Column(nullable = false)
+    public int processed = 0;
+
+    @Column(nullable = false)
+    public int failed = 0;
+
+    /** Tableau JSON `[{path, message}]`. */
+    @Column(columnDefinition = "text", nullable = false)
+    public String errors = "[]";
+
+    public static final String STATUS_RUNNING = "running";
+    public static final String STATUS_FINALIZING = "finalizing";
+    public static final String STATUS_DONE = "done";
+    public static final String STATUS_FAILED = "failed";
+    /** Annulation demandée : rollback en cours (repris au démarrage). */
+    public static final String STATUS_CANCELLING = "cancelling";
+    /** Rollback terminé : la collection est dans son état d'avant l'import. */
+    public static final String STATUS_CANCELLED = "cancelled";
+
     @PrePersist
     void prePersist() {
         if (createdAt == null) createdAt = OffsetDateTime.now();

@@ -32,9 +32,52 @@ public class PhotoMetadataExtractor {
         DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssxxx"),
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"),
         DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss"),
+        DateTimeFormatter.ISO_LOCAL_DATE_TIME,
     };
 
     public record Location(String country, String region, String continent) {}
+    public record Shot(LocalDate date, double[] gps) {}
+
+    /**
+     * Date et GPS : métadonnées du client d'abord ; l'EXIF du fichier n'est lu
+     * (une seule fois) que si l'une des deux manque. Date illisible → null.
+     */
+    public Shot extractShot(File file, String datetime, Double latitude, Double longitude) {
+        boolean hasDate = datetime != null && !datetime.isBlank();
+        boolean hasGps = latitude != null && longitude != null;
+        LocalDate date = null;
+        if (hasDate) {
+            try {
+                date = parseDateTime(datetime).toLocalDate();
+            } catch (IllegalArgumentException e) {
+                LOG.warnf("Date client invalide pour %s : %s", file.getName(), datetime);
+            }
+        }
+        double[] gps = hasGps ? new double[]{latitude, longitude} : null;
+        if (hasDate && hasGps) return new Shot(date, gps);
+
+        Metadata md;
+        try {
+            md = ImageMetadataReader.readMetadata(file);
+        } catch (Exception e) {
+            return new Shot(date, gps);
+        }
+        if (!hasDate) {
+            ExifSubIFDDirectory exif = md.getFirstDirectoryOfType(ExifSubIFDDirectory.class);
+            var original = exif == null ? null : exif.getDateOriginal();
+            if (original != null) date = original.toInstant().atZone(java.time.ZoneOffset.UTC).toLocalDate();
+        }
+        if (!hasGps) {
+            for (GpsDirectory dir : md.getDirectoriesOfType(GpsDirectory.class)) {
+                var loc = dir.getGeoLocation();
+                if (loc != null && !loc.isZero()) {
+                    gps = new double[]{loc.getLatitude(), loc.getLongitude()};
+                    break;
+                }
+            }
+        }
+        return new Shot(date, gps);
+    }
     public record LatinInfo(String latinName, String details) {}
 
     /** "Vulpes vulpes (mâle) ID0001.jpg" → "Vulpes vulpes" + "(mâle)" */
@@ -129,6 +172,8 @@ public class PhotoMetadataExtractor {
     }
 
     private LocalDateTime parseDateTime(String s) {
+        // ISO avec décalage (`2024-05-15T14:30:00.000Z`, exifr/JSON) : heure locale telle quelle
+        try { return java.time.OffsetDateTime.parse(s).toLocalDateTime(); } catch (Exception ignored) { }
         for (DateTimeFormatter fmt : DATE_FORMATS) {
             try { return LocalDateTime.parse(s, fmt); } catch (Exception ignored) { }
             try { return LocalDate.parse(s, fmt).atStartOfDay(); } catch (Exception ignored) { }

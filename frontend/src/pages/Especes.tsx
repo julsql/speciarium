@@ -185,7 +185,7 @@ export function PageEspeces() {
   const totalPages = Math.max(1, Math.ceil(total / filters.per_page));
 
   return (
-    <div style={{ flex: 1, display: 'flex', minHeight: 0, height: '100%' }}>
+    <div style={{ flex: 1, display: 'flex', minHeight: 0, minWidth: 0, height: '100%' }}>
 
       <ResponsiveSidebar />
 
@@ -433,6 +433,7 @@ function SpeciesDetailsPanel({ selected, isMobile, onClose, onOpenLightbox, onVi
         minWidth: 220,
         maxWidth: 320,
         padding: '16px 14px',
+        boxSizing: 'border-box',
         borderLeft: `1px solid ${Tokens.inkLight}`,
         background: 'rgba(0,0,0,0.015)',
         overflowY: 'auto', overflowX: 'hidden',

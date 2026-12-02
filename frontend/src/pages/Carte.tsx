@@ -156,7 +156,7 @@ export function PageCarte() {
   };
 
   return (
-    <div style={{ flex: 1, display: 'flex', minHeight: 0, height: '100%' }}>
+    <div style={{ flex: 1, display: 'flex', minHeight: 0, minWidth: 0, height: '100%' }}>
       <ResponsiveSidebar showGroupBy={false} />
 
       {/* isolation : les z-index de Leaflet (400–1000) restent confinés à la carte

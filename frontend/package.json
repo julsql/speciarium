@@ -14,6 +14,7 @@
     "i18n:extract": "i18next-cli extract"
   },
   "dependencies": {
+    "exifr": "^7.1.3",
     "i18next": "^27.2.10",
     "leaflet": "^1.9.4",
     "react": "^18.3.1",

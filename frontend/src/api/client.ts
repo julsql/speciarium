@@ -57,8 +57,8 @@ export const api = {
       : '';
     return request<T>(url + qs);
   },
-  post: <T>(url: string, body?: unknown) =>
-    request<T>(url, { method: 'POST', body: body !== undefined ? JSON.stringify(body) : undefined }),
+  post: <T>(url: string, body?: unknown, signal?: AbortSignal) =>
+    request<T>(url, { method: 'POST', body: body !== undefined ? JSON.stringify(body) : undefined, signal }),
   patch: <T>(url: string, body?: unknown) =>
     request<T>(url, { method: 'PATCH', body: body !== undefined ? JSON.stringify(body) : undefined }),
   del: <T = void>(url: string) => request<T>(url, { method: 'DELETE' }),

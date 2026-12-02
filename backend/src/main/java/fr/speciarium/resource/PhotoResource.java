@@ -77,9 +77,12 @@ public class PhotoResource {
 
     @GET
     @Path("/hash")
-    public Map<String, Object> hashes() {
+    public Map<String, Object> hashes(@QueryParam("collection_id") Long collectionId) {
         AppUser user = current.require();
-        Collection col = collections.requireActive(user);
+        // collection explicite (propriétaire ou membre), sinon la collection active
+        Collection col = collectionId != null
+            ? collections.requireAccessible(user, collectionId)
+            : collections.requireActive(user);
         List<Object[]> rows = Photo.getEntityManager().createQuery(
             "select p.hash, p.photo from Photo p where p.collection.id = :col",
             Object[].class)
