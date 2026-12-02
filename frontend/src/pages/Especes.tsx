@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Tokens, alpha } from '../design/tokens';
+import { sharePercent } from '../lib/percent';
 import { Divider, IconBtn, InkButton, Latin } from '../components/atoms';
 import { EmptyCollection, hasNoSearchCriteria } from '../components/EmptyCollection';
 import { PhotoGrid, PhotoThumb } from '../components/PhotoThumb';
@@ -639,27 +640,19 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
   );
 
   return (
-    <div style={{
-      flex: 1, overflowX: 'auto', overflowY: 'auto',
-      minHeight: 0, minWidth: 0, width: '100%', maxWidth: '100%',
-      border: `1px solid ${Tokens.inkMuted}`,
-      background: Tokens.paperLight,
-    }}>
+    <div style={{ flex: 1, minHeight: 0, minWidth: 0, overflow: 'auto' }}>
       <table style={{
-        minWidth: 'max-content',
-        borderCollapse: 'collapse', fontFamily: '"EB Garamond", serif',
+        width: '100%', borderCollapse: 'collapse', fontFamily: '"EB Garamond", serif',
+        border: `1px solid ${Tokens.inkMuted}`, background: Tokens.paperLight,
       }}>
         <thead>
           <tr style={{
             background: Tokens.paperDark, borderBottom: `1.5px solid ${Tokens.inkSoft}`,
-            position: 'sticky', top: 0,
+            position: 'sticky', top: 0, zIndex: 1,
           }}>
-            <th style={thStyle}>{groupBy}</th>
+            <th style={{ ...thStyle, width: '30%' }}>{groupBy}</th>
             {columns.map((c, i) => (
-              <th key={c.id} style={{
-                ...thStyle, textAlign: 'right',
-                fontStyle: i > 0 ? 'italic' : 'normal',
-              }}>
+              <th key={c.id} style={{ ...thStyle, fontStyle: i > 0 ? 'italic' : 'normal' }}>
                 {c.label}
               </th>
             ))}
@@ -673,11 +666,11 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
               fontWeight: r.isTotal ? 600 : 400,
             }}>
               <td style={{ ...tdStyle, fontStyle: r.isTotal ? 'italic' : 'normal' }}>{r.name}</td>
-              {columns.map((c) => (
-                <td key={c.id} style={{
-                  ...tdStyle, textAlign: 'right',
-                  fontFamily: '"JetBrains Mono", monospace',
-                }}>{r[`collection_${c.id}`] ?? 0}</td>
+              {columns.map((c, i) => (
+                <td key={c.id} style={tdStyle}>
+                  <ShareBar value={Number(r[`collection_${c.id}`]) || 0} total={totals[i]}
+                    muted={Boolean(r.isTotal)} />
+                </td>
               ))}
             </tr>
           ))}
@@ -692,6 +685,31 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
           </tr>
         </tbody>
       </table>
+    </div>
+  );
+}
+
+/** Barre proportionnelle + effectif + part du total. */
+function ShareBar({ value, total, muted }: { value: number; total: number; muted: boolean }) {
+  const pct = sharePercent(value, total);
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <div aria-hidden="true" style={{
+        flex: 1, minWidth: 60, height: 8, borderRadius: 4,
+        background: alpha(Tokens.inkLight, 35), overflow: 'hidden',
+      }}>
+        <div style={{
+          width: `${pct}%`, height: '100%', borderRadius: 4,
+          background: muted ? Tokens.inkMuted : Tokens.forest,
+        }} />
+      </div>
+      <span style={{
+        minWidth: 36, textAlign: 'right',
+        fontFamily: '"JetBrains Mono", monospace',
+      }}>{value}</span>
+      <span style={{ minWidth: 40, textAlign: 'right', fontSize: 12, color: Tokens.inkMuted }}>
+        {pct}{'\u00a0'}%
+      </span>
     </div>
   );
 }
