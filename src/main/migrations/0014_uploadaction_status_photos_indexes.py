@@ -2,6 +2,10 @@
 
 from django.db import migrations, models
 
+# db_default : les colonnes gardent une valeur par défaut EN BASE, pour que
+# l'ancienne app Django (sans ces champs) puisse toujours insérer des uploads
+# pendant la coexistence avec la refonte.
+
 
 class Migration(migrations.Migration):
 
@@ -13,27 +17,27 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='uploadaction',
             name='errors',
-            field=models.TextField(blank=True, default='[]'),
+            field=models.TextField(blank=True, default='[]', db_default='[]'),
         ),
         migrations.AddField(
             model_name='uploadaction',
             name='failed',
-            field=models.PositiveIntegerField(default=0),
+            field=models.PositiveIntegerField(default=0, db_default=0),
         ),
         migrations.AddField(
             model_name='uploadaction',
             name='processed',
-            field=models.PositiveIntegerField(default=0),
+            field=models.PositiveIntegerField(default=0, db_default=0),
         ),
         migrations.AddField(
             model_name='uploadaction',
             name='status',
-            field=models.CharField(choices=[('running', 'En cours'), ('finalizing', 'Finalisation'), ('done', 'Terminé'), ('failed', 'Échec')], default='done', max_length=16),
+            field=models.CharField(choices=[('running', 'En cours'), ('finalizing', 'Finalisation'), ('done', 'Terminé'), ('failed', 'Échec')], default='done', db_default='done', max_length=16),
         ),
         migrations.AddField(
             model_name='uploadaction',
             name='total',
-            field=models.PositiveIntegerField(default=0),
+            field=models.PositiveIntegerField(default=0, db_default=0),
         ),
         migrations.AddIndex(
             model_name='photos',

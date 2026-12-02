@@ -14,6 +14,6 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='uploadaction',
             name='status',
-            field=models.CharField(choices=[('running', 'En cours'), ('finalizing', 'Finalisation'), ('done', 'Terminé'), ('failed', 'Échec'), ('cancelling', 'Annulation'), ('cancelled', 'Annulé')], default='done', max_length=16),
+            field=models.CharField(choices=[('running', 'En cours'), ('finalizing', 'Finalisation'), ('done', 'Terminé'), ('failed', 'Échec'), ('cancelling', 'Annulation'), ('cancelled', 'Annulé')], default='done', db_default='done', max_length=16),
         ),
     ]

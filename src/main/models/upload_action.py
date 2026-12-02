@@ -24,9 +24,9 @@ class UploadAction(models.Model):
         ("cancelling", "Annulation"),
         ("cancelled", "Annulé"),
     ]
-    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="done")
-    total = models.PositiveIntegerField(default=0)
-    processed = models.PositiveIntegerField(default=0)
-    failed = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="done", db_default="done")
+    total = models.PositiveIntegerField(default=0, db_default=0)
+    processed = models.PositiveIntegerField(default=0, db_default=0)
+    failed = models.PositiveIntegerField(default=0, db_default=0)
     # liste JSON [{"path": ..., "message": ...}] (texte pour rester lisible par les deux stacks)
-    errors = models.TextField(default="[]", blank=True)
+    errors = models.TextField(default="[]", db_default="[]", blank=True)
