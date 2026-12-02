@@ -160,3 +160,7 @@ docker compose up -d --build
 - Thèmes : la sélection est stockée mais le design « Cabinet » n'applique pas
   encore les feuilles de style des thèmes Django.
 - Suppression du dossier `src/` Django une fois la bascule validée.
+
+## Déploiement
+
+Coexistence v1 / v2 et checklist de bascule : [docs/deploiement-v2.md](docs/deploiement-v2.md).
