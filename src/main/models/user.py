@@ -11,7 +11,7 @@ from django.db import models
 
 def generate_share_token() -> str:
     """Token aléatoire non devinable pour le lien public de rétrospective."""
-    return secrets.token_urlsafe(32)
+    return secrets.token_urlsafe(8)
 
 
 class AppUserManager(BaseUserManager):

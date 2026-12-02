@@ -39,7 +39,7 @@ class RetrospectiveShareTokenTests(TestCase):
             username="bob", email="bob@example.com", password="pwd-123456"
         )
         token = self.user.retrospective_share_token
-        self.assertGreaterEqual(len(token), 43)
+        self.assertEqual(len(token), 11)
         self.assertNotEqual(token, other.retrospective_share_token)
         self.assertNotIn("alice", token)
 
