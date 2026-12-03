@@ -2,16 +2,21 @@
 
 Ce document décrit **ce qui a été mis en place pour faire coexister la v1 (Django) et la v2
 (Quarkus + React)**, et la **checklist complète pour supprimer la v1** et passer la v2 sur
-`speciarium.julsql.fr`. Tout ce qui est marqué 🧹 est temporaire et doit être défait à la bascule.
+`speciarium.julsql.fr`. Tout ce qui est marqué 🧹 est temporaire et doit être défait à la
+suppression de la v1.
 
-## 1. État pendant la coexistence
+> **Bascule faite le 2026-12-03** : la v2 est servie sur `speciarium.julsql.fr` (indexée), la v1
+> sur `speciarium-v2.julsql.fr` (non indexée). Les deux coexistent encore jusqu'à la suppression
+> de la v1 (§ 2).
+
+## 1. État pendant la coexistence (après bascule)
 
 | | v1 (Django) | v2 (Quarkus + React) |
 |---|---|---|
-| URL | https://speciarium.julsql.fr | https://speciarium-v2.julsql.fr |
+| URL | 🧹 https://speciarium-v2.julsql.fr | https://speciarium.julsql.fr |
 | Images GHCR | `ghcr.io/julsql/speciarium` | `ghcr.io/julsql/speciarium-backend`, `ghcr.io/julsql/speciarium-frontend` |
-| Manifests k3s (`~/dev/server/k3s`) | `speciarium/django.yaml`, `ingress.yaml`, `config.yaml` (ConfigMaps `speciarium-config`, `speciarium-nginx`) | `speciarium/v2.yaml` (Deployment/Service/Ingress `speciarium-v2`, Middleware `noindex`) |
-| Indexation | indexée (robots.txt, sitemap) | 🧹 **non indexée** : en-tête `X-Robots-Tag: noindex, nofollow` (Middleware Traefik `speciarium/noindex`) |
+| Manifests k3s (`~/dev/server/k3s`) | `speciarium/django.yaml`, `ingress.yaml` (TLS `speciarium-v2-tls`), `config.yaml` (ConfigMaps `speciarium-config` avec 🧹 `SERVER_HOST=speciarium-v2.julsql.fr` et `EXTRA_CSRF_TRUSTED_ORIGINS`, `speciarium-nginx`) | `speciarium/v2.yaml` (Deployments `speciarium-v2` et `speciarium-v2-backend`, Ingress `speciarium-v2` sur speciarium.julsql.fr, TLS `speciarium-tls`, Middleware `noindex`) |
+| Indexation | 🧹 **non indexée** : `X-Robots-Tag: noindex, nofollow` (Middleware Traefik `speciarium/noindex`, posé sur l'Ingress v1) | indexée (robots.txt, sitemap en speciarium.julsql.fr) |
 | Sessions | Django | Redis (`speciarium:session:*`), indépendantes de la v1 |
 
 **Partagé entre les deux** (même namespace `speciarium`) : Postgres (`postgres`), Redis (`redis`),
@@ -27,10 +32,11 @@ appliquée. Contraintes de compatibilité tenues pendant la coexistence :
 
 **CI** (`.github/workflows/docker.yml`) : 🧹 à chaque push sur `main`, matrice de 3 images
 (`speciarium`, `speciarium-backend`, `speciarium-frontend`) puis webhook Keel pour chacune.
-🧹 Le frontend est construit avec `SITE_URL=https://speciarium-v2.julsql.fr` (canonical, sitemap,
-robots.txt, Open Graph).
+Le frontend est construit avec `SITE_URL=https://speciarium.julsql.fr` (canonical, sitemap,
+robots.txt, Open Graph) ; le backend a `SITE_URL=https://speciarium.julsql.fr` (liens des emails).
 
-**Monitoring** : 🧹 sonde blackbox `speciarium-v2` dans `monitoring/prometheus.yaml`.
+**Monitoring** : sonde blackbox `speciarium` (speciarium.julsql.fr, la v2) et 🧹 `speciarium-v1`
+(speciarium-v2.julsql.fr) dans `monitoring/prometheus.yaml`.
 
 **Déploiement sans coupure** : deux Deployments, `speciarium-v2-backend` (Service
 `speciarium-v2-backend:8000`) et `speciarium-v2` (nginx, Service/Ingress `speciarium-v2`), en
@@ -61,13 +67,11 @@ tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le sta
 - [ ] `db_default` des colonnes d'upload : peuvent rester (inoffensifs).
 
 ### Infra (`~/dev/server/k3s`)
-- [ ] Ingress : faire pointer `speciarium.julsql.fr` vers le Service `speciarium-v2`
-      (ou renommer `speciarium-v2` → `speciarium` dans `v2.yaml` et supprimer l'ancien).
-- [ ] **Réouvrir l'indexation** : supprimer l'annotation
-      `traefik.ingress.kubernetes.io/router.middlewares: speciarium-noindex@kubernetescrd`
-      et le Middleware `noindex`. Vérifier :
-      `curl -sI https://speciarium.julsql.fr | grep -i x-robots-tag` → **rien**.
-- [ ] `speciarium-v2.julsql.fr` → redirection **301** vers `speciarium.julsql.fr` (Middleware
+- [x] Ingress : `speciarium.julsql.fr` pointe vers le Service `speciarium-v2` (bascule du 2026-12-03).
+- [x] **Indexation réouverte** sur speciarium.julsql.fr (plus de `X-Robots-Tag`, vérifié).
+- [ ] À la suppression de la v1 : supprimer le Middleware `noindex` (`v2.yaml`) et l'annotation
+      de l'Ingress v1.
+- [ ] `speciarium-v2.julsql.fr` (sert la v1 pour l'instant) → redirection **301** vers `speciarium.julsql.fr` (Middleware
       `redirectRegex`, comme `portfolio.yaml`), puis la retirer après quelques mois.
 - [ ] Redirections 301 des anciennes URL Django encore référencées (favoris, Google) :
       `/accounts/login/` → `/login`, `/accounts/signup/` → `/signup`, `/accounts/demo-login/` → `/`,
@@ -79,14 +83,14 @@ tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le sta
       ancien Ingress `speciarium` (`ingress.yaml`) et son secret TLS si non réutilisé.
 - [ ] `jobs/update-taxonomy.yaml` utilise l'image Django (`manage.py update_species_taxonomy`) :
       le porter côté Quarkus (endpoint admin ou commande) ou le supprimer.
-- [ ] `v2.yaml` : `SITE_URL=https://speciarium.julsql.fr` (env du backend : liens des emails).
+- [x] `v2.yaml` : `SITE_URL=https://speciarium.julsql.fr` (env du backend : liens des emails).
 - [ ] Renommer `speciarium-v2-backend` → `speciarium-backend` (et `BACKEND_UPSTREAM` du frontend).
-- [ ] Monitoring : sonde `speciarium` gardée (bonne URL), sonde `speciarium-v2` supprimée.
-- [ ] README k3s : mettre à jour la liste des Deployments annotés Keel (`speciarium` → `speciarium-v2`).
+- [x] Monitoring : sonde `speciarium` = v2 ; supprimer la sonde `speciarium-v1` avec la v1.
+- [x] README k3s : Deployments annotés Keel à jour (retirer `speciarium` avec la v1).
 
 ### Repo applicatif
-- [ ] Workflow `docker.yml` : retirer l'image `speciarium` (Django) de la matrice ; frontend avec
-      `SITE_URL=https://speciarium.julsql.fr` (c'est la valeur par défaut du Dockerfile).
+- [x] Frontend construit avec `SITE_URL=https://speciarium.julsql.fr`.
+- [ ] Workflow `docker.yml` : retirer l'image `speciarium` (Django) de la matrice.
 - [ ] CI `ci.yml` : retirer le job `python-check` ; ajouter un job backend (`mvn clean test`).
 - [ ] Supprimer la v1 : `src/` (Django), `requirements.txt`, `Dockerfile` racine, `etetoolkit/`,
       composes Django, lignes `frontend/` `backend/` de `.dockerignore`, règle `lib/` Python du
