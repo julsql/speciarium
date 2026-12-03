@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Tokens, alpha } from '../design/tokens';
-import { sharePercent } from '../lib/percent';
+import { barPercent, sharePercent } from '../lib/percent';
 import { Divider, IconBtn, InkButton, Latin } from '../components/atoms';
 import { EmptyCollection, hasNoSearchCriteria } from '../components/EmptyCollection';
 import { PhotoGrid, PhotoThumb } from '../components/PhotoThumb';
@@ -13,10 +13,15 @@ import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { useViewport } from '../hooks/useViewport';
 import { formatDate } from '../design/format';
 import type { ComparisonResult, SpeciesRowDto } from '../types/api';
-import {
-  clampPanelWidth, loadPanelWidth, PANEL_WIDTH_DEFAULT, PANEL_WIDTH_MIN, savePanelWidth,
-} from '../lib/panelWidth';
+import { DETAILS_PANEL } from '../lib/panelWidth';
+import { useResizableWidth } from '../components/useResizableWidth';
 import { nextSort, type SortState } from '../lib/sortCycle';
+import { applyPin } from '../lib/pin';
+import { Photos } from '../api/photos';
+import { Collections } from '../api/collections';
+import { useAuth } from '../hooks/useAuth';
+import { CompareCollections } from '../components/CompareCollections';
+import type { CollectionDto } from '../types/api';
 
 type ColKey =
   | 'photo' | 'latin' | 'french' | 'kingdom' | 'class' | 'order' | 'family'
@@ -101,6 +106,31 @@ export function PageEspeces() {
   const [colMenu, setColMenu] = useState(false);
   const [visible, setVisible] = useState(loadCols);
   const [lightbox, setLightbox] = useState<LightboxData | null>(null);
+  const { user } = useAuth();
+  // Épingler une photo : réservé au propriétaire de la collection courante.
+  const [collections, setCollections] = useState<CollectionDto[]>([]);
+  useEffect(() => {
+    if (!user) return;
+    Collections.list().then(setCollections).catch(() => setCollections([]));
+  }, [user]);
+  const canPin = !!user && !user.isDemo && collections.some(
+    (c) => c.id === user.currentCollectionId && c.ownerId === user.id);
+  const otherCollections = collections.filter((c) => c.id !== user?.currentCollectionId);
+  const compareIds = filters.compare_with
+    ? filters.compare_with.split(',').map((x) => parseInt(x, 10)).filter((n) => !isNaN(n))
+    : [];
+
+  /** Épingle (ou retire l'épingle de) une photo : mise à jour immédiate, annulée si l'API refuse. */
+  function togglePin(row: SpeciesRowDto, photoId: number) {
+    const wasPinned = row.allPhotos.some((p) => p.id === photoId && p.pinned);
+    const previous = row.allPhotos.find((p) => p.pinned)?.id ?? null;
+    const patch = (target: number | null) => {
+      setRows((rs) => rs.map((r) => (r.specieId === row.specieId ? applyPin(r, target) : r)));
+      setExtraSpecies((e) => (e && e.specieId === row.specieId ? applyPin(e, target) : e));
+    };
+    patch(wasPinned ? null : photoId);
+    (wasPinned ? Photos.unpin(photoId) : Photos.pin(photoId)).catch(() => patch(previous));
+  }
 
   useEffect(() => {
     localStorage.setItem(COL_STORAGE_KEY, JSON.stringify(visible));
@@ -225,7 +255,7 @@ export function PageEspeces() {
             }}>{filters.group_by
               ? t('groupedBy', { groupBy: filters.group_by.toLowerCase() })
               : t('title')}</h2>
-            <div style={{ color: Tokens.inkMuted, fontSize: 13, marginTop: 2, fontStyle: 'italic' }}>
+            <div style={{ color: Tokens.inkMuted, fontSize: 15, marginTop: 2, fontStyle: 'italic' }}>
               {grouped
                 ? t('valueCount', { count: grouped.rows.filter((r) => !r.isTotal).length })
                 : t('common:count.species', { count: total })}
@@ -241,7 +271,11 @@ export function PageEspeces() {
         </div>
 
         {grouped ? (
-          <GroupedTable data={grouped} groupBy={filters.group_by} />
+          <>
+            <CompareCollections collections={otherCollections} selected={compareIds} userId={user?.id}
+              onChange={(ids) => update({ compare_with: ids.length > 0 ? ids.join(',') : undefined })} />
+            <GroupedTable data={grouped} groupBy={filters.group_by} />
+          </>
         ) : (
           <>
             <div style={{
@@ -251,7 +285,8 @@ export function PageEspeces() {
               background: Tokens.paperLight,
             }}>
               <table style={{
-                minWidth: 'max-content',
+                // Toute la largeur disponible ; défilement horizontal si c'est trop étroit.
+                width: '100%', minWidth: 'max-content',
                 borderCollapse: 'collapse', fontFamily: '"EB Garamond", serif',
               }}>
                 <thead>
@@ -268,7 +303,7 @@ export function PageEspeces() {
                           : undefined}
                         style={{
                           padding: '10px 12px', textAlign: 'left',
-                          fontSize: 11, fontWeight: 600, letterSpacing: 1.5,
+                          fontSize: 12.5, fontWeight: 600, letterSpacing: 1.5,
                           textTransform: 'uppercase', color: Tokens.inkSoft,
                           fontFamily: '"Cormorant Garamond", serif',
                           whiteSpace: 'nowrap', background: Tokens.paperDark,
@@ -298,15 +333,15 @@ export function PageEspeces() {
                       }}>
                       {visible.photo && <td style={tdStyle}>
                         {row.allPhotos[0] ? (
-                          <div style={{ width: 36, height: 36 }}>
-                            <PhotoThumb photo={row.allPhotos[0]} w={36} h={36} alt={row.latinName} />
+                          <div style={{ width: 56, height: 56 }}>
+                            <PhotoThumb photo={row.allPhotos[0]} w={56} h={56} alt={row.latinName} />
                           </div>
                         ) : (
-                          <div style={{ width: 36, height: 36, background: Tokens.paperDark,
+                          <div style={{ width: 56, height: 56, background: Tokens.paperDark,
                             border: `1px solid ${Tokens.inkLight}` }} />
                         )}
                       </td>}
-                      {visible.latin && <td style={tdStyle}><Latin style={{ fontSize: 15 }}>{row.latinName}</Latin></td>}
+                      {visible.latin && <td style={tdStyle}><Latin style={{ fontSize: 18 }}>{row.latinName}</Latin></td>}
                       {visible.french && <td style={tdStyle}>{row.frenchName || '—'}</td>}
                       {visible.kingdom && <td style={tdStyle}>{row.kingdom || '—'}</td>}
                       {visible.class && <td style={tdStyle}>{row.classField || '—'}</td>}
@@ -339,14 +374,14 @@ export function PageEspeces() {
 
             <div style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              marginTop: 10, color: Tokens.inkMuted, fontSize: 13,
+              marginTop: 10, color: Tokens.inkMuted, fontSize: 15,
             }}>
               <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <select value={filters.per_page}
                   onChange={(e) => update({ per_page: parseInt(e.target.value, 10), page: 1 })}
                   style={{
                     padding: '4px 8px', border: `1px solid ${Tokens.inkLight}`,
-                    background: 'transparent', fontFamily: 'inherit', fontSize: 13,
+                    background: 'transparent', fontFamily: 'inherit', fontSize: 15,
                   }}>
                   {[10, 25, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
@@ -376,6 +411,7 @@ export function PageEspeces() {
             index: i,
           })}
           onViewMap={() => selected && navigate(`/carte?species_id=${selected.specieId}`)}
+          onTogglePin={canPin ? (photoId) => togglePin(selected, photoId) : undefined}
         />
       )}
 
@@ -386,12 +422,13 @@ export function PageEspeces() {
   );
 }
 
-function SpeciesDetailsPanel({ selected, isMobile, onClose, onOpenLightbox, onViewMap }: {
+function SpeciesDetailsPanel({ selected, isMobile, onClose, onOpenLightbox, onViewMap, onTogglePin }: {
   selected: SpeciesRowDto | undefined;
   isMobile: boolean;
   onClose: () => void;
   onOpenLightbox: (index: number) => void;
   onViewMap: () => void;
+  onTogglePin?: (photoId: number) => void;
 }) {
   const { t } = useTranslation('especes');
   const content = selected ? (
@@ -400,18 +437,18 @@ function SpeciesDetailsPanel({ selected, isMobile, onClose, onOpenLightbox, onVi
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6,
       }}>
         <div style={{
-          fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase',
+          fontSize: 12.5, letterSpacing: 1.5, textTransform: 'uppercase',
           color: Tokens.inkMuted,
           fontFamily: '"Cormorant Garamond", serif',
         }}>{t('details.selected')}</div>
         <button onClick={onClose} aria-label={t('details.close')} title={t('details.close')} style={{
           background: 'transparent', border: 'none', cursor: 'pointer',
-          fontSize: 22, color: Tokens.inkMuted, padding: '0 2px', lineHeight: 1,
+          fontSize: 26, color: Tokens.inkMuted, padding: '0 2px', lineHeight: 1,
         }}>×</button>
       </div>
 
       <div style={{ marginBottom: 14 }}>
-        <Latin style={{ fontSize: 22, lineHeight: 1.1 }}>{selected.latinName}</Latin>
+        <Latin style={{ fontSize: 26, lineHeight: 1.1 }}>{selected.latinName}</Latin>
         {selected.frenchName && (
           <div style={{
             fontFamily: '"Italianno", cursive', fontSize: 30,
@@ -420,7 +457,9 @@ function SpeciesDetailsPanel({ selected, isMobile, onClose, onOpenLightbox, onVi
         )}
       </div>
 
-      <PhotoGrid photos={selected.allPhotos} onOpen={onOpenLightbox} />
+      <PhotoGrid photos={selected.allPhotos} onOpen={onOpenLightbox}
+        pinnedId={selected.allPhotos.find((p) => p.pinned)?.id ?? null}
+        onTogglePin={onTogglePin && ((p) => onTogglePin(Number(p.id)))} />
 
       <Divider glyph="❀" style={{ margin: '16px 0 14px' }} />
 
@@ -436,7 +475,7 @@ function SpeciesDetailsPanel({ selected, isMobile, onClose, onOpenLightbox, onVi
       )}
     </>
   ) : (
-    <div style={{ color: Tokens.inkMuted, fontStyle: 'italic', fontSize: 13 }}>
+    <div style={{ color: Tokens.inkMuted, fontStyle: 'italic', fontSize: 15 }}>
       {t('details.placeholder')}
     </div>
   );
@@ -495,7 +534,7 @@ function SpeciesMetadata({ photos }: {
   return (
     <div style={{
       marginBottom: 14,
-      fontSize: 13, color: Tokens.inkMuted, fontStyle: 'italic',
+      fontSize: 15, color: Tokens.inkMuted, fontStyle: 'italic',
       textAlign: 'center',
       display: 'flex', flexDirection: 'column', gap: 2,
     }}>
@@ -530,7 +569,7 @@ function SpeciesComments({ photos }: { photos: { date: string | null; details: s
   return (
     <div style={{ marginBottom: 14 }}>
       <div style={{
-        fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase',
+        fontSize: 12.5, letterSpacing: 1.5, textTransform: 'uppercase',
         color: Tokens.inkMuted, marginBottom: 6,
         fontFamily: '"Cormorant Garamond", serif',
       }}>{t('details.comments')}</div>
@@ -538,7 +577,7 @@ function SpeciesComments({ photos }: { photos: { date: string | null; details: s
         background: Tokens.paperLight,
         border: `1px solid ${Tokens.inkLight}`,
         padding: '8px 10px',
-        fontSize: 13, color: Tokens.inkSoft,
+        fontSize: 15, color: Tokens.inkSoft,
         display: 'flex', flexDirection: 'column', gap: 6,
       }}>
         {unique.map((e, i) => (
@@ -546,7 +585,7 @@ function SpeciesComments({ photos }: { photos: { date: string | null; details: s
             <span style={{ fontStyle: 'italic' }}>« {e.text} »</span>
             {e.date && (
               <span style={{
-                marginLeft: 8, color: Tokens.inkMuted, fontSize: 11,
+                marginLeft: 8, color: Tokens.inkMuted, fontSize: 12.5,
               }}>{formatDate(e.date)}</span>
             )}
           </div>
@@ -572,7 +611,7 @@ function uniqueYears(years: (number | null | undefined)[]): string[] {
 }
 
 const tdStyle: React.CSSProperties = {
-  padding: '8px 12px', fontSize: 14, color: Tokens.ink, verticalAlign: 'middle',
+  padding: '8px 12px', fontSize: 16, color: Tokens.ink, verticalAlign: 'middle',
 };
 
 function PageBtn({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
@@ -601,13 +640,13 @@ function ColumnsMenu({ visible, setVisible, onClose }: {
       border: `1px solid ${Tokens.inkMuted}`,
       boxShadow: `4px 4px 0 ${alpha(Tokens.inkLight, 20)}`, zIndex: 5,
     }}>
-      <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8, color: Tokens.inkSoft }}>
+      <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 8, color: Tokens.inkSoft }}>
         {t('columnsMenu.title')}
       </div>
       {ALL_COLS.map(({ key }) => (
         <label key={key} style={{
           display: 'flex', alignItems: 'center', gap: 10,
-          padding: '4px 0', fontSize: 14, cursor: 'pointer',
+          padding: '4px 0', fontSize: 16, cursor: 'pointer',
           color: visible[key] ? Tokens.ink : Tokens.inkMuted,
         }}>
           <input type="checkbox" checked={!!visible[key]}
@@ -620,7 +659,7 @@ function ColumnsMenu({ visible, setVisible, onClose }: {
         borderTop: `1px dotted ${Tokens.inkMuted}`,
         marginTop: 10, paddingTop: 8, display: 'flex',
       }}>
-        <span style={{ fontSize: 12, color: Tokens.inkMuted, cursor: 'pointer', marginLeft: 'auto' }}
+        <span style={{ fontSize: 13.5, color: Tokens.inkMuted, cursor: 'pointer', marginLeft: 'auto' }}
           onClick={onClose}>{t('common:close')}</span>
       </div>
     </div>
@@ -641,6 +680,9 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
   const totals = columns.map((c) =>
     rows.filter((r) => !r.isTotal)
       .reduce((acc, r) => acc + (Number(r[`collection_${c.id}`]) || 0), 0)
+  );
+  const maxes = columns.map((c) =>
+    Math.max(0, ...rows.filter((r) => !r.isTotal).map((r) => Number(r[`collection_${c.id}`]) || 0))
   );
 
   return (
@@ -673,7 +715,7 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
               {columns.map((c, i) => (
                 <td key={c.id} style={tdStyle}>
                   <ShareBar value={Number(r[`collection_${c.id}`]) || 0} total={totals[i]}
-                    muted={Boolean(r.isTotal)} />
+                    max={maxes[i]} muted={Boolean(r.isTotal)} />
                 </td>
               ))}
             </tr>
@@ -694,8 +736,12 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
 }
 
 /** Barre proportionnelle + effectif + part du total. */
-function ShareBar({ value, total, muted }: { value: number; total: number; muted: boolean }) {
+function ShareBar({ value, total, max, muted }: {
+  value: number; total: number; max: number; muted: boolean;
+}) {
+  // Barre relative au maximum de la colonne (lisible) ; le texte garde la part du total.
   const pct = sharePercent(value, total);
+  const bar = barPercent(value, max);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       <div aria-hidden="true" style={{
@@ -703,7 +749,7 @@ function ShareBar({ value, total, muted }: { value: number; total: number; muted
         background: alpha(Tokens.inkLight, 35), overflow: 'hidden',
       }}>
         <div style={{
-          width: `${pct}%`, height: '100%', borderRadius: 4,
+          width: `${bar}%`, height: '100%', borderRadius: 4,
           background: muted ? Tokens.inkMuted : Tokens.forest,
         }} />
       </div>
@@ -711,7 +757,7 @@ function ShareBar({ value, total, muted }: { value: number; total: number; muted
         minWidth: 36, textAlign: 'right',
         fontFamily: '"JetBrains Mono", monospace',
       }}>{value}</span>
-      <span style={{ minWidth: 40, textAlign: 'right', fontSize: 12, color: Tokens.inkMuted }}>
+      <span style={{ minWidth: 40, textAlign: 'right', fontSize: 13.5, color: Tokens.inkMuted }}>
         {pct}{'\u00a0'}%
       </span>
     </div>
@@ -720,7 +766,7 @@ function ShareBar({ value, total, muted }: { value: number; total: number; muted
 
 const thStyle: React.CSSProperties = {
   padding: '10px 14px', textAlign: 'left',
-  fontSize: 11, fontWeight: 600, letterSpacing: 1.5,
+  fontSize: 12.5, fontWeight: 600, letterSpacing: 1.5,
   textTransform: 'uppercase', color: Tokens.inkSoft,
   fontFamily: '"Cormorant Garamond", serif',
 };
@@ -736,47 +782,11 @@ function stripEmpty<T extends Record<string, unknown>>(o: T): Partial<T> {
 /** Panneau latéral dont on règle la largeur en tirant son bord gauche (ou au clavier). */
 function ResizablePanel({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation('especes');
-  const [width, setWidth] = useState(loadPanelWidth);
-  const asideRef = useRef<HTMLElement>(null);
-  const containerWidth = () => asideRef.current?.parentElement?.clientWidth ?? window.innerWidth;
-
-  function apply(next: number) {
-    const w = clampPanelWidth(next, containerWidth());
-    setWidth(w);
-    return w;
-  }
-
-  function startDrag(e: React.PointerEvent) {
-    e.preventDefault();
-    const startX = e.clientX;
-    const startWidth = width;
-    let last = startWidth;
-    const move = (ev: PointerEvent) => { last = apply(startWidth + (startX - ev.clientX)); };
-    const up = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
-      savePanelWidth(last);
-    };
-    document.body.style.cursor = 'col-resize';
-    document.body.style.userSelect = 'none';
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-  }
-
-  function onKey(e: React.KeyboardEvent) {
-    const step = e.shiftKey ? 60 : 20;
-    if (e.key === 'ArrowLeft') savePanelWidth(apply(width + step));
-    else if (e.key === 'ArrowRight') savePanelWidth(apply(width - step));
-    else return;
-    e.preventDefault();
-  }
-
+  const { width, ref, handleProps } = useResizableWidth(DETAILS_PANEL, 'right');
   return (
-    <aside ref={asideRef} style={{
+    <aside ref={ref} style={{
       position: 'relative',
-      flex: `0 0 ${width}px`, width, minWidth: PANEL_WIDTH_MIN,
+      flex: `0 0 ${width}px`, width, minWidth: DETAILS_PANEL.min,
       padding: '16px 14px',
       boxSizing: 'border-box',
       borderLeft: `1px solid ${Tokens.inkLight}`,
@@ -785,14 +795,7 @@ function ResizablePanel({ children }: { children: React.ReactNode }) {
       alignSelf: 'stretch',
       height: '100%', maxHeight: '100%',
     }}>
-      <div
-        role="separator" aria-orientation="vertical" tabIndex={0}
-        aria-label={t('details.resize')} title={t('details.resize')}
-        aria-valuenow={width} aria-valuemin={PANEL_WIDTH_MIN}
-        onPointerDown={startDrag} onKeyDown={onKey}
-        onDoubleClick={() => savePanelWidth(apply(PANEL_WIDTH_DEFAULT))}
-        className="panel-resizer"
-      />
+      <div {...handleProps} aria-label={t('details.resize')} title={t('details.resize')} />
       {children}
     </aside>
   );

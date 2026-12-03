@@ -18,5 +18,6 @@ public record PhotoSummary(
     String details,
     Double latitude,
     Double longitude,
-    String numberPicture
+    String numberPicture,
+    boolean pinned
 ) {}

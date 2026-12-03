@@ -111,10 +111,15 @@ input, textarea, select {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -4px;
   width: 8px;
   cursor: col-resize;
   z-index: 2;
+}
+.panel-resizer--start {
+  left: -4px;
+}
+.panel-resizer--end {
+  right: -4px;
 }
 .panel-resizer::after {
   content: '';
@@ -132,4 +137,36 @@ input, textarea, select {
 }
 .panel-resizer:focus-visible {
   outline: none;
+}
+
+/* Bouton d'épingle sur les photos du panneau de détails. */
+.pin-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(20, 14, 8, 0.55);
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+}
+div:hover > .pin-btn,
+.pin-btn:focus-visible,
+.pin-btn--active {
+  opacity: 1;
+}
+.pin-btn--active {
+  background: var(--forest);
+}
+@media (hover: none) {
+  .pin-btn {
+    opacity: 0.85;
+  }
 }

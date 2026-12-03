@@ -23,4 +23,7 @@ export const Photos = {
   /** Clés `chemin:sha256` de la collection (lues avant toute suppression). */
   hashes: (collectionId: number) =>
     api.get<{ keys: string[] }>('/api/photos/hash', { collection_id: collectionId }),
+  /** Épingle une photo : vignette de son espèce dans le tableau. */
+  pin: (id: number) => api.put(`/api/photos/${id}/pin`),
+  unpin: (id: number) => api.del(`/api/photos/${id}/pin`),
 };

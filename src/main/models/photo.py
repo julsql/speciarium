@@ -21,11 +21,21 @@ class Photos(models.Model):
     collection = models.ForeignKey(Collection, on_delete=models.CASCADE, related_name='rows')
     upload_action = models.ForeignKey(UploadAction, on_delete=models.CASCADE, related_name='upload_action', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Photo épinglée de l'espèce dans la collection (vignette du tableau, v2).
+    # db_default : la v1 insère sans connaître la colonne.
+    pinned = models.BooleanField(default=False, db_default=False)
 
     class Meta:
         indexes = [
             models.Index(fields=["collection", "thumbnail"], name="main_photos_coll_thumb_idx"),
             models.Index(fields=["hash"], name="main_photos_hash_idx"),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["collection", "specie"],
+                condition=models.Q(pinned=True),
+                name="main_photos_one_pinned_per_species",
+            ),
         ]
 
     def __str__(self):

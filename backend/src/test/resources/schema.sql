@@ -418,7 +418,8 @@ CREATE TABLE public.main_photos (
     created_at timestamp with time zone NOT NULL,
     collection_id bigint NOT NULL,
     specie_id bigint NOT NULL,
-    upload_action_id uuid
+    upload_action_id uuid,
+    pinned boolean DEFAULT false NOT NULL
 );
 
 
@@ -974,6 +975,13 @@ CREATE INDEX main_photos_collection_id_17b7ee5e ON public.main_photos USING btre
 --
 
 CREATE INDEX main_photos_hash_idx ON public.main_photos USING btree (hash);
+
+
+--
+-- Name: main_photos_one_pinned_per_species; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX main_photos_one_pinned_per_species ON public.main_photos USING btree (collection_id, specie_id) WHERE pinned;
 
 
 --
