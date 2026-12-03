@@ -61,6 +61,13 @@ public class UploadQueue {
     @Inject TaxonomyService taxonomy;
     @Inject ProgressSocket progress;
     @Inject CollectionCleaner cleaner;
+    @Inject UploadLeader leader;
+
+    @ConfigProperty(name = "speciarium.upload.shutdown-grace-seconds", defaultValue = "15")
+    int shutdownGraceSeconds;
+
+    /** Arrêt en cours : les tâches encore en file sont laissées au staging (reprises par le leader suivant). */
+    private volatile boolean stopping;
 
     private ExecutorService pool;
     private final Map<UUID, AtomicInteger> pending = new ConcurrentHashMap<>();
@@ -91,15 +98,43 @@ public class UploadQueue {
 
     void onStart(@Observes StartupEvent event) {
         executor();
-        try {
-            resumePending();
-        } catch (Exception e) {
-            LOG.errorf(e, "Reprise des uploads impossible");
-        }
+        // Reprise du staging seulement une fois leader (déploiement progressif : l'ancienne
+        // instance peut encore traiter la file quelques secondes).
+        leader.start(() -> {
+            try {
+                resumePending();
+            } catch (Exception e) {
+                LOG.errorf(e, "Reprise des uploads impossible");
+            }
+        });
     }
 
+    /**
+     * Arrêt propre : les tâches en file sont abandonnées (elles restent en staging), celles
+     * en cours ont {@code shutdownGraceSeconds} pour finir, puis le verrou de leader est
+     * libéré pour que la nouvelle instance reprenne.
+     */
     void onStop(@Observes ShutdownEvent event) {
-        if (pool != null) pool.shutdownNow();
+        stopping = true;
+        if (pool != null) {
+            pool.shutdown();
+            try {
+                if (!pool.awaitTermination(shutdownGraceSeconds, TimeUnit.SECONDS)) {
+                    LOG.warn("Tâches d'upload encore en cours à l'arrêt : reprises par la prochaine instance");
+                    pool.shutdownNow();
+                    pool.awaitTermination(5, TimeUnit.SECONDS);
+                }
+            } catch (InterruptedException e) {
+                pool.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }
+        leader.release();
+    }
+
+    /** Cette instance accepte-t-elle de nouvelles images (leader, pas en arrêt) ? */
+    public boolean accepting() {
+        return leader.isLeader() && !stopping;
     }
 
     private synchronized ExecutorService executor() {
@@ -255,6 +290,7 @@ public class UploadQueue {
     }
 
     void processItem(UUID uploadId, Long collectionId, StagedItem item) {
+        if (stopping) return; // reste en staging : repris par le prochain leader
         Path dir = stagingDir(uploadId);
         Path bin = dir.resolve(item.key() + ".bin");
         String path = item.meta().filepath();

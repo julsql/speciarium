@@ -32,8 +32,14 @@ robots.txt, Open Graph).
 
 **Monitoring** : 🧹 sonde blackbox `speciarium-v2` dans `monitoring/prometheus.yaml`.
 
-**Hypothèse d'exploitation** : une seule instance du backend v2 (`replicas: 1`, stratégie
-`Recreate`) — la file d'upload (staging, verrous, annulation) est en mémoire.
+**Déploiement sans coupure** : deux Deployments, `speciarium-v2-backend` (Service
+`speciarium-v2-backend:8000`) et `speciarium-v2` (nginx, Service/Ingress `speciarium-v2`), en
+`RollingUpdate` maxSurge 1 / maxUnavailable 0, avec `preStop: sleep 5`. nginx joint le backend via
+`BACKEND_UPSTREAM` (défaut `backend:8000` pour docker compose). La file d'upload reste en mémoire
+mais un seul backend la traite : celui qui tient le verrou consultatif Postgres (`UploadLeader`).
+L'autre répond 503 aux écritures d'upload, le client réessaie (jusqu'à ~33 s). À l'arrêt
+(SIGTERM), le backend abandonne les tâches en file (elles restent en staging), laisse 15 s aux
+tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le staging.
 
 ## 2. Checklist de bascule (suppression de la v1)
 
@@ -74,6 +80,7 @@ robots.txt, Open Graph).
 - [ ] `jobs/update-taxonomy.yaml` utilise l'image Django (`manage.py update_species_taxonomy`) :
       le porter côté Quarkus (endpoint admin ou commande) ou le supprimer.
 - [ ] `v2.yaml` : `SITE_URL=https://speciarium.julsql.fr` (env du backend : liens des emails).
+- [ ] Renommer `speciarium-v2-backend` → `speciarium-backend` (et `BACKEND_UPSTREAM` du frontend).
 - [ ] Monitoring : sonde `speciarium` gardée (bonne URL), sonde `speciarium-v2` supprimée.
 - [ ] README k3s : mettre à jour la liste des Deployments annotés Keel (`speciarium` → `speciarium-v2`).
 
