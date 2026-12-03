@@ -88,4 +88,26 @@ class ProfileResourceTest {
         assertNull(AppUser.<AppUser>findById(friend.id).currentCollection);
         assertNotNull(Collection.findById(friend.currentCollection.id));
     }
+
+    @Test
+    void colonnes_des_especes_enregistrees_par_utilisateur() {
+        AppUser user = data.user("cols");
+        String cookie = TestData.login(user);
+
+        given().cookie("speciarium_session", cookie).contentType(ContentType.JSON)
+            .body(Map.of("region", true, "comments", false, "inconnue", true))
+            .put("/api/profile/species-columns").then().statusCode(200)
+            .body("region", equalTo(true)).body("inconnue", org.hamcrest.Matchers.nullValue());
+
+        // Relu par /me : suit l'utilisateur, quel que soit le navigateur
+        given().cookie("speciarium_session", cookie).get("/api/auth/me").then().statusCode(200)
+            .body("speciesColumns.region", equalTo(true))
+            .body("speciesColumns.comments", equalTo(false))
+            .body("speciesColumns.inconnue", org.hamcrest.Matchers.nullValue());
+
+        // Un autre utilisateur garde les défauts
+        String other = TestData.login(data.user("cols2"));
+        given().cookie("speciarium_session", other).get("/api/auth/me").then()
+            .body("speciesColumns.size()", equalTo(0));
+    }
 }

@@ -11,7 +11,8 @@ public record UserDto(
     boolean isStaff,
     Long currentCollectionId,
     String themeName,
-    String mapTilesServer
+    String mapTilesServer,
+    java.util.Map<String, Boolean> speciesColumns
 ) {
     public static UserDto from(AppUser u) {
         return new UserDto(
@@ -22,7 +23,8 @@ public record UserDto(
             u.isStaff,
             u.currentCollection != null ? u.currentCollection.id : null,
             Theme.effectiveName(u.theme),
-            u.mapTiles != null ? u.mapTiles.server : null
+            u.mapTiles != null ? u.mapTiles.server : null,
+            u.speciesColumns != null ? u.speciesColumns : java.util.Map.of()
         );
     }
 }

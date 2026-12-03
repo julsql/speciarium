@@ -7,6 +7,8 @@ export interface UserDto {
   currentCollectionId: number | null;
   themeName: string | null;
   mapTilesServer: string | null;
+  /** Colonnes du tableau des espèces : écarts aux défauts. */
+  speciesColumns?: Record<string, boolean>;
 }
 
 export interface PhotoSummary {

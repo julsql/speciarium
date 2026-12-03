@@ -24,7 +24,8 @@ import { CompareCollections } from '../components/CompareCollections';
 import type { CollectionDto } from '../types/api';
 import { SkeletonBlock, TableRowsSkeleton } from '../components/Skeleton';
 import { GroupedTable } from '../components/GroupedTable';
-import { loadColumns, saveColumns } from '../lib/columns';
+import { columnChoices, columnsFor } from '../lib/columns';
+import { Profile } from '../api/profile';
 
 type ColKey =
   | 'photo' | 'latin' | 'french' | 'kingdom' | 'phylum' | 'class' | 'order' | 'family'
@@ -96,12 +97,14 @@ export function PageEspeces() {
 
   const [colMenu, setColMenu] = useState(false);
   const [lightbox, setLightbox] = useState<LightboxData | null>(null);
-  const { user } = useAuth();
-  // Colonnes : défauts de l'utilisateur + ses choix (enregistrés seulement quand il en change).
-  const [visible, setVisibleState] = useState(() => loadColumns(user?.username));
+  const { user, patchUser } = useAuth();
+  // Colonnes : défauts + choix de l'utilisateur, enregistrés en base (suivent l'utilisateur).
+  const visible = columnsFor(user?.speciesColumns);
   const setVisible = (v: Record<string, boolean>) => {
-    setVisibleState(v);
-    saveColumns(user?.username, v);
+    const choices = columnChoices(v);
+    const previous = user?.speciesColumns;
+    patchUser({ speciesColumns: choices });
+    Profile.updateSpeciesColumns(choices).catch(() => patchUser({ speciesColumns: previous }));
   };
   // Épingler une photo : réservé au propriétaire de la collection courante.
   const [collections, setCollections] = useState<CollectionDto[]>([]);

@@ -73,7 +73,8 @@ export const api = {
     request<T>(url, { method: 'POST', body: body !== undefined ? JSON.stringify(body) : undefined, signal }),
   patch: <T>(url: string, body?: unknown) =>
     request<T>(url, { method: 'PATCH', body: body !== undefined ? JSON.stringify(body) : undefined }),
-  put: <T = void>(url: string) => request<T>(url, { method: 'PUT' }),
+  put: <T = void>(url: string, body?: unknown) =>
+    request<T>(url, { method: 'PUT', body: body !== undefined ? JSON.stringify(body) : undefined }),
   del: <T = void>(url: string) => request<T>(url, { method: 'DELETE' }),
   postForm: <T>(url: string, form: FormData) =>
     fetch(url, { method: 'POST', credentials: 'include', body: form }).then(async (r) => {

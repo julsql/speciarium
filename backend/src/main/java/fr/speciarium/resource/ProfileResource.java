@@ -68,6 +68,30 @@ public class ProfileResource {
             )).toList();
     }
 
+    /**
+     * Colonnes visibles du tableau des espèces (écarts aux défauts, clés connues seulement).
+     * L'utilisateur témoin est partagé : ses choix ne sont pas enregistrés.
+     */
+    @PUT
+    @Path("/species-columns")
+    @Transactional
+    public Map<String, Boolean> updateSpeciesColumns(Map<String, Boolean> columns) {
+        AppUser user = current.requireManaged();
+        if (user.isDemo) return columns == null ? Map.of() : columns;
+        Map<String, Boolean> clean = new java.util.TreeMap<>();
+        if (columns != null) {
+            columns.forEach((k, v) -> {
+                if (v != null && SPECIES_COLUMNS.contains(k)) clean.put(k, v);
+            });
+        }
+        user.speciesColumns = new java.util.HashMap<>(clean);
+        return clean;
+    }
+
+    static final java.util.Set<String> SPECIES_COLUMNS = java.util.Set.of(
+        "photo", "latin", "french", "kingdom", "phylum", "class", "order", "family", "genus",
+        "continent", "country", "region", "year", "date", "comments", "n");
+
     @PATCH
     @Path("/username")
     @Transactional

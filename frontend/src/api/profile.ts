@@ -2,6 +2,9 @@ import { api } from './client';
 import type { UploadHistoryDto } from '../types/api';
 
 export const Profile = {
+  /** Colonnes visibles du tableau des espèces (écarts aux défauts), enregistrées en base. */
+  updateSpeciesColumns: (columns: Record<string, boolean>) =>
+    api.put<Record<string, boolean>>('/api/profile/species-columns', columns),
   uploads: () => api.get<UploadHistoryDto[]>('/api/profile/uploads'),
   updateUsername: (username: string) =>
     api.patch<{ username: string }>('/api/profile/username', { username }),
