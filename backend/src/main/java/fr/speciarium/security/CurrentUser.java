@@ -24,19 +24,32 @@ public class CurrentUser implements ContainerRequestFilter {
 
     private AppUser user;
     private String token;
+    private boolean resolved;
 
+    /**
+     * Ne lit que le cookie : la session (Redis + base) n'est résolue qu'au premier besoin.
+     * Les images (/media), publiques, ne la consultent donc jamais : une page de centaines de
+     * vignettes saturait le pool Redis (ConnectionPoolTooBusyException → 500, vignettes vides).
+     */
     @Override
     public void filter(ContainerRequestContext ctx) {
         Cookie cookie = ctx.getCookies().get(cookieName);
-        if (cookie == null) return;
-        token = cookie.getValue();
-        sessions.resolve(token)
-            .map(id -> AppUser.<AppUser>findById(id))
-            .ifPresent(u -> this.user = u);
+        token = cookie == null ? null : cookie.getValue();
+    }
+
+    private AppUser user() {
+        if (!resolved) {
+            resolved = true;
+            if (token != null) {
+                user = sessions.resolve(token).map(id -> AppUser.<AppUser>findById(id)).orElse(null);
+            }
+        }
+        return user;
     }
 
     public boolean isAuthenticated() {
-        return user != null && user.isActive;
+        AppUser u = user();
+        return u != null && u.isActive;
     }
 
     public AppUser require() {
@@ -53,7 +66,7 @@ public class CurrentUser implements ContainerRequestFilter {
     }
 
     public AppUser get() {
-        return user;
+        return user();
     }
 
     public String getToken() {
@@ -61,6 +74,7 @@ public class CurrentUser implements ContainerRequestFilter {
     }
 
     public boolean isDemo() {
-        return user != null && user.isDemo;
+        AppUser u = user();
+        return u != null && u.isDemo;
     }
 }
