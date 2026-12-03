@@ -9,7 +9,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import type { CollectionDto } from '../types/api';
 import { FILTERS_PANEL } from '../lib/panelWidth';
-import { useResizableWidth } from './useResizableWidth';
+import { ResizableAside } from './ResizableAside';
 
 /** Valeurs envoyées à l'API (`group_by`) → clé du libellé affiché. */
 const GROUP_OPTIONS = [
@@ -118,7 +118,6 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
     ...kingdomOpts,
   ]));
 
-  const resizable = useResizableWidth(FILTERS_PANEL, 'left');
   const asideStyle: React.CSSProperties = asDrawer
     ? {
         width: 'min(320px, 90vw)', padding: '20px 22px',
@@ -128,22 +127,13 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
         boxShadow: '4px 0 24px rgba(0,0,0,0.25)',
       }
     : {
-        position: 'relative',
-        flex: `0 0 ${resizable.width}px`, width: resizable.width,
-        minWidth: FILTERS_PANEL.min, boxSizing: 'border-box',
         padding: '20px 22px',
         borderRight: `1px solid ${Tokens.inkLight}`,
         background: 'rgba(0,0,0,0.02)',
-        overflowY: 'auto', overflowX: 'hidden',
-        alignSelf: 'stretch',
-        height: '100%', maxHeight: '100%',
       };
 
-  return (
-    <aside ref={asDrawer ? undefined : resizable.ref} style={asideStyle}>
-      {!asDrawer && (
-        <div {...resizable.handleProps} aria-label={t('sidebar.resize')} title={t('sidebar.resize')} />
-      )}
+  const content = (
+    <>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
         <h3 style={{
           margin: 0, fontFamily: '"Cormorant Garamond", serif',
@@ -285,8 +275,18 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
           )}
         </>
       )}
-    </aside>
+    </>
   );
+
+  // Tiroir (mobile/compact) : simple aside ; sinon panneau à largeur réglable.
+  return asDrawer
+    ? <aside style={asideStyle}>{content}</aside>
+    : (
+      <ResizableAside bounds={FILTERS_PANEL} side="left" label={t('sidebar.resize')} style={asideStyle}
+        collapse={{ collapse: t('sidebar.collapse'), expand: t('sidebar.expand') }}>
+        {content}
+      </ResizableAside>
+    );
 }
 
 function FilterBlock({ label, children }: { label: string; children: React.ReactNode }) {

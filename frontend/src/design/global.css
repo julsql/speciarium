@@ -170,3 +170,41 @@ div:hover > .pin-btn,
     opacity: 0.85;
   }
 }
+
+/* Année en bas à droite des vignettes du panneau de détails. */
+.photo-year {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  font: 12px/1.4 'JetBrains Mono', monospace;
+  color: #fff;
+  background: rgba(20, 14, 8, 0.6);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* Chevron de repli d'un panneau latéral, posé sur le trait de séparation. */
+.panel-collapse {
+  position: absolute;
+  top: 14px;
+  z-index: 4;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--ink-light);
+  background: var(--paper-light);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+.panel-collapse:hover,
+.panel-collapse:focus-visible {
+  border-color: var(--forest);
+  color: var(--forest);
+  outline: none;
+}

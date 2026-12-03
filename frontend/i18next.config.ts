@@ -31,4 +31,8 @@ export default defineConfig({
       'profil:mapTiles.*',
     ],
   },
+  // Les tests contiennent du texte de fixture : pas à traduire.
+  lint: {
+    ignore: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+  },
 });

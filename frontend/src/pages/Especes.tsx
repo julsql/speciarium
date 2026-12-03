@@ -14,7 +14,7 @@ import { useViewport } from '../hooks/useViewport';
 import { formatDate } from '../design/format';
 import type { ComparisonResult, SpeciesRowDto } from '../types/api';
 import { DETAILS_PANEL } from '../lib/panelWidth';
-import { useResizableWidth } from '../components/useResizableWidth';
+import { ResizableAside } from '../components/ResizableAside';
 import { nextSort, type SortState } from '../lib/sortCycle';
 import { applyPin } from '../lib/pin';
 import { Photos } from '../api/photos';
@@ -235,6 +235,16 @@ export function PageEspeces() {
   const selected = rows.find((r) => r.specieId === selectedId)
     ?? (extraSpecies && extraSpecies.specieId === selectedId ? extraSpecies : undefined);
   const totalPages = Math.max(1, Math.ceil(total / filters.per_page));
+  // Photos de la visionneuse relues dans l'espèce courante (état d'épingle à jour), dans
+  // l'ordre d'ouverture : épingler ne doit pas faire sauter la photo affichée.
+  const lightboxData: LightboxData | null = lightbox && selected
+    ? {
+        index: lightbox.index,
+        items: lightbox.items.map((it) => ({
+          ...it, photo: selected.allPhotos.find((p) => p.id === it.photo.id) ?? it.photo,
+        })),
+      }
+    : lightbox;
 
   return (
     <div style={{ flex: 1, display: 'flex', minHeight: 0, minWidth: 0, height: '100%' }}>
@@ -415,9 +425,10 @@ export function PageEspeces() {
         />
       )}
 
-      <Lightbox open={!!lightbox} data={lightbox}
+      <Lightbox open={!!lightbox} data={lightboxData}
         onClose={() => setLightbox(null)}
-        onChange={(i) => setLightbox(lightbox ? { ...lightbox, index: i } : null)} />
+        onChange={(i) => setLightbox(lightbox ? { ...lightbox, index: i } : null)}
+        onTogglePin={canPin && selected ? (photo) => togglePin(selected, photo.id) : undefined} />
     </div>
   );
 }
@@ -779,24 +790,16 @@ function stripEmpty<T extends Record<string, unknown>>(o: T): Partial<T> {
   return out;
 }
 
-/** Panneau latéral dont on règle la largeur en tirant son bord gauche (ou au clavier). */
+/** Panneau de détails à largeur réglable (bord gauche). */
 function ResizablePanel({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation('especes');
-  const { width, ref, handleProps } = useResizableWidth(DETAILS_PANEL, 'right');
   return (
-    <aside ref={ref} style={{
-      position: 'relative',
-      flex: `0 0 ${width}px`, width, minWidth: DETAILS_PANEL.min,
+    <ResizableAside bounds={DETAILS_PANEL} side="right" label={t('details.resize')} style={{
       padding: '16px 14px',
-      boxSizing: 'border-box',
       borderLeft: `1px solid ${Tokens.inkLight}`,
       background: 'rgba(0,0,0,0.015)',
-      overflowY: 'auto', overflowX: 'hidden',
-      alignSelf: 'stretch',
-      height: '100%', maxHeight: '100%',
     }}>
-      <div {...handleProps} aria-label={t('details.resize')} title={t('details.resize')} />
       {children}
-    </aside>
+    </ResizableAside>
   );
 }

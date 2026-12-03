@@ -9,7 +9,7 @@ import { clampPanelWidth, loadPanelWidth, savePanelWidth, type PanelBounds } fro
 export function useResizableWidth(bounds: PanelBounds, side: 'left' | 'right') {
   const [width, setWidth] = useState(() => loadPanelWidth(bounds));
   const ref = useRef<HTMLElement>(null);
-  const containerWidth = () => ref.current?.parentElement?.clientWidth ?? window.innerWidth;
+  const containerWidth = () => ref.current?.parentElement?.clientWidth || window.innerWidth;
   // Panneau à droite : tirer vers la gauche l'élargit ; à gauche, l'inverse.
   const sign = side === 'right' ? -1 : 1;
 
