@@ -12,7 +12,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { formatDate } from '../design/format';
 import type { PhotoDto, SpeciesRowDto } from '../types/api';
-import { groupByCoordinates, mergeNearby } from '../lib/mapClusters';
+import { EXACT_PRECISION, groupByCoordinates, mergeNearby } from '../lib/mapClusters';
 
 const DEFAULT_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const DEFAULT_ATTRIBUTION = '&copy; OpenStreetMap';
@@ -20,6 +20,7 @@ const DEFAULT_ATTRIBUTION = '&copy; OpenStreetMap';
 const CLUSTER_PRECISION = 4;
 // Distance à l'écran sous laquelle deux points fusionnent (recalculé à chaque zoom).
 const MERGE_RADIUS_PX = 40;
+const EXPAND_KEY = 'speciarium.carte.expandAll';
 
 interface Cluster {
   key: string;
@@ -49,6 +50,15 @@ export function PageCarte() {
   const [selectedCluster, setSelectedCluster] = useState<Cluster | null>(null);
   const [zoom, setZoom] = useState(2);
   const [calloutIndex, setCalloutIndex] = useState(0);
+  // « Tout étendre » : un point par photo (même coordonnée exacte → un point avec le nombre).
+  const [expandAll, setExpandAll] = useState(() => localStorage.getItem(EXPAND_KEY) === '1');
+  function toggleExpandAll() {
+    setExpandAll((v) => {
+      localStorage.setItem(EXPAND_KEY, v ? '0' : '1');
+      return !v;
+    });
+    setSelectedCluster(null);
+  }
 
   const speciesId = searchParams.get('species_id');
 
@@ -109,8 +119,9 @@ export function PageCarte() {
 
   // Photos au même endroit, puis fusion des points proches à l'écran pour le zoom courant.
   const groups = useMemo(
-    () => groupByCoordinates(photos, (p) => ({ lat: p.latitude!, lng: p.longitude! }), CLUSTER_PRECISION),
-    [photos],
+    () => groupByCoordinates(photos, (p) => ({ lat: p.latitude!, lng: p.longitude! }),
+      expandAll ? EXACT_PRECISION : CLUSTER_PRECISION),
+    [photos, expandAll],
   );
   const clusters: Cluster[] = useMemo(() => {
     // Projection Web Mercator de Leaflet : pixels « monde » au zoom courant.
@@ -118,10 +129,15 @@ export function PageCarte() {
       const pt = L.CRS.EPSG3857.latLngToPoint(L.latLng(lat, lng), zoom);
       return { x: pt.x, y: pt.y };
     };
+    if (expandAll) {
+      return groups.map((g) => ({
+        key: `${g.lat}_${g.lng}`, lat: g.lat, lng: g.lng, photos: [...g.items].sort(byDateDesc),
+      }));
+    }
     return mergeNearby(groups, project, MERGE_RADIUS_PX).map((c) => ({
       key: c.key, lat: c.lat, lng: c.lng, photos: [...c.items].sort(byDateDesc),
     }));
-  }, [groups, zoom]);
+  }, [groups, zoom, expandAll]);
 
   const currentPhoto = selectedCluster?.photos[calloutIndex] ?? selectedCluster?.photos[0];
 
@@ -186,6 +202,19 @@ export function PageCarte() {
           et ne passent plus au-dessus des menus du header. */}
       <main style={{ flex: 1, position: 'relative', isolation: 'isolate' }}>
         <div ref={containerRef} style={{ position: 'absolute', inset: 0 }} />
+
+        <button type="button" onClick={toggleExpandAll} aria-pressed={expandAll}
+          title={expandAll ? t('expandAll.offHint') : t('expandAll.onHint')}
+          style={{
+            position: 'absolute', bottom: 24, left: 12, zIndex: 500,
+            padding: '7px 14px', cursor: 'pointer',
+            fontFamily: '"EB Garamond", serif', fontSize: 15,
+            background: expandAll ? Tokens.forest : alpha(Tokens.paperLight, 93),
+            color: expandAll ? Tokens.paperLight : Tokens.ink,
+            border: `1px solid ${expandAll ? Tokens.forest : Tokens.inkMuted}`,
+          }}>
+          {expandAll ? t('expandAll.off') : t('expandAll.on')}
+        </button>
 
         <div style={{
           position: 'absolute', top: 12, left: 12, zIndex: 500,

@@ -63,3 +63,6 @@ export function mergeNearby<T>(
     };
   });
 }
+
+/** Précision « exacte » (~1 cm) : seules les photos aux mêmes coordonnées partagent un point. */
+export const EXACT_PRECISION = 7;
