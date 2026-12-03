@@ -124,5 +124,8 @@ await fetch('/api/admin/taxonomy/phylum?dry_run=false', { method: 'POST' })
 L'embranchement n'est écrit que si la lignée retrouvée concorde avec la base (règne, classe,
 ordre, famille identiques quand ils sont renseignés des deux côtés, au moins un comparé), et
 seulement s'il est encore vide. Les écarts sont listés (`MISMATCH`) pour correction manuelle.
+Côté serveur, sans session : variable `SPECIARIUM_BACKFILL_PHYLUM=dry-run` (ou `apply`) sur le
+Deployment `speciarium-v2-backend`, rapport dans les logs, puis retirer la variable.
+
 Le traitement tourne en mémoire dans le backend : un redéploiement l'interrompt, il suffit de le
 relancer (il ne reprend que les espèces encore sans embranchement).
