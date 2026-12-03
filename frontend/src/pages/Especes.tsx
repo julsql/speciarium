@@ -24,6 +24,7 @@ import { useAuth } from '../hooks/useAuth';
 import { CompareCollections } from '../components/CompareCollections';
 import type { CollectionDto } from '../types/api';
 import { SkeletonBlock, TableRowsSkeleton } from '../components/Skeleton';
+import { sortGroupedRows } from '../lib/groupedSort';
 
 type ColKey =
   | 'photo' | 'latin' | 'french' | 'kingdom' | 'class' | 'order' | 'family'
@@ -692,6 +693,10 @@ function ColumnsMenu({ visible, setVisible, onClose }: {
 
 function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupBy: string }) {
   const { t } = useTranslation('especes');
+  // Tri local (asc → desc → ordre par défaut), remis à zéro quand le regroupement change.
+  const [sortState, setSortState] = useState<{ by: string; sort: SortState }>({ by: groupBy, sort: null });
+  const sort = sortState.by === groupBy ? sortState.sort : null;
+  const toggle = (key: string) => setSortState({ by: groupBy, sort: nextSort(sort, key) });
   if (!data || data.columns.length === 0) {
     return (
       <div style={{ flex: 1, padding: 30, textAlign: 'center', fontStyle: 'italic', color: Tokens.inkMuted }}>
@@ -699,7 +704,17 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
       </div>
     );
   }
-  const { columns, rows } = data;
+  const { columns } = data;
+  const rows = sortGroupedRows(data.rows, sort);
+  const header = (key: string, label: string, style: React.CSSProperties) => (
+    <th key={key} onClick={() => toggle(key)} style={{ ...style, cursor: 'pointer' }}
+      aria-sort={sort?.sort === key ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined}>
+      {label}
+      {sort?.sort === key && (
+        <span style={{ opacity: 0.5, marginLeft: 4 }}>{sort.direction === 'asc' ? '↑' : '↓'}</span>
+      )}
+    </th>
+  );
   // Total par colonne (somme des counts, hors ligne "Total en commun")
   const totals = columns.map((c) =>
     rows.filter((r) => !r.isTotal)
@@ -720,12 +735,9 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
             background: Tokens.paperDark, borderBottom: `1.5px solid ${Tokens.inkSoft}`,
             position: 'sticky', top: 0, zIndex: 1,
           }}>
-            <th style={{ ...thStyle, width: '30%' }}>{groupBy}</th>
-            {columns.map((c, i) => (
-              <th key={c.id} style={{ ...thStyle, fontStyle: i > 0 ? 'italic' : 'normal' }}>
-                {c.label}
-              </th>
-            ))}
+            {header('name', groupBy, { ...thStyle, width: '30%' })}
+            {columns.map((c, i) => header(`collection_${c.id}`, c.label,
+              { ...thStyle, fontStyle: i > 0 ? 'italic' : 'normal' }))}
           </tr>
         </thead>
         <tbody>
