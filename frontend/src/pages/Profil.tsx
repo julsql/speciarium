@@ -44,8 +44,8 @@ export function PageProfil() {
     Themes.list().then(setThemes);
     MapTiles.list().then(setMapTiles);
     Profile.uploads().then(setUploads);
-    Species.list({ per_page: 1000 }).then((r) => setSpecies(r.items));
-    Photos.list({ per_page: 2000 }).then((r) => setPhotos(r.items));
+    Species.list({ all: true }).then((r) => setSpecies(r.items));
+    Photos.list({ all: true }).then((r) => setPhotos(r.items));
   }, [dataVersion]);
 
   const stats = useMemo(() => {

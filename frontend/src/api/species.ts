@@ -23,6 +23,8 @@ export interface SpeciesQuery {
   direction?: 'asc' | 'desc';
   page?: number;
   per_page?: number;
+  /** Toute la liste, sans pagination. */
+  all?: boolean;
   /** Renvoie la page contenant cette espèce. */
   focus_id?: number;
 }

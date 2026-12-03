@@ -14,6 +14,8 @@ export interface PhotoQuery {
   upload_action_id?: string;
   page?: number;
   per_page?: number;
+  /** Toute la liste, sans pagination. */
+  all?: boolean;
 }
 
 export const Photos = {

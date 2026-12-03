@@ -102,9 +102,8 @@ export function PageCarte() {
       region: searchParams.get('region') || undefined,
       year: searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : undefined,
     };
-    Photos.list({ per_page: 2000, ...q }).then((r) => {
-      setPhotos(r.items.filter((p) => p.latitude != null && p.longitude != null));
-    });
+    Photos.list({ ...q, all: true })
+      .then((r) => setPhotos(r.items.filter((p) => p.latitude != null && p.longitude != null)));
     setSelectedCluster(null);
   }, [filterKey, dataVersion]);
 

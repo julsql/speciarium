@@ -49,7 +49,7 @@ export function PagePhotos() {
       year: searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : undefined,
       upload_action_id: searchParams.get('upload_action_id') || undefined,
     };
-    Photos.list({ per_page: 2000, ...q }).then((r) => setItems(r.items));
+    Photos.list({ ...q, all: true }).then((r) => setItems(r.items));
   }, [filterKey, dataVersion]);
 
   const sections = useMemo(
