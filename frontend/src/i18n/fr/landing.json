@@ -52,11 +52,11 @@
       "description": "Speciarium catalogue vos photos d'espèces : taxonomie iNaturalist et GBIF, carte des lieux d'observation, recherche avancée et collections partagées."
     },
     "login": {
-      "title": "Connexion – Speciarium, votre encyclopédie des espèces",
+      "title": "Speciarium - Connexion",
       "description": "Connectez-vous à Speciarium pour retrouver votre collection de photos d'espèces, la carte de vos observations et la recherche dans votre catalogue."
     },
     "signup": {
-      "title": "Créer un compte – Speciarium, encyclopédie des espèces",
+      "title": "Speciarium - Créer un compte",
       "description": "Créez votre compte Speciarium et bâtissez votre encyclopédie des espèces rencontrées : photos, taxonomie, carte des observations et collections."
     }
   }

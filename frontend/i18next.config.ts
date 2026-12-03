@@ -24,6 +24,7 @@ export default defineConfig({
       'landing:features.*',
       'landing:howTo.steps.*',
       'layout:header.nav.*',
+      'layout:pageTitle.*',
       'layout:sidebar.groupOptions.*',
       'especes:columns.*',
       'profil:themes.*',

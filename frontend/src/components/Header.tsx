@@ -10,6 +10,7 @@ import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { useViewport } from '../hooks/useViewport';
 import { HelpDialog } from './HelpDialog';
 import { Trans, useTranslation } from 'react-i18next';
+import { UploadIcon } from './UploadIcon';
 
 const NAVS = [
   { to: '/especes', key: 'especes', icon: '☘' },
@@ -157,7 +158,7 @@ export function Header({ user }: { user: UserDto | null }) {
               ? t('header.uploadInProgress')
               : t('header.uploadFolder')}
               active={uploadBusy}
-              onClick={() => !uploadBusy && pickFolder(user.currentCollectionId!)}>↑</IconBtn>
+              onClick={() => !uploadBusy && pickFolder(user.currentCollectionId!)}><UploadIcon /></IconBtn>
           )}
 
           <IconBtn title={t('header.help')} onClick={() => setOpenHelp(true)}>?</IconBtn>
