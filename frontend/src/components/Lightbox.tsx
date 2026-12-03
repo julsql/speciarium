@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PAPER_BG_DEEP, Tokens } from '../design/tokens';
-import { PhotoThumb } from './PhotoThumb';
+import { PhotoThumb, PinIcon } from './PhotoThumb';
 import { MiniLocator } from './MiniLocator';
 import { useViewport } from '../hooks/useViewport';
 import { formatDate } from '../design/format';
@@ -23,11 +23,13 @@ export interface LightboxData {
 const BUFFON_MAT = '#dde5c0';   // vert pâle du tapis sous la photo
 const BUFFON_BORDER = '#615447'; // brun foncé du double trait
 
-export function Lightbox({ open, data, onClose, onChange }: {
+export function Lightbox({ open, data, onClose, onChange, onTogglePin }: {
   open: boolean;
   data: LightboxData | null;
   onClose: () => void;
   onChange: (index: number) => void;
+  /** Absent : pas de bouton d'épingle (autres pages, ou pas propriétaire). */
+  onTogglePin?: (photo: PhotoSummary) => void;
 }) {
   const { t } = useTranslation('layout');
   const { isCompact, isMobile } = useViewport();
@@ -77,6 +79,22 @@ export function Lightbox({ open, data, onClose, onChange }: {
             fontFamily: '"JetBrains Mono", monospace', fontSize: 11,
             opacity: 0.7, letterSpacing: 1,
           }}>{index + 1} / {items.length}</span>
+          {onTogglePin && (
+            <button onClick={(e) => { e.stopPropagation(); onTogglePin(photo); }}
+              aria-pressed={!!photo.pinned}
+              aria-label={photo.pinned ? t('photoGrid.unpin') : t('photoGrid.pin')}
+              title={photo.pinned ? t('photoGrid.unpin') : t('photoGrid.pin')}
+              style={{
+                height: 36, borderRadius: 18, padding: '0 14px 0 12px', gap: 6,
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                background: photo.pinned ? Tokens.forest : 'transparent', color: Tokens.paperLight,
+                border: `1px solid ${photo.pinned ? Tokens.forest : 'rgba(255,250,238,0.4)'}`,
+                cursor: 'pointer', fontFamily: '"EB Garamond", serif', fontSize: 14,
+              }}>
+              <PinIcon />
+              {photo.pinned ? t('lightbox.pinned') : t('lightbox.pin')}
+            </button>
+          )}
           <button onClick={onClose} aria-label={t('lightbox.close')} title={t('lightbox.close')} style={{
             width: 36, height: 36, borderRadius: '50%', padding: 0,
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',

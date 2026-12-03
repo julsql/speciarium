@@ -170,3 +170,16 @@ div:hover > .pin-btn,
     opacity: 0.85;
   }
 }
+
+/* Année en bas à droite des vignettes du panneau de détails. */
+.photo-year {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  font: 12px/1.4 'JetBrains Mono', monospace;
+  color: #fff;
+  background: rgba(20, 14, 8, 0.6);
+  border-radius: 3px;
+  pointer-events: none;
+}

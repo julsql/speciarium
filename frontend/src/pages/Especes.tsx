@@ -235,6 +235,16 @@ export function PageEspeces() {
   const selected = rows.find((r) => r.specieId === selectedId)
     ?? (extraSpecies && extraSpecies.specieId === selectedId ? extraSpecies : undefined);
   const totalPages = Math.max(1, Math.ceil(total / filters.per_page));
+  // Photos de la visionneuse relues dans l'espèce courante (état d'épingle à jour), dans
+  // l'ordre d'ouverture : épingler ne doit pas faire sauter la photo affichée.
+  const lightboxData: LightboxData | null = lightbox && selected
+    ? {
+        index: lightbox.index,
+        items: lightbox.items.map((it) => ({
+          ...it, photo: selected.allPhotos.find((p) => p.id === it.photo.id) ?? it.photo,
+        })),
+      }
+    : lightbox;
 
   return (
     <div style={{ flex: 1, display: 'flex', minHeight: 0, minWidth: 0, height: '100%' }}>
@@ -415,9 +425,10 @@ export function PageEspeces() {
         />
       )}
 
-      <Lightbox open={!!lightbox} data={lightbox}
+      <Lightbox open={!!lightbox} data={lightboxData}
         onClose={() => setLightbox(null)}
-        onChange={(i) => setLightbox(lightbox ? { ...lightbox, index: i } : null)} />
+        onChange={(i) => setLightbox(lightbox ? { ...lightbox, index: i } : null)}
+        onTogglePin={canPin && selected ? (photo) => togglePin(selected, photo.id) : undefined} />
     </div>
   );
 }

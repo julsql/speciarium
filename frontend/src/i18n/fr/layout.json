@@ -126,7 +126,9 @@
     "takenOn": "Photo prise le {{date}} en {{country}}",
     "previous": "Photo précédente",
     "next": "Photo suivante",
-    "close": "Fermer"
+    "close": "Fermer",
+    "pin": "Épingler",
+    "pinned": "Épinglée"
   },
   "photoGrid": {
     "empty": "aucune photographie pour cette espèce",
