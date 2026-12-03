@@ -26,16 +26,16 @@ describe('RetrospectiveView', () => {
   it('accorde au singulier pour 0 et 1', () => {
     renderView(base);
     expect(screen.getByText('photo cette année')).toBeInTheDocument();
-    expect(screen.getByText('jour consécutif')).toBeInTheDocument();
-    expect(screen.getByText("jour d'affilée")).toBeInTheDocument();
+    expect(screen.getByText('semaine consécutive')).toBeInTheDocument();
+    expect(screen.getByText("semaine d'affilée")).toBeInTheDocument();
     expect(screen.getByText('1 espèce · 2 pays en commun')).toBeInTheDocument();
   });
 
   it('accorde au pluriel à partir de 2', () => {
     renderView({ ...base, totalPhotos: 5, longestStreak: 4, currentStreak: 2 });
     expect(screen.getByText('photos cette année')).toBeInTheDocument();
-    expect(screen.getByText('jours consécutifs')).toBeInTheDocument();
-    expect(screen.getByText("jours d'affilée")).toBeInTheDocument();
+    expect(screen.getByText('semaines consécutives')).toBeInTheDocument();
+    expect(screen.getByText("semaines d'affilée")).toBeInTheDocument();
     const classes = screen.getByText('🦅 Classes préférées').parentElement!;
     expect(within(classes).getByText('2 photos')).toBeInTheDocument();
   });

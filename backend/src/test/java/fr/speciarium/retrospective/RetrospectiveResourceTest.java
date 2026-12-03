@@ -29,9 +29,10 @@ class RetrospectiveResourceTest {
         Collection c = user.currentCollection;
         Species fox = data.species("Vulpes vulpes", "Vulpes", "Canidae", "Carnivora", "Mammalia", "Animalia");
         Species robin = data.species("Erithacus rubecula", "Erithacus", "Muscicapidae", "Passeriformes", "Aves", "Animalia");
-        data.photo(c, user, fox, "France", "Provence", thisYear(3, 1));
+        // Trois semaines consécutives (7 jours d'écart), puis une isolée en mai.
         data.photo(c, user, fox, "France", "Provence", thisYear(3, 2));
-        data.photo(c, user, robin, "France", "", thisYear(3, 3));
+        data.photo(c, user, fox, "France", "Provence", thisYear(3, 9));
+        data.photo(c, user, robin, "France", "", thisYear(3, 16));
         data.photo(c, user, robin, "Grèce", "Crète", thisYear(5, 10));
         // Hors fenêtre : année précédente.
         data.photo(c, user, robin, "France", "", thisYear(6, 1).minusYears(1));
