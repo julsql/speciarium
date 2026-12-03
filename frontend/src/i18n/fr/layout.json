@@ -199,5 +199,10 @@
       "tooLateFinished": "Trop tard pour annuler : l'import est déjà terminé.",
       "failed": "Annulation impossible, réessaie."
     }
+  },
+  "pageTitle": {
+    "profil": "Mon profil",
+    "recap": "Ma rétrospective",
+    "sharedRecap": "Rétrospective"
   }
 }

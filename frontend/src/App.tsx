@@ -20,6 +20,7 @@ import { PageForgotPassword, PageResetPassword } from './pages/PasswordReset';
 import { pageForPath } from './seo/pages';
 import { applyThemeMode, themeMode } from './design/themes';
 import { useEffect } from 'react';
+import { appPageTitle } from './lib/documentTitle';
 
 function Shell({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -73,9 +74,10 @@ function ThemeSync() {
 /** Titre de l'onglet aligné sur les métadonnées SEO des pages publiques. */
 function DocumentTitle() {
   const { pathname } = useLocation();
+  const { t, i18n } = useTranslation('layout');
   useEffect(() => {
-    document.title = pageForPath(pathname)?.title ?? 'Speciarium';
-  }, [pathname]);
+    document.title = appPageTitle(pathname, t) ?? pageForPath(pathname)?.title ?? 'Speciarium';
+  }, [pathname, t, i18n.language]);
   return null;
 }
 
