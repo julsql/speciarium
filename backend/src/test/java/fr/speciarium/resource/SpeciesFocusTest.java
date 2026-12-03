@@ -121,4 +121,29 @@ class SpeciesFocusTest {
                 .body("items[0].specieId", equalTo(avec.id.intValue()));
         }
     }
+
+    @Test
+    void grouper_par_pays_total_en_especes_distinctes() {
+        AppUser user = data.user("grptot");
+        Collection col = Collection.<Collection>find("owner.id", user.id).firstResult();
+        String prefix = "Grp" + UUID.randomUUID().toString().substring(0, 6).toLowerCase();
+        var a = data.species(prefix + " a");
+        var b = data.species(prefix + " b");
+        data.photo(col, user, a, "France", "", OffsetDateTime.now());
+        data.photo(col, user, a, "Espagne", "", OffsetDateTime.now());
+        data.photo(col, user, b, "France", "", OffsetDateTime.now());
+        String cookie = TestData.login(user);
+
+        // France : 2 espèces, Espagne : 1 → somme 3, mais 2 espèces distinctes
+        given().cookie("speciarium_session", cookie).queryParam("by", "Pays")
+            .queryParam("latin_name", prefix)
+            .get("/api/species/grouped").then().statusCode(200)
+            .body("columns[0].total", equalTo(2))
+            .body("rows.size()", equalTo(2));
+        // Par espèce : le total compte les photos
+        given().cookie("speciarium_session", cookie).queryParam("by", "Espèce")
+            .queryParam("latin_name", prefix)
+            .get("/api/species/grouped").then().statusCode(200)
+            .body("columns[0].total", equalTo(3));
+    }
 }

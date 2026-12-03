@@ -715,11 +715,15 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
       )}
     </th>
   );
-  // Total par colonne (somme des counts, hors ligne "Total en commun")
-  const totals = columns.map((c) =>
+  // Total réel par colonne (espèces distinctes) : une espèce vue dans 2 pays compte dans
+  // 2 lignes, la somme des lignes dépasse alors le total. Repli : somme (ancienne API).
+  const sums = columns.map((c) =>
     rows.filter((r) => !r.isTotal)
       .reduce((acc, r) => acc + (Number(r[`collection_${c.id}`]) || 0), 0)
   );
+  const totals = columns.map((c, i) => c.total ?? sums[i]);
+  const overlap = sums.some((s, i) => s > totals[i]);
+  const isPhotos = groupBy === 'Espèce';
   const maxes = columns.map((c) =>
     Math.max(0, ...rows.filter((r) => !r.isTotal).map((r) => Number(r[`collection_${c.id}`]) || 0))
   );
@@ -757,7 +761,9 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
             </tr>
           ))}
           <tr style={{ borderTop: `1.5px solid ${Tokens.inkSoft}`, background: Tokens.paperDark }}>
-            <td style={{ ...tdStyle, fontWeight: 600 }}>{t('grouped.total')}</td>
+            <td style={{ ...tdStyle, fontWeight: 600 }}>
+              {t(isPhotos ? 'grouped.totalPhotos' : 'grouped.totalSpecies')}
+            </td>
             {totals.map((sum, i) => (
               <td key={i} style={{
                 ...tdStyle, textAlign: 'right',
@@ -767,6 +773,11 @@ function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupB
           </tr>
         </tbody>
       </table>
+      {overlap && (
+        <p style={{ margin: '10px 4px', fontSize: 14, fontStyle: 'italic', color: Tokens.inkMuted }}>
+          {t('grouped.overlap')}
+        </p>
+      )}
     </div>
   );
 }
