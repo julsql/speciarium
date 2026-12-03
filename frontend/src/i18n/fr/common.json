@@ -12,13 +12,13 @@
     "species_other": "{{count}} espèces",
     "place_one": "{{count}} lieu",
     "place_other": "{{count}} lieux",
-    "day_one": "{{count}} jour",
-    "day_other": "{{count}} jours",
+    "week_one": "{{count}} semaine",
+    "week_other": "{{count}} semaines",
     "species_many": "{{count}} d'espèces",
     "photo_many": "{{count}} de photos",
     "place_many": "{{count}} de lieux",
     "photography_many": "{{count}} de photographies",
-    "day_many": "{{count}} de jours"
+    "week_many": "{{count}} de semaines"
   },
   "dateTime": "{{date}} à {{hours}}h{{minutes}}"
 }

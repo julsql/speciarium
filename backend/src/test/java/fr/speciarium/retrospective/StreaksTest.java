@@ -9,10 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class StreaksTest {
 
+    /** Mercredi. */
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 2);
+    /** Lundi de cette semaine. */
+    private static final LocalDate MONDAY = LocalDate.of(2026, 11, 30);
 
-    private static LocalDate d(int daysAgo) {
-        return TODAY.minusDays(daysAgo);
+    /** Un jour de la semaine située `weeksAgo` semaines avant celle d'aujourd'hui. */
+    private static LocalDate w(int weeksAgo, int dayOfWeek) {
+        return MONDAY.minusWeeks(weeksAgo).plusDays(dayOfWeek);
     }
 
     @Test
@@ -21,33 +25,38 @@ class StreaksTest {
     }
 
     @Test
-    void longest_un_seul_jour_vaut_un() {
-        assertEquals(1, Streaks.longest(List.of(d(10))));
+    void plusieurs_jours_d_une_meme_semaine_comptent_pour_une() {
+        assertEquals(1, Streaks.longest(List.of(w(3, 0), w(3, 1), w(3, 6))));
     }
 
     @Test
-    void longest_prend_la_plus_longue_serie_et_ignore_les_doublons() {
-        assertEquals(3, Streaks.longest(List.of(d(20), d(19), d(18), d(18), d(10), d(9))));
+    void dimanche_puis_lundi_font_deux_semaines_consecutives() {
+        assertEquals(2, Streaks.longest(List.of(w(5, 6), w(4, 0))));
     }
 
     @Test
-    void current_serie_jusqu_a_aujourd_hui() {
-        assertEquals(3, Streaks.current(List.of(d(0), d(1), d(2), d(5)), TODAY));
+    void longest_retient_la_plus_longue_serie_de_semaines() {
+        assertEquals(3, Streaks.longest(List.of(w(10, 2), w(9, 4), w(8, 0), w(6, 1), w(5, 1))));
     }
 
     @Test
-    void current_serie_terminee_hier_reste_en_cours() {
-        assertEquals(2, Streaks.current(List.of(d(1), d(2)), TODAY));
+    void current_inclut_la_semaine_en_cours() {
+        assertEquals(3, Streaks.current(List.of(w(0, 0), w(1, 3), w(2, 6), w(4, 0)), TODAY));
     }
 
     @Test
-    void current_trou_d_un_jour_casse_la_serie() {
-        assertEquals(1, Streaks.current(List.of(d(0), d(2)), TODAY));
+    void current_pas_cassee_si_rien_encore_cette_semaine() {
+        assertEquals(2, Streaks.current(List.of(w(1, 0), w(2, 0)), TODAY));
     }
 
     @Test
-    void current_dernier_upload_trop_ancien_vaut_zero() {
-        assertEquals(0, Streaks.current(List.of(d(2), d(3)), TODAY));
+    void current_cassee_apres_une_semaine_entiere_sans_upload() {
+        assertEquals(0, Streaks.current(List.of(w(2, 0), w(3, 0)), TODAY));
         assertEquals(0, Streaks.current(List.of(), TODAY));
+    }
+
+    @Test
+    void current_ignore_les_jours_futurs() {
+        assertEquals(1, Streaks.current(List.of(w(0, 1), w(1, 0).plusYears(1)), TODAY));
     }
 }

@@ -91,7 +91,7 @@ function ShareBlock({ data }: { data: RetrospectiveDto }) {
       text: t('share.text', {
         year: data.year,
         photos: t('common:count.photo', { count: data.totalPhotos }),
-        days: t('common:count.day', { count: data.longestStreak }),
+        weeks: t('common:count.week', { count: data.longestStreak }),
       }),
       url,
     });

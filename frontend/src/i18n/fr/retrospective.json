@@ -15,15 +15,15 @@
     },
     "longestStreak": {
       "title": "🔥 Meilleur streak",
-      "caption_one": "jour consécutif",
-      "caption_other": "jours consécutifs",
-      "caption_many": "jours consécutifs"
+      "caption_one": "semaine consécutive",
+      "caption_other": "semaines consécutives",
+      "caption_many": "semaines consécutives"
     },
     "currentStreak": {
       "title": "🌱 Streak actuel",
-      "caption_one": "jour d'affilée",
-      "caption_other": "jours d'affilée",
-      "caption_many": "jours d'affilée"
+      "caption_one": "semaine d'affilée",
+      "caption_other": "semaines d'affilée",
+      "caption_many": "semaines d'affilée"
     }
   },
   "topLocations": "📍 Lieux les plus visités",
@@ -41,7 +41,7 @@
   "share": {
     "button": "📤 Partager mon Recap",
     "title": "Mon Recap {{year}}",
-    "text": "Découvre mon bilan {{year}} sur Speciarium ! 🐦\n{{photos}}, {{days}} de streak... Es-tu meilleur que moi ?",
+    "text": "Découvre mon bilan {{year}} sur Speciarium ! 🐦\n{{photos}}, {{weeks}} de streak... Es-tu meilleur que moi ?",
     "copied": "Lien copié dans le presse-papiers !",
     "failed": "Copie impossible, voici ton lien : {{url}}"
   },
