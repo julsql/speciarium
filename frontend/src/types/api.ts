@@ -115,6 +115,8 @@ export interface UploadHistoryDto {
 export interface ComparisonColumn {
   id: number;
   label: string;
+  /** Nombre réel d'éléments (espèces distinctes, photos si groupé par espèce). */
+  total?: number;
 }
 
 export interface ComparisonRow {

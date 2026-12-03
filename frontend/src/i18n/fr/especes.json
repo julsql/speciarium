@@ -39,7 +39,9 @@
   },
   "grouped": {
     "noResult": "Aucun résultat.",
-    "total": "Total"
+    "totalSpecies": "Total (espèces distinctes)",
+    "totalPhotos": "Total (photos)",
+    "overlap": "Une espèce peut figurer sur plusieurs lignes (vue dans plusieurs pays ou années) : les pourcentages se rapportent au nombre d'espèces distinctes, leur somme peut dépasser 100 %."
   },
   "valueCount_many": "{{count}} de valeurs"
 }

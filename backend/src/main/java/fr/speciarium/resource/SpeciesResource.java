@@ -267,9 +267,20 @@ public class SpeciesResource {
             .sorted((a, b) -> Long.compare(totals.getOrDefault(b, 0L), totals.getOrDefault(a, 0L)))
             .toList();
 
+        // Total réel par collection (espèces distinctes, ou photos par espèce), mêmes filtres.
+        var tq = em.createQuery("select p.collection.id, " + countExpr
+            + " from Photo p where " + numbered + " group by p.collection.id");
+        for (int k = 0; k < clause.params.size(); k++) tq.setParameter(k + 1, clause.params.get(k));
+        Map<Long, Long> distinctTotals = new HashMap<>();
+        for (Object row : tq.getResultList()) {
+            Object[] r = (Object[]) row;
+            distinctTotals.put(((Number) r[0]).longValue(), ((Number) r[1]).longValue());
+        }
+
         // Colonnes
         List<ComparisonResult.Column> columns = ordered.stream()
-            .map(c -> new ComparisonResult.Column(c.id, collectionLabel(c, user)))
+            .map(c -> new ComparisonResult.Column(c.id, collectionLabel(c, user),
+                distinctTotals.getOrDefault(c.id, 0L)))
             .toList();
 
         // Construction des rows
