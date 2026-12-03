@@ -1,4 +1,4 @@
-import { groupByCoordinates, mergeNearby } from './mapClusters';
+import { EXACT_PRECISION, groupByCoordinates, mergeNearby } from './mapClusters';
 
 type P = { id: number; lat: number; lng: number };
 const coords = (p: P) => ({ lat: p.lat, lng: p.lng });
@@ -36,5 +36,18 @@ describe('mergeNearby', () => {
     const [merged] = mergeNearby(groups, projector(10), 40);
     expect(merged.lat).toBeCloseTo((48 * 2 + 48.1) / 3);
     expect(merged.key).toBe(mergeNearby([...groups].reverse(), projector(10), 40)[0].key);
+  });
+});
+
+describe('Tout étendre (précision exacte)', () => {
+  it('un point par coordonnée exacte : seules les photos au même endroit sont groupées', () => {
+    const pts = [
+      { lat: 45.1234567, lng: 5.1 },
+      { lat: 45.1234567, lng: 5.1 },
+      { lat: 45.1234568, lng: 5.1 }, // ~1 cm plus loin : point à part
+      { lat: 45.12346, lng: 5.1 },
+    ];
+    const groups = groupByCoordinates(pts, (p) => p, EXACT_PRECISION);
+    expect(groups.map((g) => g.items.length)).toEqual([2, 1, 1]);
   });
 });

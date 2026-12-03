@@ -7,5 +7,11 @@
     "label": "Espèce",
     "summary": "{{photos}} sur {{places}}",
     "clear": "retirer le filtre espèce"
+  },
+  "expandAll": {
+    "on": "Tout étendre",
+    "off": "Regrouper les points",
+    "onHint": "Un point par photo (les photos aux mêmes coordonnées restent groupées)",
+    "offHint": "Regrouper les points proches selon le zoom"
   }
 }
