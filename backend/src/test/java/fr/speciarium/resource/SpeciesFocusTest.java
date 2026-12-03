@@ -46,4 +46,29 @@ class SpeciesFocusTest {
             .get("/api/species").then().statusCode(200)
             .body("page", equalTo(2));
     }
+
+    @Test
+    void all_renvoie_toutes_les_photos_et_especes_sans_plafond() {
+        AppUser user = data.user("all");
+        Collection col = Collection.<Collection>find("owner.id", user.id).firstResult();
+        String prefix = "All" + UUID.randomUUID().toString().substring(0, 6).toLowerCase();
+        for (int i = 0; i < 205; i++) {
+            var species = data.species(prefix + " sp" + i);
+            data.photo(col, user, species, "France", "", OffsetDateTime.now());
+            if (i < 300 - 205) data.photo(col, user, species, "France", "", OffsetDateTime.now());
+        }
+        String cookie = TestData.login(user);
+
+        // 205 espèces > plafond de 200 par page
+        given().cookie("speciarium_session", cookie)
+            .queryParam("collection_id", col.id).queryParam("all", true)
+            .get("/api/species").then().statusCode(200)
+            .body("total", equalTo(205)).body("items.size()", equalTo(205));
+
+        // 300 photos, per_page ignoré
+        given().cookie("speciarium_session", cookie)
+            .queryParam("collection_id", col.id).queryParam("all", true).queryParam("per_page", 10)
+            .get("/api/photos").then().statusCode(200)
+            .body("total", equalTo(300)).body("items.size()", equalTo(300));
+    }
 }

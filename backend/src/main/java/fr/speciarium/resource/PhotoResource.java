@@ -37,7 +37,8 @@ public class PhotoResource {
         @QueryParam("species_id") Long speciesId,
         @QueryParam("upload_action_id") java.util.UUID uploadActionId,
         @QueryParam("page") @DefaultValue("1") int page,
-        @QueryParam("per_page") @DefaultValue("60") int perPage
+        @QueryParam("per_page") @DefaultValue("60") int perPage,
+        @QueryParam("all") boolean all
     ) {
         AppUser user = current.require();
         Collection col = collections.requireActive(user);
@@ -66,6 +67,11 @@ public class PhotoResource {
         q.append(" order by p.date desc nulls last, p.id desc");
 
         PanacheQuery<Photo> query = Photo.find(q.toString(), params);
+        // all=true : toute la liste d'un coup (carte, galerie, profil).
+        if (all) {
+            List<PhotoDto> items = query.list().stream().map(PhotoDto::from).toList();
+            return Map.of("items", items, "total", items.size(), "page", 1, "per_page", items.size());
+        }
         long total = query.count();
         int safe = Math.min(Math.max(perPage, 1), 500);
         int p = Math.max(page, 1);

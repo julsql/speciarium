@@ -16,7 +16,6 @@ import { Photos } from '../api/photos';
 import { useAuth } from '../hooks/useAuth';
 import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { useViewport } from '../hooks/useViewport';
-import { fetchAllPages, PHOTO_PAGE_MAX, SPECIES_PAGE_MAX } from '../lib/fetchAll';
 import type {
   CollectionDto, MapTilesDto, PhotoDto, SpeciesRowDto, ThemeDto, UploadHistoryDto,
 } from '../types/api';
@@ -45,8 +44,8 @@ export function PageProfil() {
     Themes.list().then(setThemes);
     MapTiles.list().then(setMapTiles);
     Profile.uploads().then(setUploads);
-    fetchAllPages((page, per_page) => Species.list({ page, per_page }), SPECIES_PAGE_MAX).then(setSpecies);
-    fetchAllPages((page, per_page) => Photos.list({ page, per_page }), PHOTO_PAGE_MAX).then(setPhotos);
+    Species.list({ all: true }).then((r) => setSpecies(r.items));
+    Photos.list({ all: true }).then((r) => setPhotos(r.items));
   }, [dataVersion]);
 
   const stats = useMemo(() => {

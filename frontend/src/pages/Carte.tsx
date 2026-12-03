@@ -13,7 +13,6 @@ import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { formatDate } from '../design/format';
 import type { PhotoDto, SpeciesRowDto } from '../types/api';
 import { groupByCoordinates, mergeNearby } from '../lib/mapClusters';
-import { fetchAllPages, PHOTO_PAGE_MAX } from '../lib/fetchAll';
 
 const DEFAULT_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const DEFAULT_ATTRIBUTION = '&copy; OpenStreetMap';
@@ -103,8 +102,8 @@ export function PageCarte() {
       region: searchParams.get('region') || undefined,
       year: searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : undefined,
     };
-    fetchAllPages((page, per_page) => Photos.list({ ...q, page, per_page }), PHOTO_PAGE_MAX)
-      .then((all) => setPhotos(all.filter((p) => p.latitude != null && p.longitude != null)));
+    Photos.list({ ...q, all: true })
+      .then((r) => setPhotos(r.items.filter((p) => p.latitude != null && p.longitude != null)));
     setSelectedCluster(null);
   }, [filterKey, dataVersion]);
 

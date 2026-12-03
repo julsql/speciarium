@@ -72,7 +72,8 @@ public class SpeciesResource {
         @RestQuery("direction") @DefaultValue("asc") String direction,
         @RestQuery("page") @DefaultValue("1") int page,
         @RestQuery("per_page") @DefaultValue("25") int perPage,
-        @RestQuery("focus_id") Long focusId
+        @RestQuery("focus_id") Long focusId,
+        @RestQuery("all") boolean all
     ) {
         AppUser user = current.require();
         Collection col = collectionId != null
@@ -108,8 +109,9 @@ public class SpeciesResource {
             .getResultList();
 
         long total = idRows.size();
-        int safe = Math.min(Math.max(perPage, 1), 200);
-        int p = Math.max(page, 1);
+        // all=true : une seule « page » contenant toutes les espèces.
+        int safe = all ? Math.max(idRows.size(), 1) : Math.min(Math.max(perPage, 1), 200);
+        int p = all ? 1 : Math.max(page, 1);
         // focus_id : renvoyer la page qui contient cette espèce (lien depuis la carte, etc.).
         if (focusId != null) {
             for (int i = 0; i < idRows.size(); i++) {

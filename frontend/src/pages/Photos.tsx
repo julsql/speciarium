@@ -12,7 +12,6 @@ import { useViewport } from '../hooks/useViewport';
 import { formatDate } from '../design/format';
 import type { PhotoDto } from '../types/api';
 import { groupPhotos, type Grouping } from './photoSections';
-import { fetchAllPages, PHOTO_PAGE_MAX } from '../lib/fetchAll';
 
 type Size = 'sm' | 'md' | 'lg';
 const SIZES: Record<Size, number> = { sm: 80, md: 130, lg: 200 };
@@ -50,7 +49,7 @@ export function PagePhotos() {
       year: searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : undefined,
       upload_action_id: searchParams.get('upload_action_id') || undefined,
     };
-    fetchAllPages((page, per_page) => Photos.list({ ...q, page, per_page }), PHOTO_PAGE_MAX).then(setItems);
+    Photos.list({ ...q, all: true }).then((r) => setItems(r.items));
   }, [filterKey, dataVersion]);
 
   const sections = useMemo(
