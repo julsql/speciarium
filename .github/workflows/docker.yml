@@ -3,8 +3,9 @@ name: Build & push images
 # Construit les images et les pousse sur GHCR (privées), puis notifie Keel
 # (webhook) qui redéploie le Deployment correspondant.
 # Pendant la transition, les deux versions coexistent :
-#   - v1 (Django)          ghcr.io/julsql/speciarium          → speciarium.julsql.fr
-#   - v2 (Quarkus + React) ghcr.io/julsql/speciarium-backend  → speciarium-v2.julsql.fr
+# Depuis la bascule, la v2 est servie sur le domaine principal :
+#   - v2 (Quarkus + React) ghcr.io/julsql/speciarium-backend  → speciarium.julsql.fr
+#   - v1 (Django)          ghcr.io/julsql/speciarium          → speciarium-v2.julsql.fr (non indexée)
 #                          ghcr.io/julsql/speciarium-frontend
 # Les deux partagent la base Postgres : les migrations Django (initContainer v1)
 # restent la source de vérité du schéma.
@@ -36,7 +37,7 @@ jobs:
             build-args: ''
           - image: speciarium-frontend
             context: frontend
-            build-args: SITE_URL=https://speciarium-v2.julsql.fr
+            build-args: SITE_URL=https://speciarium.julsql.fr
     steps:
       - name: Checkout
         uses: actions/checkout@v7
