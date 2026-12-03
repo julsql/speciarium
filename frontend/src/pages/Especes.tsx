@@ -13,6 +13,9 @@ import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { useViewport } from '../hooks/useViewport';
 import { formatDate } from '../design/format';
 import type { ComparisonResult, SpeciesRowDto } from '../types/api';
+import {
+  clampPanelWidth, loadPanelWidth, PANEL_WIDTH_DEFAULT, PANEL_WIDTH_MIN, savePanelWidth,
+} from '../lib/panelWidth';
 
 type ColKey =
   | 'photo' | 'latin' | 'french' | 'kingdom' | 'class' | 'order' | 'family'
@@ -57,7 +60,6 @@ export function PageEspeces() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { dataVersion } = useBackgroundUpload();
   const { isMobile } = useViewport();
-  const [detailsOpen, setDetailsOpen] = useState(false);
   /** Ligne à faire défiler et mettre en évidence une fois affichée. */
   const [pendingFocus, setPendingFocus] = useState<number | null>(null);
   const { t } = useTranslation(['especes', 'common']);
@@ -138,7 +140,6 @@ export function PageEspeces() {
         setRows(r.items); setTotal(r.total); setGrouped(null);
         if (requestedId != null && r.items.find((x) => x.specieId === requestedId)) {
           setSelectedId(requestedId);
-          setDetailsOpen(true);
           setPendingFocus(requestedId);
           // Espèce trouvée : on fige la page atteinte et on retire species_id de l'URL,
           // pour que la pagination manuelle ne ramène pas sur cette espèce.
@@ -148,8 +149,6 @@ export function PageEspeces() {
             next.delete('species_id');
             return next;
           }, { replace: true });
-        } else if (!r.items.find((x) => x.specieId === selectedId) && r.items.length > 0) {
-          setSelectedId(r.items[0].specieId);
         }
       }).finally(() => setLoading(false));
     }
@@ -198,8 +197,7 @@ export function PageEspeces() {
   }
 
   const selected = rows.find((r) => r.specieId === selectedId)
-    ?? (extraSpecies && extraSpecies.specieId === selectedId ? extraSpecies : undefined)
-    ?? rows[0];
+    ?? (extraSpecies && extraSpecies.specieId === selectedId ? extraSpecies : undefined);
   const totalPages = Math.max(1, Math.ceil(total / filters.per_page));
 
   return (
@@ -281,10 +279,8 @@ export function PageEspeces() {
                   {rows.map((row) => (
                     <tr key={row.specieId}
                       ref={(el) => { rowRefs.current[row.specieId] = el; }}
-                      onClick={() => {
-                        setSelectedId(row.specieId);
-                        if (isMobile) setDetailsOpen(true);
-                      }}
+                      // Clic sur la ligne sélectionnée : referme le panneau.
+                      onClick={() => setSelectedId((id) => (id === row.specieId ? null : row.specieId))}
                       className={`species-row${row.specieId === (selected?.specieId ?? -1) ? ' species-row--selected' : ''}`}
                       aria-selected={row.specieId === (selected?.specieId ?? -1)}
                       style={{
@@ -359,11 +355,11 @@ export function PageEspeces() {
         )}
       </main>
 
-      {!grouped && (!isMobile || detailsOpen) && (
+      {!grouped && selected && (
         <SpeciesDetailsPanel
           selected={selected}
           isMobile={isMobile}
-          onClose={() => setDetailsOpen(false)}
+          onClose={() => setSelectedId(null)}
           onOpenLightbox={(i) => selected && setLightbox({
             items: selected.allPhotos.map((p) => ({
               photo: p, latin: selected.latinName, vernacular: selected.frenchName,
@@ -399,12 +395,10 @@ function SpeciesDetailsPanel({ selected, isMobile, onClose, onOpenLightbox, onVi
           color: Tokens.inkMuted,
           fontFamily: '"Cormorant Garamond", serif',
         }}>{t('details.selected')}</div>
-        {isMobile && (
-          <button onClick={onClose} style={{
-            background: 'transparent', border: 'none', cursor: 'pointer',
-            fontSize: 20, color: Tokens.inkMuted, padding: 0, lineHeight: 1,
-          }}>×</button>
-        )}
+        <button onClick={onClose} aria-label={t('details.close')} title={t('details.close')} style={{
+          background: 'transparent', border: 'none', cursor: 'pointer',
+          fontSize: 22, color: Tokens.inkMuted, padding: '0 2px', lineHeight: 1,
+        }}>×</button>
       </div>
 
       <div style={{ marginBottom: 14 }}>
@@ -443,25 +437,8 @@ function SpeciesDetailsPanel({ selected, isMobile, onClose, onOpenLightbox, onVi
   // de la place pour conserver le panneau droit visible même quand le user
   // zoome dans le navigateur).
   if (!isMobile) {
-    return (
-      <aside style={{
-        // Flex shrinkable : essaie 320px, peut descendre à 220 si le viewport
-        // est étroit, jamais plus large que 320. Plus de crop sur les zooms
-        // intermédiaires.
-        flex: '0 1 320px',
-        minWidth: 220,
-        maxWidth: 320,
-        padding: '16px 14px',
-        boxSizing: 'border-box',
-        borderLeft: `1px solid ${Tokens.inkLight}`,
-        background: 'rgba(0,0,0,0.015)',
-        overflowY: 'auto', overflowX: 'hidden',
-        alignSelf: 'stretch',
-        height: '100%', maxHeight: '100%',
-      }}>{content}</aside>
-    );
+    return <ResizablePanel>{content}</ResizablePanel>;
   }
-
   // Mobile : bottom sheet
   return (
     <div onClick={onClose} style={{
@@ -745,4 +722,69 @@ function stripEmpty<T extends Record<string, unknown>>(o: T): Partial<T> {
     if (v != null && v !== '') out[k as keyof T] = v as T[keyof T];
   }
   return out;
+}
+
+/** Panneau latéral dont on règle la largeur en tirant son bord gauche (ou au clavier). */
+function ResizablePanel({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation('especes');
+  const [width, setWidth] = useState(loadPanelWidth);
+  const asideRef = useRef<HTMLElement>(null);
+  const containerWidth = () => asideRef.current?.parentElement?.clientWidth ?? window.innerWidth;
+
+  function apply(next: number) {
+    const w = clampPanelWidth(next, containerWidth());
+    setWidth(w);
+    return w;
+  }
+
+  function startDrag(e: React.PointerEvent) {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startWidth = width;
+    let last = startWidth;
+    const move = (ev: PointerEvent) => { last = apply(startWidth + (startX - ev.clientX)); };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      savePanelWidth(last);
+    };
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
+  function onKey(e: React.KeyboardEvent) {
+    const step = e.shiftKey ? 60 : 20;
+    if (e.key === 'ArrowLeft') savePanelWidth(apply(width + step));
+    else if (e.key === 'ArrowRight') savePanelWidth(apply(width - step));
+    else return;
+    e.preventDefault();
+  }
+
+  return (
+    <aside ref={asideRef} style={{
+      position: 'relative',
+      flex: `0 0 ${width}px`, width, minWidth: PANEL_WIDTH_MIN,
+      padding: '16px 14px',
+      boxSizing: 'border-box',
+      borderLeft: `1px solid ${Tokens.inkLight}`,
+      background: 'rgba(0,0,0,0.015)',
+      overflowY: 'auto', overflowX: 'hidden',
+      alignSelf: 'stretch',
+      height: '100%', maxHeight: '100%',
+    }}>
+      <div
+        role="separator" aria-orientation="vertical" tabIndex={0}
+        aria-label={t('details.resize')} title={t('details.resize')}
+        aria-valuenow={width} aria-valuemin={PANEL_WIDTH_MIN}
+        onPointerDown={startDrag} onKeyDown={onKey}
+        onDoubleClick={() => savePanelWidth(apply(PANEL_WIDTH_DEFAULT))}
+        className="panel-resizer"
+      />
+      {children}
+    </aside>
+  );
 }
