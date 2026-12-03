@@ -93,3 +93,15 @@ input, textarea, select {
 .leaflet-container {
   isolation: isolate;
 }
+
+/* Tableau des espèces : survol et ligne sélectionnée (contrastés, clair et sombre). */
+.species-row:hover {
+  background: color-mix(in srgb, var(--forest) 7%, transparent);
+}
+.species-row--selected,
+.species-row--selected:hover {
+  background: color-mix(in srgb, var(--forest) 18%, transparent);
+}
+.species-row--selected > td:first-child {
+  box-shadow: inset 4px 0 0 var(--forest);
+}

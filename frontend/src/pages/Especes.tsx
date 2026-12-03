@@ -172,7 +172,11 @@ export function PageEspeces() {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       // Petit flash pour matérialiser la sélection
       el.animate(
-        [{ background: '#f9f0d6' }, { background: '#fae0a8' }, { background: '#f9f0d6' }],
+        [
+          { background: 'color-mix(in srgb, var(--forest) 18%, transparent)' },
+          { background: 'color-mix(in srgb, var(--forest) 45%, transparent)' },
+          { background: 'color-mix(in srgb, var(--forest) 18%, transparent)' },
+        ],
         { duration: 1200, iterations: 1 }
       );
     }
@@ -281,9 +285,10 @@ export function PageEspeces() {
                         setSelectedId(row.specieId);
                         if (isMobile) setDetailsOpen(true);
                       }}
+                      className={`species-row${row.specieId === (selected?.specieId ?? -1) ? ' species-row--selected' : ''}`}
+                      aria-selected={row.specieId === (selected?.specieId ?? -1)}
                       style={{
                         borderBottom: `1px dotted ${Tokens.inkLight}`,
-                        background: row.specieId === (selected?.specieId ?? -1) ? '#f9f0d6' : 'transparent',
                         cursor: 'pointer',
                       }}>
                       {visible.photo && <td style={tdStyle}>
