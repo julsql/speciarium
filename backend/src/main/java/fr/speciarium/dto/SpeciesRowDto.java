@@ -15,6 +15,7 @@ public record SpeciesRowDto(
     String species,
     String frenchName,
     String kingdom,
+    String phylum,
     String classField,
     String orderField,
     String family,

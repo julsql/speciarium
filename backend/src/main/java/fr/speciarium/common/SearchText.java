@@ -14,13 +14,13 @@ public final class SearchText {
     /** Champs (JPQL, alias photo `p`) parcourus par la recherche libre. */
     public static final List<String> JPQL_FIELDS = List.of(
         "p.specie.latinName", "p.specie.frenchName", "p.specie.genus", "p.specie.species",
-        "p.specie.kingdom", "p.specie.classField", "p.specie.orderField", "p.specie.family",
+        "p.specie.kingdom", "p.specie.phylum", "p.specie.classField", "p.specie.orderField", "p.specie.family",
         "p.continent", "p.country", "p.region", "p.details");
 
     /** Équivalents SQL natifs (alias `s` espèce, `p` photo). */
     public static final List<String> SQL_FIELDS = List.of(
         "s.latin_name", "s.french_name", "s.genus", "s.species",
-        "s.kingdom", "s.class_field", "s.order_field", "s.family",
+        "s.kingdom", "s.phylum", "s.class_field", "s.order_field", "s.family",
         "p.continent", "p.country", "p.region", "p.details");
 
     /** Motif `like` : minuscules, sans accents, entouré de `%`. */

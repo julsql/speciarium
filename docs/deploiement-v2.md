@@ -25,7 +25,7 @@ Secret `speciarium-secrets` (même `SECRET_KEY`, mêmes identifiants DB et SMTP)
 
 **Schéma de la base** : 🧹 piloté par les **migrations Django** (initContainer `migrate` de la v1).
 La v2 valide le schéma au démarrage (`hibernate-orm.database.generation=validate`) et son
-initContainer `wait-schema` attend que la migration `main.0016_photo_pinned` (à monter à chaque nouvelle migration utilisée par la v2) soit
+initContainer `wait-schema` attend que la migration `main.0017_species_phylum` (à monter à chaque nouvelle migration utilisée par la v2) soit
 appliquée. Contraintes de compatibilité tenues pendant la coexistence :
 - nouvelles colonnes avec `db_default` (la v1 insère sans les connaître : migration 0014) ;
 - thème `dark` ajouté en base (0013) mais masqué dans le profil Django ; `modern` = clair côté v2.
@@ -105,3 +105,24 @@ tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le sta
       Google Search Console : soumettre le sitemap, inspecter `/` (plus de `noindex`).
 - [ ] Vérifier Open Graph / JSON-LD (URL canoniques en `speciarium.julsql.fr`).
 - [ ] Surveiller Grafana (sonde, erreurs 5xx) et les logs du backend quelques jours.
+
+## Annexe : rattrapage des embranchements (phylum)
+
+Les nouvelles espèces reçoivent leur embranchement à l'upload (iNaturalist, puis GBIF pour les
+rangs manquants). Pour les espèces créées avant la migration `0017_species_phylum`, un
+superutilisateur lance le rattrapage depuis le navigateur connecté (console, même origine) :
+
+```js
+// 1. Simulation (rien n'est écrit) : 2 s entre deux espèces (limite iNaturalist)
+await fetch('/api/admin/taxonomy/phylum?dry_run=true', { method: 'POST' })
+// 2. Avancement et rapport : UPDATED / MISMATCH / NOT_FOUND / UNVERIFIABLE / ERROR
+await (await fetch('/api/admin/taxonomy/phylum')).json()
+// 3. Écriture réelle, une fois le rapport relu
+await fetch('/api/admin/taxonomy/phylum?dry_run=false', { method: 'POST' })
+```
+
+L'embranchement n'est écrit que si la lignée retrouvée concorde avec la base (règne, classe,
+ordre, famille identiques quand ils sont renseignés des deux côtés, au moins un comparé), et
+seulement s'il est encore vide. Les écarts sont listés (`MISMATCH`) pour correction manuelle.
+Le traitement tourne en mémoire dans le backend : un redéploiement l'interrompt, il suffit de le
+relancer (il ne reprend que les espèces encore sans embranchement).

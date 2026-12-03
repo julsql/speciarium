@@ -38,7 +38,7 @@ public class TaxonomyService {
     private static final Logger LOG = Logger.getLogger(TaxonomyService.class);
     static final int CACHE_SIZE = 2000;
     static final int PARALLELISM = 4;
-    private static final String[] RANKS = {"kingdom", "class", "order", "family"};
+    private static final String[] RANKS = {"kingdom", "phylum", "class", "order", "family"};
 
     /** iconic taxon iNaturalist → règne GBIF (lève les homonymies inter-règnes). */
     static final Map<String, String> ICONIC_TAXON_TO_KINGDOM = Map.ofEntries(
@@ -62,6 +62,7 @@ public class TaxonomyService {
         String genus,
         String species,
         String kingdom,
+        String phylum,
         String classField,
         String orderField,
         String family,
@@ -123,7 +124,7 @@ public class TaxonomyService {
 
     static Taxonomy empty(String latinName) {
         String[] parts = latinName.split(" ");
-        return new Taxonomy(latinName, parts[0], parts.length > 1 ? parts[1] : "", "", "", "", "", "");
+        return new Taxonomy(latinName, parts[0], parts.length > 1 ? parts[1] : "", "", "", "", "", "", "");
     }
 
     /** « Genre x » désigne une espèce indéterminée : on interroge le genre seul. */
@@ -150,7 +151,8 @@ public class TaxonomyService {
                 fail("iNaturalist", e);
             }
 
-            String[] ranks = {"", "", "", ""};
+            String[] ranks = new String[RANKS.length];
+            java.util.Arrays.fill(ranks, "");
             try {
                 ranks = inaturalistRanks(taxon);
             } catch (Exception e) {
@@ -170,7 +172,7 @@ public class TaxonomyService {
 
             Taxonomy base = empty(latinName);
             return new Taxonomy(latinName, base.genus(), base.species(),
-                ranks[0], ranks[1], ranks[2], ranks[3], commonName(taxon));
+                ranks[0], ranks[1], ranks[2], ranks[3], ranks[4], commonName(taxon));
         }
 
         private void fail(String source, Exception e) {
@@ -194,7 +196,8 @@ public class TaxonomyService {
         }
 
         private String[] inaturalistRanks(JsonNode taxon) throws Exception {
-            String[] ranks = {"", "", "", ""};
+            String[] ranks = new String[RANKS.length];
+            java.util.Arrays.fill(ranks, "");
             if (taxon == null || !taxon.hasNonNull("id")) return ranks;
             JsonNode response = api.inaturalistTaxon(taxon.get("id").asLong());
             JsonNode results = response == null ? null : response.get("results");
@@ -211,7 +214,8 @@ public class TaxonomyService {
         private String[] gbifRanks(String kingdomHint) throws Exception {
             JsonNode usage = selectGbifUsage(
                 api.gbifMatch(normalizeQueryName(latinName), kingdomHint), kingdomHint);
-            String[] ranks = {"", "", "", ""};
+            String[] ranks = new String[RANKS.length];
+            java.util.Arrays.fill(ranks, "");
             if (usage == null) return ranks;
             for (int i = 0; i < RANKS.length; i++) ranks[i] = text(usage, RANKS[i]);
             return ranks;

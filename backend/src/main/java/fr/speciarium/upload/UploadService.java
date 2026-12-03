@@ -263,6 +263,7 @@ public class UploadService {
                     s.genus = t.genus();
                     s.species = t.species();
                     s.kingdom = t.kingdom();
+                    s.phylum = t.phylum();
                     s.classField = t.classField();
                     s.orderField = t.orderField();
                     s.family = t.family();

@@ -26,6 +26,10 @@ public class Species extends PanacheEntityBase {
     @Column(length = 255, nullable = false)
     public String kingdom = "";
 
+    /** Embranchement (phylum) : entre le règne et la classe. */
+    @Column(length = 255, nullable = false)
+    public String phylum = "";
+
     @Column(name = "class_field", length = 255, nullable = false)
     public String classField = "";
 

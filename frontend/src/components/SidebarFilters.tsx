@@ -14,7 +14,8 @@ import { ResizableAside } from './ResizableAside';
 /** Valeurs envoyées à l'API (`group_by`) → clé du libellé affiché. */
 const GROUP_OPTIONS = [
   ['', 'none'], ['Espèce', 'species'], ['Pays', 'country'], ['Continent', 'continent'],
-  ['Région', 'region'], ['Année', 'year'], ['Règne', 'kingdom'], ['Classe', 'class'],
+  ['Région', 'region'], ['Année', 'year'], ['Règne', 'kingdom'], ['Embranchement', 'phylum'],
+  ['Classe', 'class'],
   ['Ordre', 'order'], ['Famille', 'family'],
 ] as const;
 

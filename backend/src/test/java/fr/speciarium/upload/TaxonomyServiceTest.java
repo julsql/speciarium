@@ -61,11 +61,13 @@ class TaxonomyServiceTest {
         api.search.put("Chloris chloris", CHLORIS_SEARCH);
         api.taxa.put(2L, """
             {"results":[{"id":2,"rank":"species","name":"Chloris chloris","ancestors":[
-              {"rank":"kingdom","name":"Animalia"},{"rank":"class","name":"Aves"},
+              {"rank":"kingdom","name":"Animalia"},{"rank":"phylum","name":"Chordata"},
+              {"rank":"class","name":"Aves"},
               {"rank":"order","name":"Passeriformes"},{"rank":"family","name":"Fringillidae"}]}]}""");
         TaxonomyService service = new TaxonomyService(api);
 
         var t = service.lookup("Chloris chloris");
+        assertEquals("Chordata", t.phylum(), "embranchement lu dans la lignée iNaturalist");
         assertEquals("Verdier d'Europe", t.frenchName(), "le genre « Chloris » sorti en premier est ignoré");
         assertEquals("Animalia", t.kingdom());
         assertEquals("Aves", t.classField());
@@ -103,12 +105,13 @@ class TaxonomyServiceTest {
     void sans_taxon_inaturalist_gbif_seul_et_nom_francais_vide() {
         FakeApi api = new FakeApi();
         api.gbif.put("Bufo", """
-            {"matchType":"EXACT","confidence":95,"usageKey":1,"kingdom":"Animalia","class":"Amphibia",
+            {"matchType":"EXACT","confidence":95,"usageKey":1,"kingdom":"Animalia","phylum":"Chordata","class":"Amphibia",
              "order":"Anura","family":"Bufonidae"}""");
         TaxonomyService service = new TaxonomyService(api);
 
         var t = service.lookup("Bufo x");
         assertNull(api.lastKingdomHint);
+        assertEquals("Chordata", t.phylum(), "embranchement repris de GBIF");
         assertEquals("Bufonidae", t.family());
         assertEquals("", t.frenchName());
         assertEquals("x", t.species());
