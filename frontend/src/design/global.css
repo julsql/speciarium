@@ -208,3 +208,26 @@ div:hover > .pin-btn,
   color: var(--forest);
   outline: none;
 }
+
+/* Squelettes de chargement. */
+.skeleton {
+  display: inline-block;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ink-light) 22%, transparent) 0%,
+    color-mix(in srgb, var(--ink-light) 38%, transparent) 50%,
+    color-mix(in srgb, var(--ink-light) 22%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

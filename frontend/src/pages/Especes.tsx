@@ -23,6 +23,7 @@ import { Collections } from '../api/collections';
 import { useAuth } from '../hooks/useAuth';
 import { CompareCollections } from '../components/CompareCollections';
 import type { CollectionDto } from '../types/api';
+import { SkeletonBlock, TableRowsSkeleton } from '../components/Skeleton';
 
 type ColKey =
   | 'photo' | 'latin' | 'french' | 'kingdom' | 'class' | 'order' | 'family'
@@ -75,7 +76,8 @@ export function PageEspeces() {
   const [rows, setRows] = useState<SpeciesRowDto[]>([]);
   const [total, setTotal] = useState(0);
   const [grouped, setGrouped] = useState<ComparisonResult | null>(null);
-  const [loading, setLoading] = useState(false);
+  // Vrai dès le départ : squelette plutôt que « aucune espèce » avant la 1re réponse.
+  const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [extraSpecies, setExtraSpecies] = useState<SpeciesRowDto | null>(null);
   const rowRefs = useRef<Record<number, HTMLTableRowElement | null>>({});
@@ -270,8 +272,10 @@ export function PageEspeces() {
             <div style={{ color: Tokens.inkMuted, fontSize: 15, marginTop: 2, fontStyle: 'italic' }}>
               {grouped
                 ? t('valueCount', { count: grouped.rows.filter((r) => !r.isTotal).length })
-                : t('common:count.species', { count: total })}
-              {loading && ` · ${t('common:loading')}`}
+                : rows.length === 0 && loading
+                  ? <SkeletonBlock w={120} h={12} />
+                  : t('common:count.species', { count: total })}
+              {loading && rows.length > 0 && ` · ${t('common:loading')}`}
             </div>
           </div>
           {!grouped && (
@@ -378,6 +382,10 @@ export function PageEspeces() {
                       }}>{row.numberPicture}</td>}
                     </tr>
                   ))}
+                  {rows.length === 0 && loading && (
+                    <TableRowsSkeleton columns={Object.values(visible).filter(Boolean).length}
+                      thumb={visible.photo ? 56 : undefined} />
+                  )}
                   {rows.length === 0 && !loading && (
                     <tr><td colSpan={Object.values(visible).filter(Boolean).length} style={{
                       padding: 30, textAlign: 'center', fontStyle: 'italic', color: Tokens.inkMuted,

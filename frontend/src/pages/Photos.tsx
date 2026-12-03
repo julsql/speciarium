@@ -13,6 +13,7 @@ import { formatDate } from '../design/format';
 import type { PhotoDto } from '../types/api';
 import { groupPhotos, type Grouping } from './photoSections';
 import { photoFilterKey, photoQueryFromParams } from '../lib/photoFilters';
+import { PhotoCardsSkeleton, SkeletonBlock } from '../components/Skeleton';
 
 type Size = 'sm' | 'md' | 'lg';
 const SIZES: Record<Size, number> = { sm: 80, md: 130, lg: 200 };
@@ -23,6 +24,7 @@ export function PagePhotos() {
   const { dataVersion } = useBackgroundUpload();
   const { isMobile } = useViewport();
   const [items, setItems] = useState<PhotoDto[]>([]);
+  const [loading, setLoading] = useState(true);
   const [size, setSize] = useState<Size>('md');
   const [grouping, setGrouping] = useState<Grouping>('year');
   const [lightbox, setLightbox] = useState<LightboxData | null>(null);
@@ -32,7 +34,10 @@ export function PagePhotos() {
 
   useEffect(() => {
     const q = photoQueryFromParams(searchParams);
-    Photos.list({ ...q, all: true }).then((r) => setItems(r.items));
+    setLoading(true);
+    Photos.list({ ...q, all: true })
+      .then((r) => setItems(r.items))
+      .finally(() => setLoading(false));
   }, [filterKey, dataVersion]);
 
   const sections = useMemo(
@@ -76,10 +81,12 @@ export function PagePhotos() {
             }}>{t('title')}</h2>
             <div style={{
               color: Tokens.inkMuted, fontSize: 13, marginTop: 2, fontStyle: 'italic',
-            }}>{t('summary', {
-              photos: t('common:count.photography', { count: items.length }),
-              species: t('common:count.species', { count: speciesCount }),
-            })}</div>
+            }}>{loading && items.length === 0
+              ? <SkeletonBlock w={200} h={12} />
+              : t('summary', {
+                photos: t('common:count.photography', { count: items.length }),
+                species: t('common:count.species', { count: speciesCount }),
+              })}</div>
           </div>
           <div style={{ flex: 1 }} />
           <span style={{ fontSize: 13, color: Tokens.inkMuted, fontStyle: 'italic' }}>{t('groupBy')}</span>
@@ -156,7 +163,8 @@ export function PagePhotos() {
               </div>
             </section>
           ))}
-          {items.length === 0 && (
+          {loading && items.length === 0 && <PhotoCardsSkeleton height={h} />}
+          {!loading && items.length === 0 && (
             <div style={{
               padding: 50, textAlign: 'center', fontStyle: 'italic', color: Tokens.inkMuted,
             }}>{t('empty')}</div>
