@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Tokens, alpha } from '../design/tokens';
-import { barPercent, sharePercent } from '../lib/percent';
 import { Divider, IconBtn, InkButton, Latin } from '../components/atoms';
 import { EmptyCollection, hasNoSearchCriteria } from '../components/EmptyCollection';
 import { PhotoGrid, PhotoThumb } from '../components/PhotoThumb';
@@ -24,7 +23,7 @@ import { useAuth } from '../hooks/useAuth';
 import { CompareCollections } from '../components/CompareCollections';
 import type { CollectionDto } from '../types/api';
 import { SkeletonBlock, TableRowsSkeleton } from '../components/Skeleton';
-import { sortGroupedRows } from '../lib/groupedSort';
+import { GroupedTable } from '../components/GroupedTable';
 
 type ColKey =
   | 'photo' | 'latin' | 'french' | 'kingdom' | 'class' | 'order' | 'family'
@@ -291,7 +290,7 @@ export function PageEspeces() {
           <>
             <CompareCollections collections={otherCollections} selected={compareIds} userId={user?.id}
               onChange={(ids) => update({ compare_with: ids.length > 0 ? ids.join(',') : undefined })} />
-            <GroupedTable data={grouped} groupBy={filters.group_by} />
+            <GroupedTable data={grouped} groupBy={filters.group_by} unit="species" />
           </>
         ) : (
           <>
@@ -364,7 +363,7 @@ export function PageEspeces() {
                       {visible.class && <td style={tdStyle}>{row.classField || '—'}</td>}
                       {visible.order && <td style={tdStyle}>{row.orderField || '—'}</td>}
                       {visible.family && <td style={tdStyle}>{row.family || '—'}</td>}
-                      {visible.genus && <td style={tdStyle}>{row.genus || '—'}</td>}
+                      {visible.genus && <td style={tdStyle}>{row.genus ? <Latin>{row.genus}</Latin> : '—'}</td>}
                       {visible.continent && <td style={tdStyle}><MultiLine values={row.continents} /></td>}
                       {visible.country && <td style={tdStyle}><MultiLine values={row.countries} /></td>}
                       {visible.region && <td style={tdStyle}><MultiLine values={row.regions} /></td>}
@@ -690,133 +689,6 @@ function ColumnsMenu({ visible, setVisible, onClose }: {
     </div>
   );
 }
-
-function GroupedTable({ data, groupBy }: { data: ComparisonResult | null; groupBy: string }) {
-  const { t } = useTranslation('especes');
-  // Tri local (asc → desc → ordre par défaut), remis à zéro quand le regroupement change.
-  const [sortState, setSortState] = useState<{ by: string; sort: SortState }>({ by: groupBy, sort: null });
-  const sort = sortState.by === groupBy ? sortState.sort : null;
-  const toggle = (key: string) => setSortState({ by: groupBy, sort: nextSort(sort, key) });
-  if (!data || data.columns.length === 0) {
-    return (
-      <div style={{ flex: 1, padding: 30, textAlign: 'center', fontStyle: 'italic', color: Tokens.inkMuted }}>
-        {t('grouped.noResult')}
-      </div>
-    );
-  }
-  const { columns } = data;
-  const rows = sortGroupedRows(data.rows, sort);
-  const header = (key: string, label: string, style: React.CSSProperties) => (
-    <th key={key} onClick={() => toggle(key)} style={{ ...style, cursor: 'pointer' }}
-      aria-sort={sort?.sort === key ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined}>
-      {label}
-      {sort?.sort === key && (
-        <span style={{ opacity: 0.5, marginLeft: 4 }}>{sort.direction === 'asc' ? '↑' : '↓'}</span>
-      )}
-    </th>
-  );
-  // Total réel par colonne (espèces distinctes) : une espèce vue dans 2 pays compte dans
-  // 2 lignes, la somme des lignes dépasse alors le total. Repli : somme (ancienne API).
-  const sums = columns.map((c) =>
-    rows.filter((r) => !r.isTotal)
-      .reduce((acc, r) => acc + (Number(r[`collection_${c.id}`]) || 0), 0)
-  );
-  const totals = columns.map((c, i) => c.total ?? sums[i]);
-  const overlap = sums.some((s, i) => s > totals[i]);
-  const isPhotos = groupBy === 'Espèce';
-  const maxes = columns.map((c) =>
-    Math.max(0, ...rows.filter((r) => !r.isTotal).map((r) => Number(r[`collection_${c.id}`]) || 0))
-  );
-
-  return (
-    <div style={{ flex: 1, minHeight: 0, minWidth: 0, overflow: 'auto' }}>
-      <table style={{
-        width: '100%', borderCollapse: 'collapse', fontFamily: '"EB Garamond", serif',
-        border: `1px solid ${Tokens.inkMuted}`, background: Tokens.paperLight,
-      }}>
-        <thead>
-          <tr style={{
-            background: Tokens.paperDark, borderBottom: `1.5px solid ${Tokens.inkSoft}`,
-            position: 'sticky', top: 0, zIndex: 1,
-          }}>
-            {header('name', groupBy, { ...thStyle, width: '30%' })}
-            {columns.map((c, i) => header(`collection_${c.id}`, c.label,
-              { ...thStyle, fontStyle: i > 0 ? 'italic' : 'normal' }))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.name} style={{
-              borderBottom: `1px dotted ${Tokens.inkLight}`,
-              background: r.isTotal ? Tokens.paperDark : 'transparent',
-              fontWeight: r.isTotal ? 600 : 400,
-            }}>
-              <td style={{ ...tdStyle, fontStyle: r.isTotal ? 'italic' : 'normal' }}>{r.name}</td>
-              {columns.map((c, i) => (
-                <td key={c.id} style={tdStyle}>
-                  <ShareBar value={Number(r[`collection_${c.id}`]) || 0} total={totals[i]}
-                    max={maxes[i]} muted={Boolean(r.isTotal)} />
-                </td>
-              ))}
-            </tr>
-          ))}
-          <tr style={{ borderTop: `1.5px solid ${Tokens.inkSoft}`, background: Tokens.paperDark }}>
-            <td style={{ ...tdStyle, fontWeight: 600 }}>
-              {t(isPhotos ? 'grouped.totalPhotos' : 'grouped.totalSpecies')}
-            </td>
-            {totals.map((sum, i) => (
-              <td key={i} style={{
-                ...tdStyle, textAlign: 'right',
-                fontFamily: '"JetBrains Mono", monospace', fontWeight: 600,
-              }}>{sum}</td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
-      {overlap && (
-        <p style={{ margin: '10px 4px', fontSize: 14, fontStyle: 'italic', color: Tokens.inkMuted }}>
-          {t('grouped.overlap')}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** Barre proportionnelle + effectif + part du total. */
-function ShareBar({ value, total, max, muted }: {
-  value: number; total: number; max: number; muted: boolean;
-}) {
-  // Barre relative au maximum de la colonne (lisible) ; le texte garde la part du total.
-  const pct = sharePercent(value, total);
-  const bar = barPercent(value, max);
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-      <div aria-hidden="true" style={{
-        flex: 1, minWidth: 60, height: 8, borderRadius: 4,
-        background: alpha(Tokens.inkLight, 35), overflow: 'hidden',
-      }}>
-        <div style={{
-          width: `${bar}%`, height: '100%', borderRadius: 4,
-          background: muted ? Tokens.inkMuted : Tokens.forest,
-        }} />
-      </div>
-      <span style={{
-        minWidth: 36, textAlign: 'right',
-        fontFamily: '"JetBrains Mono", monospace',
-      }}>{value}</span>
-      <span style={{ minWidth: 40, textAlign: 'right', fontSize: 13.5, color: Tokens.inkMuted }}>
-        {pct}{'\u00a0'}%
-      </span>
-    </div>
-  );
-}
-
-const thStyle: React.CSSProperties = {
-  padding: '10px 14px', textAlign: 'left',
-  fontSize: 12.5, fontWeight: 600, letterSpacing: 1.5,
-  textTransform: 'uppercase', color: Tokens.inkSoft,
-  fontFamily: '"Cormorant Garamond", serif',
-};
 
 function stripEmpty<T extends Record<string, unknown>>(o: T): Partial<T> {
   const out: Partial<T> = {};

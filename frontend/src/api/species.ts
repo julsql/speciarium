@@ -37,9 +37,12 @@ export const Species = {
     by: string,
     compareWith: number[] = [],
     q: Omit<SpeciesQuery, 'sort' | 'direction' | 'page' | 'per_page'> = {},
+    /** `photos` : les lignes comptent les photos (Mes photos) au lieu des espèces. */
+    count?: 'photos',
   ) => api.get<ComparisonResult>('/api/species/grouped', {
     by,
     compare_with: compareWith.length > 0 ? compareWith.join(',') : undefined,
+    count,
     ...q,
   }),
 };

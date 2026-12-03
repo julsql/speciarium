@@ -188,6 +188,7 @@ public class SpeciesResource {
     public ComparisonResult grouped(
         @RestQuery("by") String by,
         @RestQuery("compare_with") String compareWith,
+        @RestQuery("count") String countMode,
         @RestQuery("search") String search,
         @RestQuery("latin_name") String latinName,
         @RestQuery("french_name") String frenchName,
@@ -231,8 +232,10 @@ public class SpeciesResource {
         }
 
         String field = GROUP_BY_FIELDS.get(by);
-        boolean isSpeciesGroup = "Espèce".equals(by);
-        String countExpr = isSpeciesGroup ? "count(p)" : "count(distinct p.specie.id)";
+        // count=photos (Mes photos) : nombre de photos ; sinon espèces distinctes
+        // (le groupement par espèce compte toujours les photos).
+        boolean countPhotos = "photos".equals(countMode) || "Espèce".equals(by);
+        String countExpr = countPhotos ? "count(p)" : "count(distinct p.specie.id)";
 
         List<Long> collectionIds = ordered.stream().map(c -> c.id).toList();
         FilterClause clause = buildPhotoFilterMulti(collectionIds, search, latinName, frenchName, kingdom,

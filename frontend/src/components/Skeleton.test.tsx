@@ -6,6 +6,7 @@ import { Photos } from '../api/photos';
 vi.mock('../api/photos', () => ({ Photos: { list: vi.fn() } }));
 vi.mock('../hooks/useBackgroundUpload', () => ({ useBackgroundUpload: () => ({ dataVersion: 0 }) }));
 vi.mock('./ResponsiveSidebar', () => ({ ResponsiveSidebar: () => null }));
+vi.mock('../hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 1, currentCollectionId: 1 } }) }));
 
 describe('Mes photos — chargement', () => {
   it('squelette pendant le chargement, jamais « aucune photo » avant la réponse', async () => {
