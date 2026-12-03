@@ -11,7 +11,8 @@ export interface SpeciesQuery {
   class_field?: string;
   order_field?: string;
   family?: string;
-  year?: number;
+  /** Année, ou EMPTY_FILTER pour « non renseignée ». */
+  year?: number | string;
   start_date?: string;
   end_date?: string;
   continent?: string;

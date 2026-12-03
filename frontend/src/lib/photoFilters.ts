@@ -1,4 +1,5 @@
 import type { PhotoQuery } from '../api/photos';
+import { EMPTY_FILTER } from './emptyFilter';
 
 /** Filtres de la barre latérale transmis à l'API des photos (Mes photos, Ma carte). */
 const TEXT_KEYS = [
@@ -13,8 +14,11 @@ export function photoQueryFromParams(params: URLSearchParams): PhotoQuery {
     const v = params.get(k)?.trim();
     if (v) q[k] = v;
   }
-  const year = parseInt(params.get('year') ?? '', 10);
-  if (!isNaN(year)) q.year = year;
+  if (params.get('year') === EMPTY_FILTER) q.year = EMPTY_FILTER;
+  else {
+    const year = parseInt(params.get('year') ?? '', 10);
+    if (!isNaN(year)) q.year = year;
+  }
   const species = parseInt(params.get('species_id') ?? '', 10);
   if (!isNaN(species)) q.species_id = species;
   return q;

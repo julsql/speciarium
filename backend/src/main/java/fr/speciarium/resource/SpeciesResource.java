@@ -1,5 +1,6 @@
 package fr.speciarium.resource;
 
+import fr.speciarium.common.EmptyFilter;
 import fr.speciarium.common.SearchText;
 import fr.speciarium.dto.ComparisonResult;
 import fr.speciarium.dto.GroupedResult;
@@ -61,7 +62,7 @@ public class SpeciesResource {
         @RestQuery("class_field") String classField,
         @RestQuery("order_field") String orderField,
         @RestQuery("family") String family,
-        @RestQuery("year") Integer year,
+        @RestQuery("year") String year,
         @RestQuery("start_date") String startDate,
         @RestQuery("end_date") String endDate,
         @RestQuery("continent") String continent,
@@ -200,7 +201,7 @@ public class SpeciesResource {
         @RestQuery("class_field") String classField,
         @RestQuery("order_field") String orderField,
         @RestQuery("family") String family,
-        @RestQuery("year") Integer year,
+        @RestQuery("year") String year,
         @RestQuery("start_date") String startDate,
         @RestQuery("end_date") String endDate,
         @RestQuery("continent") String continent,
@@ -394,7 +395,7 @@ public class SpeciesResource {
 
     private FilterClause buildPhotoFilter(
         Long collectionId, String search, String latinName, String frenchName, String kingdom,
-        String phylum, String classField, String orderField, String family, Integer year,
+        String phylum, String classField, String orderField, String family, String year,
         String startDate, String endDate, String continent, String country,
         String region, String details, Double latitude, Double longitude
     ) {
@@ -411,8 +412,10 @@ public class SpeciesResource {
         if (notBlank(classField)) { addEqOrLike(sql, jpql, params, "s.class_field", "p.specie.classField", classField); }
         if (notBlank(orderField)) { addEqOrLike(sql, jpql, params, "s.order_field", "p.specie.orderField", orderField); }
         if (notBlank(family)) { addEqOrLike(sql, jpql, params, "s.family", "p.specie.family", family); }
-        if (year != null) {
-            sql.append(" and p.year = ?"); jpql.append(" and p.year = ?"); params.add(year);
+        if (EmptyFilter.isEmpty(year)) {
+            sql.append(" and p.year is null"); jpql.append(" and p.year is null");
+        } else if (EmptyFilter.year(year) != null) {
+            sql.append(" and p.year = ?"); jpql.append(" and p.year = ?"); params.add(EmptyFilter.year(year));
         }
         if (notBlank(continent)) { addEq(sql, jpql, params, "p.continent", "p.continent", continent); }
         if (notBlank(country)) { addEq(sql, jpql, params, "p.country", "p.country", country); }
@@ -446,7 +449,7 @@ public class SpeciesResource {
     /** Variante multi-collections : `p.collection.id in (?, ?, ...)`. */
     private FilterClause buildPhotoFilterMulti(
         List<Long> collectionIds, String search, String latinName, String frenchName, String kingdom,
-        String phylum, String classField, String orderField, String family, Integer year,
+        String phylum, String classField, String orderField, String family, String year,
         String startDate, String endDate, String continent, String country,
         String region, String details, Double latitude, Double longitude
     ) {
@@ -468,8 +471,10 @@ public class SpeciesResource {
         if (notBlank(classField)) addEqOrLike(sql, jpql, params, "s.class_field", "p.specie.classField", classField);
         if (notBlank(orderField)) addEqOrLike(sql, jpql, params, "s.order_field", "p.specie.orderField", orderField);
         if (notBlank(family)) addEqOrLike(sql, jpql, params, "s.family", "p.specie.family", family);
-        if (year != null) {
-            sql.append(" and p.year = ?"); jpql.append(" and p.year = ?"); params.add(year);
+        if (EmptyFilter.isEmpty(year)) {
+            sql.append(" and p.year is null"); jpql.append(" and p.year is null");
+        } else if (EmptyFilter.year(year) != null) {
+            sql.append(" and p.year = ?"); jpql.append(" and p.year = ?"); params.add(EmptyFilter.year(year));
         }
         if (notBlank(continent)) addEq(sql, jpql, params, "p.continent", "p.continent", continent);
         if (notBlank(country)) addEq(sql, jpql, params, "p.country", "p.country", country);
@@ -531,6 +536,7 @@ public class SpeciesResource {
 
     private static void addEq(StringBuilder sql, StringBuilder jpql, List<Object> params,
                               String col, String jpqlCol, String value) {
+        if (EmptyFilter.isEmpty(value)) { addBlank(sql, jpql, col, jpqlCol); return; }
         sql.append(" and ").append(col).append(" = ?");
         jpql.append(" and ").append(jpqlCol).append(" = ?");
         params.add(value);
@@ -538,7 +544,14 @@ public class SpeciesResource {
 
     private static void addEqOrLike(StringBuilder sql, StringBuilder jpql, List<Object> params,
                                     String col, String jpqlCol, String value) {
+        if (EmptyFilter.isEmpty(value)) { addBlank(sql, jpql, col, jpqlCol); return; }
         addIlike(sql, jpql, params, col, jpqlCol, value);
+    }
+
+    /** Filtre « non renseigné » : colonne nulle ou vide. */
+    private static void addBlank(StringBuilder sql, StringBuilder jpql, String col, String jpqlCol) {
+        sql.append(" and ").append(EmptyFilter.blank(col));
+        jpql.append(" and ").append(EmptyFilter.blank(jpqlCol));
     }
 
     /** Crée une requête native paramétrée positionnellement (?1, ?2...). */

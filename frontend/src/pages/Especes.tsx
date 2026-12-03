@@ -26,6 +26,7 @@ import { SkeletonBlock, TableRowsSkeleton } from '../components/Skeleton';
 import { GroupedTable } from '../components/GroupedTable';
 import { columnChoices, columnsFor } from '../lib/columns';
 import { Profile } from '../api/profile';
+import { EMPTY_FILTER } from '../lib/emptyFilter';
 
 type ColKey =
   | 'photo' | 'latin' | 'french' | 'kingdom' | 'phylum' | 'class' | 'order' | 'family'
@@ -716,7 +717,7 @@ function speciesQueries(filters: SpeciesFilters, requestedId: number | null) {
     continent: filters.continent,
     country: filters.country,
     region: filters.region,
-    year: filters.year ? parseInt(filters.year, 10) : undefined,
+    year: filters.year === EMPTY_FILTER ? EMPTY_FILTER : filters.year ? parseInt(filters.year, 10) : undefined,
     start_date: filters.start_date,
     end_date: filters.end_date,
   }) as SpeciesQuery;
