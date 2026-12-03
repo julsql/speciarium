@@ -14,6 +14,7 @@ import { formatDate } from '../design/format';
 import type { PhotoDto, SpeciesRowDto } from '../types/api';
 import { EXACT_PRECISION, groupByCoordinates, mergeNearby } from '../lib/mapClusters';
 import { photoFilterKey, photoQueryFromParams } from '../lib/photoFilters';
+import { SkeletonBlock } from '../components/Skeleton';
 
 const DEFAULT_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const DEFAULT_ATTRIBUTION = '&copy; OpenStreetMap';
@@ -47,6 +48,7 @@ export function PageCarte() {
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
 
   const [photos, setPhotos] = useState<PhotoDto[]>([]);
+  const [loading, setLoading] = useState(true);
   const [focusSpecies, setFocusSpecies] = useState<SpeciesRowDto | null>(null);
   const [selectedCluster, setSelectedCluster] = useState<Cluster | null>(null);
   const [zoom, setZoom] = useState(2);
@@ -91,8 +93,10 @@ export function PageCarte() {
 
   useEffect(() => {
     const q = photoQueryFromParams(searchParams);
+    setLoading(true);
     Photos.list({ ...q, all: true })
-      .then((r) => setPhotos(r.items.filter((p) => p.latitude != null && p.longitude != null)));
+      .then((r) => setPhotos(r.items.filter((p) => p.latitude != null && p.longitude != null)))
+      .finally(() => setLoading(false));
     setSelectedCluster(null);
   }, [filterKey, dataVersion]);
 
@@ -217,7 +221,7 @@ export function PageCarte() {
               )}
               <div style={{
                 fontSize: 12, color: Tokens.inkMuted, fontStyle: 'italic', marginTop: 4,
-              }}>{t('focus.summary', countArgs)}</div>
+              }}>{loading ? <SkeletonBlock w={150} h={11} /> : t('focus.summary', countArgs)}</div>
               <button onClick={clearSpeciesFilter} style={{
                 marginTop: 8,
                 background: 'transparent', border: 'none', padding: 0,
@@ -230,7 +234,7 @@ export function PageCarte() {
               <div style={{ fontSize: 18, fontWeight: 600 }}>{t('title')}</div>
               <div style={{
                 fontSize: 12, color: Tokens.inkMuted, fontStyle: 'italic',
-              }}>{t('summary', countArgs)}</div>
+              }}>{loading ? <SkeletonBlock w={150} h={11} /> : t('summary', countArgs)}</div>
             </>
           )}
         </div>
