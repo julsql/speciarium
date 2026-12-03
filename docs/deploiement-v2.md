@@ -20,7 +20,7 @@ Secret `speciarium-secrets` (même `SECRET_KEY`, mêmes identifiants DB et SMTP)
 
 **Schéma de la base** : 🧹 piloté par les **migrations Django** (initContainer `migrate` de la v1).
 La v2 valide le schéma au démarrage (`hibernate-orm.database.generation=validate`) et son
-initContainer `wait-schema` attend que la migration `main.0015_uploadaction_status_cancel` soit
+initContainer `wait-schema` attend que la migration `main.0016_photo_pinned` (à monter à chaque nouvelle migration utilisée par la v2) soit
 appliquée. Contraintes de compatibilité tenues pendant la coexistence :
 - nouvelles colonnes avec `db_default` (la v1 insère sans les connaître : migration 0014) ;
 - thème `dark` ajouté en base (0013) mais masqué dans le profil Django ; `modern` = clair côté v2.
@@ -54,7 +54,7 @@ tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le sta
 ### Schéma de la base (à faire AVANT de supprimer Django)
 - [ ] Choisir le nouveau propriétaire des migrations, la v1 disparaissant avec son initContainer
       `migrate` : **Flyway** dans le backend Quarkus (`quarkus-flyway`, baseline = schéma actuel
-      après `0015`, `baseline-on-migrate`) — recommandé.
+      après `0016`, `baseline-on-migrate`) — recommandé.
 - [ ] Retirer l'initContainer `wait-schema` de `speciarium/v2.yaml` (il attend une migration Django).
 - [ ] Migration de données : utilisateurs sur le thème `modern` → `default`, puis supprimer la ligne
       `modern` de `main_theme` et le code `Theme.LEGACY` / `Theme.effectiveName` du backend.
