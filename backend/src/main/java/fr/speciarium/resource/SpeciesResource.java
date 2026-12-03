@@ -43,6 +43,7 @@ public class SpeciesResource {
         "Région", "region",
         "Année", "year",
         "Règne", "specie.kingdom",
+        "Embranchement", "specie.phylum",
         "Classe", "specie.classField",
         "Ordre", "specie.orderField",
         "Famille", "specie.family",
@@ -92,6 +93,7 @@ public class SpeciesResource {
         String orderColumn = switch (sort) {
             case "french_name" -> "nullif(s.french_name, '')";
             case "kingdom" -> "nullif(s.kingdom, '')";
+            case "phylum" -> "nullif(s.phylum, '')";
             case "class_field" -> "nullif(s.class_field, '')";
             case "order_field" -> "nullif(s.order_field, '')";
             case "family" -> "nullif(s.family, '')";
@@ -164,7 +166,7 @@ public class SpeciesResource {
             List<Photo> ps = byId.getOrDefault(sid, List.of());
             items.add(new SpeciesRowDto(
                 s.id, s.latinName, s.genus, s.species, s.frenchName,
-                s.kingdom, s.classField, s.orderField, s.family,
+                s.kingdom, s.phylum, s.classField, s.orderField, s.family,
                 minYear,
                 ps.stream().map(ph -> ph.continent).filter(v -> v != null && !v.isEmpty()).collect(Collectors.toCollection(LinkedHashSet::new)),
                 ps.stream().map(ph -> ph.country).filter(v -> v != null && !v.isEmpty()).collect(Collectors.toCollection(LinkedHashSet::new)),
@@ -345,7 +347,7 @@ public class SpeciesResource {
             id, col.id);
         return new SpeciesRowDto(
             s.id, s.latinName, s.genus, s.species, s.frenchName,
-            s.kingdom, s.classField, s.orderField, s.family,
+            s.kingdom, s.phylum, s.classField, s.orderField, s.family,
             ps.stream().map(p -> p.year).filter(Objects::nonNull).min(Comparator.naturalOrder()).orElse(null),
             ps.stream().map(p -> p.continent).filter(v -> v != null && !v.isEmpty()).collect(Collectors.toCollection(LinkedHashSet::new)),
             ps.stream().map(p -> p.country).filter(v -> v != null && !v.isEmpty()).collect(Collectors.toCollection(LinkedHashSet::new)),

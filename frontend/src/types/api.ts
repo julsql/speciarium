@@ -33,6 +33,8 @@ export interface SpeciesRowDto {
   species: string;
   frenchName: string;
   kingdom: string;
+  /** Embranchement (vide tant qu'il n'est pas renseigné). */
+  phylum?: string;
   classField: string;
   orderField: string;
   family: string;

@@ -450,7 +450,8 @@ CREATE TABLE public.main_species (
     kingdom character varying(255) NOT NULL,
     class_field character varying(255) NOT NULL,
     order_field character varying(255) NOT NULL,
-    family character varying(255) NOT NULL
+    family character varying(255) NOT NULL,
+    phylum character varying(255) DEFAULT ''::character varying NOT NULL
 );
 
 

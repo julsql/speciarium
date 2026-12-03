@@ -26,7 +26,7 @@ import { SkeletonBlock, TableRowsSkeleton } from '../components/Skeleton';
 import { GroupedTable } from '../components/GroupedTable';
 
 type ColKey =
-  | 'photo' | 'latin' | 'french' | 'kingdom' | 'class' | 'order' | 'family'
+  | 'photo' | 'latin' | 'french' | 'kingdom' | 'phylum' | 'class' | 'order' | 'family'
   | 'genus' | 'continent' | 'country' | 'region' | 'year' | 'date' | 'comments' | 'n';
 
 // Libellés : clés `especes:columns.<key>`.
@@ -35,6 +35,7 @@ const ALL_COLS: { key: ColKey; sortKey?: string }[] = [
   { key: 'latin', sortKey: 'latin_name' },
   { key: 'french', sortKey: 'french_name' },
   { key: 'kingdom', sortKey: 'kingdom' },
+  { key: 'phylum', sortKey: 'phylum' },
   { key: 'class', sortKey: 'class_field' },
   { key: 'order', sortKey: 'order_field' },
   { key: 'family', sortKey: 'family' },
@@ -49,7 +50,7 @@ const ALL_COLS: { key: ColKey; sortKey?: string }[] = [
 ];
 
 const DEFAULT_COLS: Record<string, boolean> = {
-  photo: true, latin: true, french: true, kingdom: false,
+  photo: true, latin: true, french: true, kingdom: false, phylum: true,
   class: true, order: true, family: true, genus: false,
   continent: true, country: true, region: false, year: true,
   date: true, comments: false, n: true,
@@ -345,6 +346,7 @@ export function PageEspeces() {
                       {visible.latin && <td style={tdStyle}><Latin style={{ fontSize: 18 }}>{row.latinName}</Latin></td>}
                       {visible.french && <td style={tdStyle}>{row.frenchName || '—'}</td>}
                       {visible.kingdom && <td style={tdStyle}>{row.kingdom || '—'}</td>}
+                      {visible.phylum && <td style={tdStyle}>{row.phylum || '—'}</td>}
                       {visible.class && <td style={tdStyle}>{row.classField || '—'}</td>}
                       {visible.order && <td style={tdStyle}>{row.orderField || '—'}</td>}
                       {visible.family && <td style={tdStyle}>{row.family || '—'}</td>}

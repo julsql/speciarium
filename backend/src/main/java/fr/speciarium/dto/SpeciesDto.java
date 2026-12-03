@@ -9,6 +9,7 @@ public record SpeciesDto(
     String species,
     String frenchName,
     String kingdom,
+    String phylum,
     String classField,
     String orderField,
     String family,
@@ -17,7 +18,7 @@ public record SpeciesDto(
     public static SpeciesDto from(Species s, long photoCount) {
         return new SpeciesDto(
             s.id, s.latinName, s.genus, s.species, s.frenchName,
-            s.kingdom, s.classField, s.orderField, s.family, photoCount
+            s.kingdom, s.phylum, s.classField, s.orderField, s.family, photoCount
         );
     }
 }
