@@ -8,6 +8,7 @@ export interface PhotoLike {
   photo: string;
   latinName?: string;
   numberPicture?: string;
+  year?: number | null;
 }
 
 export function PhotoThumb({ photo, w = '100%', h = 100, onClick, caption, style = {}, alt }: {
@@ -82,7 +83,10 @@ export function PhotoGrid({ photos, onOpen, pinnedId, onTogglePin }: {
             position: 'relative',
             outline: pinned ? `2px solid ${Tokens.forest}` : 'none', outlineOffset: 1,
           }}>
-            <PhotoThumb photo={p} h={photos.length === 1 ? 220 : 120} onClick={() => onOpen(i)} />
+            {/* Hauteur proportionnelle à la largeur : le format reste le même quand le panneau s'élargit. */}
+            <PhotoThumb photo={p} h="auto" onClick={() => onOpen(i)}
+              style={{ aspectRatio: photos.length === 1 ? '4 / 3' : '1 / 1' }} />
+            {p.year != null && <span className="photo-year">{p.year}</span>}
             {onTogglePin && (
               <button
                 type="button"
@@ -102,7 +106,7 @@ export function PhotoGrid({ photos, onOpen, pinnedId, onTogglePin }: {
   );
 }
 
-function PinIcon() {
+export function PinIcon() {
   return (
     <svg width={14} height={14} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z" />
