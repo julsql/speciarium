@@ -1,6 +1,9 @@
 import {
-  clampPanelWidth, loadPanelWidth, PANEL_WIDTH_DEFAULT, PANEL_WIDTH_MIN, savePanelWidth,
+  clampPanelWidth, DETAILS_PANEL, FILTERS_PANEL, loadPanelWidth, savePanelWidth,
 } from './panelWidth';
+
+const PANEL_WIDTH_DEFAULT = DETAILS_PANEL.defaultWidth;
+const PANEL_WIDTH_MIN = DETAILS_PANEL.min;
 
 describe('clampPanelWidth', () => {
   it('garde une largeur dans les bornes', () => {
@@ -25,5 +28,16 @@ describe('loadPanelWidth / savePanelWidth', () => {
   it('relit la largeur enregistrée', () => {
     savePanelWidth(480);
     expect(loadPanelWidth()).toBe(480);
+  });
+});
+
+describe('panneau de filtres', () => {
+  beforeEach(() => localStorage.clear());
+  it('bornes propres et stockage séparé du panneau de détails', () => {
+    expect(clampPanelWidth(100, 1600, FILTERS_PANEL)).toBe(200);
+    expect(clampPanelWidth(1000, 1600, FILTERS_PANEL)).toBe(480);
+    savePanelWidth(300, FILTERS_PANEL);
+    expect(loadPanelWidth(FILTERS_PANEL)).toBe(300);
+    expect(loadPanelWidth()).toBe(DETAILS_PANEL.defaultWidth);
   });
 });

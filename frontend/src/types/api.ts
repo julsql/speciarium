@@ -22,6 +22,8 @@ export interface PhotoSummary {
   latitude: number | null;
   longitude: number | null;
   numberPicture: string;
+  /** Vignette de l'espèce dans le tableau (absent hors liste d'espèces). */
+  pinned?: boolean;
 }
 
 export interface SpeciesRowDto {

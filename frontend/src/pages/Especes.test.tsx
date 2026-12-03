@@ -2,15 +2,23 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { PageEspeces } from './Especes';
 import { Species } from '../api/species';
+import { Photos } from '../api/photos';
 import type { SpeciesRowDto } from '../types/api';
 
 vi.mock('../api/species', () => ({ Species: { list: vi.fn(), get: vi.fn(), grouped: vi.fn() } }));
 vi.mock('../hooks/useBackgroundUpload', () => ({ useBackgroundUpload: () => ({ dataVersion: 0 }) }));
 vi.mock('../components/ResponsiveSidebar', () => ({ ResponsiveSidebar: () => null }));
+vi.mock('../hooks/useAuth', () => ({
+  useAuth: () => ({ user: { id: 7, isDemo: false, currentCollectionId: 1 } }),
+}));
+vi.mock('../api/collections', () => ({
+  Collections: { list: vi.fn().mockResolvedValue([{ id: 1, ownerId: 7, title: 'Moi' }]) },
+}));
+vi.mock('../api/photos', () => ({ Photos: { pin: vi.fn(), unpin: vi.fn() } }));
 
-const row = (id: number, latin: string) =>
+const row = (id: number, latin: string, allPhotos: unknown[] = []) =>
   ({
-    specieId: id, latinName: latin, frenchName: '', allPhotos: [],
+    specieId: id, latinName: latin, frenchName: '', allPhotos,
     continents: [], countries: [], regions: [], numberPicture: 0, minYear: null,
   } as unknown as SpeciesRowDto);
 
@@ -63,5 +71,22 @@ describe('PageEspeces — tri par colonne', () => {
     fireEvent.click(header);
     await waitFor(() => expect(lastQuery()).toMatchObject({ sort: 'latin_name', direction: 'asc' }));
     expect(header).not.toHaveAttribute('aria-sort');
+  });
+});
+
+describe('PageEspeces — épingler une photo', () => {
+  it('le propriétaire épingle une photo depuis le panneau', async () => {
+    const photos = [10, 11].map((id) => ({ id, thumbnail: `/t${id}.jpg`, photo: `/p${id}.jpg`, pinned: false }));
+    vi.mocked(Species.list).mockResolvedValue(
+      { items: [row(1, 'Alpha alpha', photos)], total: 1, page: 1, per_page: 25 } as never,
+    );
+    vi.mocked(Photos.pin).mockResolvedValue(undefined);
+    render(<MemoryRouter initialEntries={['/especes']}><PageEspeces /></MemoryRouter>);
+    fireEvent.click(await screen.findByText('Alpha alpha'));
+
+    const pins = await screen.findAllByRole('button', { name: /Épingler/ });
+    fireEvent.click(pins[1]);
+    expect(Photos.pin).toHaveBeenCalledWith(11);
+    expect(await screen.findByRole('button', { name: "Retirer l'épingle" })).toHaveAttribute('aria-pressed', 'true');
   });
 });

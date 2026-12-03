@@ -119,7 +119,8 @@
       "class": "Classe",
       "order": "Ordre",
       "family": "Famille"
-    }
+    },
+    "resize": "Redimensionner les filtres (glisser, ou flèches gauche/droite ; double-clic pour réinitialiser)"
   },
   "lightbox": {
     "takenOn": "Photo prise le {{date}} en {{country}}",
@@ -128,7 +129,9 @@
     "close": "Fermer"
   },
   "photoGrid": {
-    "empty": "aucune photographie pour cette espèce"
+    "empty": "aucune photographie pour cette espèce",
+    "pin": "Épingler : cette photo devient la vignette de l'espèce",
+    "unpin": "Retirer l'épingle"
   },
   "upload": {
     "inProgress": "Import en cours…",
