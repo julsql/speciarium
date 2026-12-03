@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Tokens, alpha } from '../design/tokens';
 import { IconBtn } from './atoms';
+import { BellIcon, ImageIcon, InfoIcon, LeafIcon, MapIcon } from './icons';
 import { Notifications } from '../api/notifications';
 import { Collections } from '../api/collections';
 import type { CollectionDto, NotificationDto, UserDto } from '../types/api';
@@ -13,9 +14,9 @@ import { Trans, useTranslation } from 'react-i18next';
 import { UploadIcon } from './UploadIcon';
 
 const NAVS = [
-  { to: '/especes', key: 'especes', icon: '☘' },
-  { to: '/photos', key: 'photos', icon: '◌' },
-  { to: '/carte', key: 'carte', icon: '✦' },
+  { to: '/especes', key: 'especes', Icon: LeafIcon },
+  { to: '/photos', key: 'photos', Icon: ImageIcon },
+  { to: '/carte', key: 'carte', Icon: MapIcon },
 ] as const;
 
 export function Header({ user }: { user: UserDto | null }) {
@@ -141,15 +142,22 @@ export function Header({ user }: { user: UserDto | null }) {
           {NAVS.map((n) => (
             <NavLink key={n.to} to={n.to} style={({ isActive }) => ({
               background: 'transparent', border: 'none', cursor: 'pointer',
-              padding: isMobile ? '8px 8px' : '8px 14px',
+              padding: isMobile ? '4px 8px 3px' : '8px 14px',
               borderBottom: isActive ? `2px solid ${Tokens.ink}` : '2px solid transparent',
               fontFamily: '"EB Garamond", serif', fontSize: isMobile ? 18 : 15,
               color: isActive ? Tokens.ink : Tokens.inkMuted,
               fontWeight: isActive ? 600 : 400,
               textDecoration: 'none',
-              display: 'inline-flex', alignItems: 'center', gap: 6,
+              display: 'inline-flex', alignItems: 'center',
+              // Téléphone : icône + libellé court dessous, plus lisible qu'un symbole seul.
+              flexDirection: isMobile ? 'column' : 'row', gap: isMobile ? 1 : 6,
             })} title={t(`header.nav.${n.key}.label`)}>
-              {isMobile ? n.icon : t(`header.nav.${n.key}.${isCompact ? 'short' : 'label'}`)}
+              {isMobile ? (
+                <>
+                  <n.Icon size={20} />
+                  <span style={{ fontSize: 10.5, lineHeight: 1.1 }}>{t(`header.nav.${n.key}.short`)}</span>
+                </>
+              ) : t(`header.nav.${n.key}.${isCompact ? 'short' : 'label'}`)}
             </NavLink>
           ))}
         </nav>
@@ -163,12 +171,12 @@ export function Header({ user }: { user: UserDto | null }) {
               onClick={() => !uploadBusy && pickFolder(user.currentCollectionId!)}><UploadIcon /></IconBtn>
           )}
 
-          <IconBtn title={t('header.help')} onClick={() => setOpenHelp(true)}>?</IconBtn>
+          <IconBtn title={t('header.help')} onClick={() => setOpenHelp(true)}><InfoIcon /></IconBtn>
 
           {user && (
             <div style={{ position: 'relative' }}>
               <IconBtn title={t('header.notifications')} badge={unseenCount > 0 ? String(unseenCount) : undefined}
-                onClick={() => setOpenNotif(!openNotif)}>◔</IconBtn>
+                onClick={() => setOpenNotif(!openNotif)}><BellIcon /></IconBtn>
               {openNotif && (
                 <div style={{
                   position: 'absolute', top: 'calc(100% + 6px)', right: 0,
