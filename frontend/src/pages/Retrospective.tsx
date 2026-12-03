@@ -5,6 +5,7 @@ import { DoubleFrame, Divider, Logo, Paper } from '../components/atoms';
 import { Tokens } from '../design/tokens';
 import { Retrospective, sharedPath, type RetrospectiveDto } from '../api/retrospective';
 import { shareOrCopy } from '../lib/share';
+import { SkeletonBlock } from '../components/Skeleton';
 
 const monthFormat = new Intl.DateTimeFormat('fr', { month: 'long', timeZone: 'UTC' });
 
@@ -170,8 +171,51 @@ export function RetrospectiveView({ data, isOwner }: { data: RetrospectiveDto; i
   );
 }
 
-function Loading({ children }: { children: ReactNode }) {
+function Message({ children }: { children: ReactNode }) {
   return <p style={{ textAlign: 'center', padding: 40, color: Tokens.inkMuted, fontStyle: 'italic' }}>{children}</p>;
+}
+
+/** Squelette du récap : même mise en page que la vue chargée. */
+export function RetrospectiveSkeleton() {
+  const { t } = useTranslation('common');
+  const frame: CSSProperties = { ...card, display: 'grid', gap: 10 };
+  return (
+    <div role="status" aria-label={t('loading')} style={{
+      maxWidth: 960, margin: '0 auto', padding: '28px 20px 40px', display: 'grid', gap: 22,
+    }}>
+      <header style={{ display: 'grid', justifyItems: 'center', gap: 10 }}>
+        <SkeletonBlock w={180} h={14} />
+        <SkeletonBlock w="min(420px, 80%)" h={36} />
+        <SkeletonBlock w="min(300px, 60%)" h={14} />
+      </header>
+      <Divider />
+      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+        {[0, 1, 2].map((i) => (
+          <DoubleFrame key={i} padding={18} style={frame}>
+            <SkeletonBlock w="55%" h={12} />
+            <SkeletonBlock w={70} h={44} />
+            <SkeletonBlock w="70%" h={12} />
+          </DoubleFrame>
+        ))}
+      </section>
+      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+        {[0, 1].map((i) => (
+          <DoubleFrame key={i} padding={18} style={frame}>
+            <SkeletonBlock w="40%" h={12} />
+            {['80%', '65%', '72%', '50%', '60%'].map((w, j) => <SkeletonBlock key={j} w={w} h={14} />)}
+          </DoubleFrame>
+        ))}
+      </section>
+      <DoubleFrame padding={18} style={frame}>
+        <SkeletonBlock w="30%" h={12} />
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 140 }}>
+          {[40, 70, 55, 90, 30, 65, 80, 45, 60, 35, 75, 50].map((h, i) => (
+            <SkeletonBlock key={i} w="100%" h={`${h}%`} />
+          ))}
+        </div>
+      </DoubleFrame>
+    </div>
+  );
 }
 
 /** Ma rétrospective (dans l'application). */
@@ -184,8 +228,8 @@ export function PageMyRecap() {
   }, []);
   return (
     <div style={{ flex: 1, overflow: 'auto' }}>
-      {error && <Loading>{t('loadError')}</Loading>}
-      {!error && !data && <Loading>{t('common:loading')}</Loading>}
+      {error && <Message>{t('loadError')}</Message>}
+      {!error && !data && <RetrospectiveSkeleton />}
       {data && <RetrospectiveView data={data} isOwner />}
     </div>
   );
@@ -212,8 +256,8 @@ export function PageSharedRecap() {
       <div style={{ padding: '14px 24px', borderBottom: `1px solid ${Tokens.inkLight}` }}>
         <Link to="/" style={{ textDecoration: 'none' }}><Logo size="sm" /></Link>
       </div>
-      {notFound && <Loading>{t('notFound')}</Loading>}
-      {!notFound && !data && <Loading>{t('common:loading')}</Loading>}
+      {notFound && <Message>{t('notFound')}</Message>}
+      {!notFound && !data && <RetrospectiveSkeleton />}
       {data && <RetrospectiveView data={data} isOwner={false} />}
     </Paper>
   );

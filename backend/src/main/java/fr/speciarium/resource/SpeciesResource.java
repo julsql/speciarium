@@ -101,6 +101,8 @@ public class SpeciesResource {
             case "region" -> agg + "(nullif(p.region, ''))";
             case "min_year" -> agg + "(p.year)";
             case "date" -> agg + "(p.date)";
+            // Commentaires : espèces commentées d'abord (vides en dernier), ordre alphabétique.
+            case "comments" -> agg + "(nullif(trim(p.details), ''))";
             case "number_picture" -> "count(p.id)";
             default -> "s.latin_name";
         };

@@ -61,3 +61,12 @@ describe('RetrospectiveView', () => {
     expect(screen.queryByText('📈 Activité mensuelle')).not.toBeInTheDocument();
   });
 });
+
+describe('RetrospectiveSkeleton', () => {
+  it('annonce le chargement aux lecteurs d’écran, sans texte « chargement » visible', async () => {
+    const { RetrospectiveSkeleton } = await import('./Retrospective');
+    render(<RetrospectiveSkeleton />);
+    expect(screen.getByRole('status', { name: /chargement/i })).toBeInTheDocument();
+    expect(screen.queryByText(/chargement/i)).toBeNull();
+  });
+});
