@@ -4,6 +4,9 @@ import fr.speciarium.model.Species;
 import fr.speciarium.upload.TaxonomyService;
 import fr.speciarium.upload.TaxonomyService.Taxonomy;
 import io.quarkus.narayana.jta.QuarkusTransaction;
+import io.quarkus.runtime.StartupEvent;
+import jakarta.enterprise.event.Observes;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -13,6 +16,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -55,9 +61,24 @@ public class PhylumBackfill {
     private volatile int updated;
     private final List<Entry> entries = Collections.synchronizedList(new ArrayList<>());
 
+    /**
+     * Lancement côté serveur, sans session : `SPECIARIUM_BACKFILL_PHYLUM=dry-run` ou `apply`
+     * sur le Deployment. Le rapport est écrit dans les logs ; retirer la variable ensuite.
+     */
+    @ConfigProperty(name = "speciarium.backfill.phylum")
+    Optional<String> startupMode;
+
     @Inject
     public PhylumBackfill(TaxonomyService taxonomy) {
         this.taxonomy = taxonomy;
+    }
+
+    void onStart(@Observes StartupEvent ev) {
+        String mode = startupMode.map(String::trim).orElse("");
+        if (mode.isEmpty()) return;
+        boolean dry = !mode.equalsIgnoreCase("apply");
+        LOG.infof("Embranchements : rattrapage lancé au démarrage (%s)", dry ? "simulation" : "écriture");
+        start(dry, null, 2000);
     }
 
     @PreDestroy
@@ -133,8 +154,10 @@ public class PhylumBackfill {
             Thread.currentThread().interrupt();
         } finally {
             running = false;
-            LOG.infof("Embranchements : %d/%d traitée(s), %d mise(s) à jour%s",
-                processed, total, updated, dryRun ? " (simulation)" : "");
+            Map<Outcome, Integer> counts = new TreeMap<>();
+            synchronized (entries) { entries.forEach(e -> counts.merge(e.outcome(), 1, Integer::sum)); }
+            LOG.infof("Embranchements : terminé, %d/%d traitée(s), %d mise(s) à jour%s, détail %s",
+                processed, total, updated, dryRun ? " (simulation)" : "", counts);
         }
     }
 
