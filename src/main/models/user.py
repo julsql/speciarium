@@ -76,6 +76,9 @@ class AppUser(AbstractUser):
         blank=True,
     )
     is_demo = models.BooleanField(default=False)
+    # Colonnes visibles du tableau des espèces : écarts aux défauts ({"region": true, ...}).
+    species_columns = models.JSONField(default=dict, blank=True,
+                                       db_default=models.Value({}, output_field=models.JSONField()))
     retrospective_share_token = models.CharField(
         max_length=64,
         unique=True,

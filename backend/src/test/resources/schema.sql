@@ -252,7 +252,8 @@ CREATE TABLE public.main_appuser (
     map_tiles_id bigint,
     theme_id bigint,
     is_demo boolean NOT NULL,
-    retrospective_share_token character varying(64) NOT NULL
+    retrospective_share_token character varying(64) NOT NULL,
+    species_columns jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 

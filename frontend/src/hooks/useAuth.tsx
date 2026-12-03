@@ -6,6 +6,8 @@ interface AuthContextValue {
   user: UserDto | null;
   loading: boolean;
   refresh: () => Promise<void>;
+  /** Met à jour l'utilisateur en mémoire après une modification enregistrée côté serveur. */
+  patchUser: (patch: Partial<UserDto>) => void;
   login: (username: string, password: string) => Promise<UserDto>;
   signup: (username: string, email: string, password: string) => Promise<UserDto>;
   demo: () => Promise<UserDto>;
@@ -33,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthContextValue = {
     user, loading, refresh,
+    patchUser: (patch) => setUser((u) => (u ? { ...u, ...patch } : u)),
     login: async (u, p) => { const r = await Auth.login(u, p); setUser(r); return r; },
     signup: async (u, e, p) => { const r = await Auth.signup(u, e, p); setUser(r); return r; },
     demo: async () => { const r = await Auth.demo(); setUser(r); return r; },

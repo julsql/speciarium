@@ -58,14 +58,14 @@ describe('PageEspeces — tri par colonne', () => {
 
   it('clic : croissant, puis décroissant, puis tri retiré', async () => {
     await renderPage();
-    const header = screen.getByRole('columnheader', { name: /famille/i });
+    const header = screen.getByRole('columnheader', { name: /^ordre/i });
 
     fireEvent.click(header);
-    await waitFor(() => expect(lastQuery()).toMatchObject({ sort: 'family', direction: 'asc' }));
+    await waitFor(() => expect(lastQuery()).toMatchObject({ sort: 'order_field', direction: 'asc' }));
     expect(header).toHaveAttribute('aria-sort', 'ascending');
 
     fireEvent.click(header);
-    await waitFor(() => expect(lastQuery()).toMatchObject({ sort: 'family', direction: 'desc' }));
+    await waitFor(() => expect(lastQuery()).toMatchObject({ sort: 'order_field', direction: 'desc' }));
     expect(header).toHaveAttribute('aria-sort', 'descending');
 
     fireEvent.click(header);

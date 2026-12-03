@@ -60,6 +60,11 @@ public class AppUser extends PanacheEntityBase {
     @Column(name = "is_demo", nullable = false)
     public boolean isDemo = false;
 
+    /** Colonnes du tableau des espèces : écarts aux défauts de l'application. */
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
+    @Column(name = "species_columns", nullable = false, columnDefinition = "jsonb")
+    public java.util.Map<String, Boolean> speciesColumns = new java.util.HashMap<>();
+
     /** Jeton public de la rétrospective (équivalent `secrets.token_urlsafe(8)` côté Django). */
     @Column(name = "retrospective_share_token", length = 64, unique = true, nullable = false)
     public String retrospectiveShareToken = generateShareToken();
