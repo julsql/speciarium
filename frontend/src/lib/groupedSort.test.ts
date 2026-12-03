@@ -13,7 +13,7 @@ describe("sortGroupedRows", () => {
     expect(sortGroupedRows(rows, null)).toBe(rows);
   });
 
-  it("par nom : années dans l’ordre, « Non spécifié » en dernier, total en tête", () => {
+  it("par nom : années dans l’ordre, « Non spécifié » après Z, total en tête", () => {
     const asc = sortGroupedRows(rows, { sort: "name", direction: "asc" }).map(
       (r) => r.name,
     );
@@ -29,10 +29,10 @@ describe("sortGroupedRows", () => {
     );
     expect(desc).toEqual([
       "Total en commun",
+      "Non spécifié",
       "2024",
       "2021",
       "2019",
-      "Non spécifié",
     ]);
   });
 
