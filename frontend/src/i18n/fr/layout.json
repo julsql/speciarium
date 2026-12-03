@@ -122,7 +122,8 @@
     },
     "resize": "Redimensionner les filtres (glisser, ou flèches gauche/droite ; double-clic pour réinitialiser)",
     "collapse": "Masquer les filtres",
-    "expand": "Afficher les filtres"
+    "expand": "Afficher les filtres",
+    "latinName": "Nom latin"
   },
   "lightbox": {
     "takenOn": "Photo prise le {{date}} en {{country}}",

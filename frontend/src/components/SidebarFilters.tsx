@@ -82,6 +82,7 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
 
   const v = {
     search: searchParams.get('search') ?? '',
+    latin_name: searchParams.get('latin_name') ?? '',
     french_name: searchParams.get('french_name') ?? '',
     kingdom: searchParams.get('kingdom') ?? '',
     class_field: searchParams.get('class_field') ?? '',
@@ -171,6 +172,11 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
           </div>
         </FilterBlock>
       )}
+
+      <FilterBlock label={t('sidebar.latinName')}>
+        <DatalistInput value={v.latin_name}
+          onChange={(val) => update({ latin_name: val })} italic />
+      </FilterBlock>
 
       <FilterBlock label={t('sidebar.vernacular')}>
         <DatalistInput value={v.french_name}

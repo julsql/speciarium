@@ -12,6 +12,7 @@ import { useViewport } from '../hooks/useViewport';
 import { formatDate } from '../design/format';
 import type { PhotoDto } from '../types/api';
 import { groupPhotos, type Grouping } from './photoSections';
+import { photoFilterKey, photoQueryFromParams } from '../lib/photoFilters';
 
 type Size = 'sm' | 'md' | 'lg';
 const SIZES: Record<Size, number> = { sm: 80, md: 130, lg: 200 };
@@ -27,28 +28,10 @@ export function PagePhotos() {
   const [lightbox, setLightbox] = useState<LightboxData | null>(null);
 
   // Read all filters from URL — same as Espèces
-  const filterKey = JSON.stringify({
-    kingdom: searchParams.get('kingdom'),
-    class: searchParams.get('class_field'),
-    order: searchParams.get('order_field'),
-    continent: searchParams.get('continent'),
-    country: searchParams.get('country'),
-    region: searchParams.get('region'),
-    year: searchParams.get('year'),
-    upload: searchParams.get('upload_action_id'),
-  });
+  const filterKey = photoFilterKey(searchParams);
 
   useEffect(() => {
-    const q = {
-      kingdom: searchParams.get('kingdom') || undefined,
-      class_field: searchParams.get('class_field') || undefined,
-      order_field: searchParams.get('order_field') || undefined,
-      continent: searchParams.get('continent') || undefined,
-      country: searchParams.get('country') || undefined,
-      region: searchParams.get('region') || undefined,
-      year: searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : undefined,
-      upload_action_id: searchParams.get('upload_action_id') || undefined,
-    };
+    const q = photoQueryFromParams(searchParams);
     Photos.list({ ...q, all: true }).then((r) => setItems(r.items));
   }, [filterKey, dataVersion]);
 
