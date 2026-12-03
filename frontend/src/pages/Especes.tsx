@@ -14,7 +14,7 @@ import { useViewport } from '../hooks/useViewport';
 import { formatDate } from '../design/format';
 import type { ComparisonResult, SpeciesRowDto } from '../types/api';
 import { DETAILS_PANEL } from '../lib/panelWidth';
-import { useResizableWidth } from '../components/useResizableWidth';
+import { ResizableAside } from '../components/ResizableAside';
 import { nextSort, type SortState } from '../lib/sortCycle';
 import { applyPin } from '../lib/pin';
 import { Photos } from '../api/photos';
@@ -779,24 +779,16 @@ function stripEmpty<T extends Record<string, unknown>>(o: T): Partial<T> {
   return out;
 }
 
-/** Panneau latéral dont on règle la largeur en tirant son bord gauche (ou au clavier). */
+/** Panneau de détails à largeur réglable (bord gauche). */
 function ResizablePanel({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation('especes');
-  const { width, ref, handleProps } = useResizableWidth(DETAILS_PANEL, 'right');
   return (
-    <aside ref={ref} style={{
-      position: 'relative',
-      flex: `0 0 ${width}px`, width, minWidth: DETAILS_PANEL.min,
+    <ResizableAside bounds={DETAILS_PANEL} side="right" label={t('details.resize')} style={{
       padding: '16px 14px',
-      boxSizing: 'border-box',
       borderLeft: `1px solid ${Tokens.inkLight}`,
       background: 'rgba(0,0,0,0.015)',
-      overflowY: 'auto', overflowX: 'hidden',
-      alignSelf: 'stretch',
-      height: '100%', maxHeight: '100%',
     }}>
-      <div {...handleProps} aria-label={t('details.resize')} title={t('details.resize')} />
       {children}
-    </aside>
+    </ResizableAside>
   );
 }
