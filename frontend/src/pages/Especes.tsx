@@ -24,6 +24,7 @@ import { CompareCollections } from '../components/CompareCollections';
 import type { CollectionDto } from '../types/api';
 import { SkeletonBlock, TableRowsSkeleton } from '../components/Skeleton';
 import { GroupedTable } from '../components/GroupedTable';
+import { loadColumns, saveColumns } from '../lib/columns';
 
 type ColKey =
   | 'photo' | 'latin' | 'french' | 'kingdom' | 'phylum' | 'class' | 'order' | 'family'
@@ -48,22 +49,6 @@ const ALL_COLS: { key: ColKey; sortKey?: string }[] = [
   { key: 'comments', sortKey: 'comments' },
   { key: 'n', sortKey: 'number_picture' },
 ];
-
-const DEFAULT_COLS: Record<string, boolean> = {
-  photo: true, latin: true, french: true, kingdom: false, phylum: true,
-  class: true, order: true, family: true, genus: false,
-  continent: true, country: true, region: false, year: true,
-  date: true, comments: false, n: true,
-};
-
-const COL_STORAGE_KEY = 'speciarium:visibleColumns:v4';
-
-function loadCols(): Record<string, boolean> {
-  try {
-    const raw = localStorage.getItem(COL_STORAGE_KEY);
-    return raw ? { ...DEFAULT_COLS, ...JSON.parse(raw) } : DEFAULT_COLS;
-  } catch { return DEFAULT_COLS; }
-}
 
 export function PageEspeces() {
   const navigate = useNavigate();
@@ -110,9 +95,14 @@ export function PageEspeces() {
   }), [searchParams]);
 
   const [colMenu, setColMenu] = useState(false);
-  const [visible, setVisible] = useState(loadCols);
   const [lightbox, setLightbox] = useState<LightboxData | null>(null);
   const { user } = useAuth();
+  // Colonnes : défauts de l'utilisateur + ses choix (enregistrés seulement quand il en change).
+  const [visible, setVisibleState] = useState(() => loadColumns(user?.username));
+  const setVisible = (v: Record<string, boolean>) => {
+    setVisibleState(v);
+    saveColumns(user?.username, v);
+  };
   // Épingler une photo : réservé au propriétaire de la collection courante.
   const [collections, setCollections] = useState<CollectionDto[]>([]);
   useEffect(() => {
@@ -137,10 +127,6 @@ export function PageEspeces() {
     patch(wasPinned ? null : photoId);
     (wasPinned ? Photos.unpin(photoId) : Photos.pin(photoId)).catch(() => patch(previous));
   }
-
-  useEffect(() => {
-    localStorage.setItem(COL_STORAGE_KEY, JSON.stringify(visible));
-  }, [visible]);
 
   // useLayoutEffect : données en cache affichées dès la première image, sans squelette.
   useLayoutEffect(() => {
