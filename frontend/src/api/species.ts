@@ -30,7 +30,8 @@ export interface SpeciesQuery {
 }
 
 export const Species = {
-  list: (q: SpeciesQuery = {}) => api.get<Paginated<SpeciesRowDto>>('/api/species', q),
+  list: (q: SpeciesQuery = {}) => api.getCached<Paginated<SpeciesRowDto>>('/api/species', q),
+  peekList: (q: SpeciesQuery = {}) => api.peek<Paginated<SpeciesRowDto>>('/api/species', q),
   get: (id: number) => api.get<SpeciesRowDto>(`/api/species/${id}`),
   photos: (id: number) => api.get<PhotoDto[]>(`/api/species/${id}/photos`),
   grouped: (
@@ -39,10 +40,20 @@ export const Species = {
     q: Omit<SpeciesQuery, 'sort' | 'direction' | 'page' | 'per_page'> = {},
     /** `photos` : les lignes comptent les photos (Mes photos) au lieu des espèces. */
     count?: 'photos',
-  ) => api.get<ComparisonResult>('/api/species/grouped', {
+  ) => api.getCached<ComparisonResult>('/api/species/grouped', groupedParams(by, compareWith, q, count)),
+  peekGrouped: (
+    by: string,
+    compareWith: number[] = [],
+    q: Omit<SpeciesQuery, 'sort' | 'direction' | 'page' | 'per_page'> = {},
+    count?: 'photos',
+  ) => api.peek<ComparisonResult>('/api/species/grouped', groupedParams(by, compareWith, q, count)),
+};
+
+function groupedParams(by: string, compareWith: number[], q: object, count?: 'photos') {
+  return {
     by,
     compare_with: compareWith.length > 0 ? compareWith.join(',') : undefined,
     count,
     ...q,
-  }),
-};
+  };
+}

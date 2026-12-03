@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import L from 'leaflet';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -91,12 +91,20 @@ export function PageCarte() {
 
   const filterKey = photoFilterKey(searchParams);
 
-  useEffect(() => {
+  // useLayoutEffect : données en cache (retour sur l'onglet) affichées dès la première image.
+  useLayoutEffect(() => {
     const q = photoQueryFromParams(searchParams);
-    setLoading(true);
-    Photos.list({ ...q, all: true })
-      .then((r) => setPhotos(r.items.filter((p) => p.latitude != null && p.longitude != null)))
-      .finally(() => setLoading(false));
+    const located = (items: PhotoDto[]) => items.filter((p) => p.latitude != null && p.longitude != null);
+    const hit = Photos.peekList({ ...q, all: true });
+    if (hit) {
+      setPhotos(located(hit.items));
+      setLoading(false);
+    } else {
+      setLoading(true);
+      Photos.list({ ...q, all: true })
+        .then((r) => setPhotos(located(r.items)))
+        .finally(() => setLoading(false));
+    }
     setSelectedCluster(null);
   }, [filterKey, dataVersion]);
 

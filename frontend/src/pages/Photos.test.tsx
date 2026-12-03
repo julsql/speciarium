@@ -5,10 +5,10 @@ import { Photos } from '../api/photos';
 import { Species } from '../api/species';
 import type { PhotoDto } from '../types/api';
 
-vi.mock('../api/photos', () => ({ Photos: { list: vi.fn() } }));
+vi.mock('../api/photos', () => ({ Photos: { list: vi.fn(), peekList: vi.fn() } }));
 vi.mock('../hooks/useBackgroundUpload', () => ({ useBackgroundUpload: () => ({ dataVersion: 0 }) }));
 vi.mock('../components/ResponsiveSidebar', () => ({ ResponsiveSidebar: () => null }));
-vi.mock('../api/species', () => ({ Species: { grouped: vi.fn() } }));
+vi.mock('../api/species', () => ({ Species: { grouped: vi.fn(), peekGrouped: vi.fn() } }));
 vi.mock('../api/collections', () => ({ Collections: { list: vi.fn().mockResolvedValue([]) } }));
 vi.mock('../hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 1, currentCollectionId: 1 } }) }));
 
@@ -44,5 +44,18 @@ describe('PagePhotos — grouper par', () => {
     expect(vi.mocked(Species.grouped).mock.calls[0][0]).toBe('Pays');
     expect(vi.mocked(Species.grouped).mock.calls[0][3]).toBe('photos');
     expect(Photos.list).not.toHaveBeenCalledWith(expect.objectContaining({ group_by: 'Pays' }));
+  });
+});
+
+describe('PagePhotos — cache entre onglets', () => {
+  it('données déjà chargées : affichées sans nouvel appel ni squelette', () => {
+    vi.mocked(Photos.list).mockClear();
+    vi.mocked(Photos.peekList).mockReturnValue(
+      { items: [photo(1, 10)], total: 1, page: 1, per_page: 1 } as never);
+    render(<MemoryRouter><PagePhotos /></MemoryRouter>);
+    expect(screen.getByText(/^1 photographie sur 1 espèce$/)).toBeInTheDocument();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(Photos.list).not.toHaveBeenCalled();
+    vi.mocked(Photos.peekList).mockReturnValue(undefined);
   });
 });

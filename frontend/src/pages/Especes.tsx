@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Tokens, alpha } from '../design/tokens';
@@ -7,11 +7,11 @@ import { EmptyCollection, hasNoSearchCriteria } from '../components/EmptyCollect
 import { PhotoGrid, PhotoThumb } from '../components/PhotoThumb';
 import { Lightbox, LightboxData } from '../components/Lightbox';
 import { ResponsiveSidebar } from '../components/ResponsiveSidebar';
-import { Species } from '../api/species';
+import { Species, type SpeciesQuery } from '../api/species';
 import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { useViewport } from '../hooks/useViewport';
 import { formatDate } from '../design/format';
-import type { ComparisonResult, SpeciesRowDto } from '../types/api';
+import type { ComparisonResult, Paginated, SpeciesRowDto } from '../types/api';
 import { DETAILS_PANEL } from '../lib/panelWidth';
 import { ResizableAside } from '../components/ResizableAside';
 import { nextSort, type SortState } from '../lib/sortCycle';
@@ -76,7 +76,8 @@ export function PageEspeces() {
   const [rows, setRows] = useState<SpeciesRowDto[]>([]);
   const [total, setTotal] = useState(0);
   const [grouped, setGrouped] = useState<ComparisonResult | null>(null);
-  // Vrai dès le départ : squelette plutôt que « aucune espèce » avant la 1re réponse.
+  // Vrai dès le départ : squelette plutôt que « aucune espèce » avant la 1re réponse
+  // (l'effet de chargement l'éteint aussitôt si les données sont déjà en cache).
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [extraSpecies, setExtraSpecies] = useState<SpeciesRowDto | null>(null);
@@ -140,38 +141,18 @@ export function PageEspeces() {
     localStorage.setItem(COL_STORAGE_KEY, JSON.stringify(visible));
   }, [visible]);
 
-  useEffect(() => {
-    const q = stripEmpty({
-      search: filters.search,
-      latin_name: filters.latin_name,
-      french_name: filters.french_name,
-      kingdom: filters.kingdom,
-      class_field: filters.class_field,
-      order_field: filters.order_field,
-      family: filters.family,
-      continent: filters.continent,
-      country: filters.country,
-      region: filters.region,
-      year: filters.year ? parseInt(filters.year, 10) : undefined,
-      start_date: filters.start_date,
-      end_date: filters.end_date,
-    });
-    setLoading(true);
+  // useLayoutEffect : données en cache affichées dès la première image, sans squelette.
+  useLayoutEffect(() => {
+    const { q, compareIds, list } = speciesQueries(filters, requestedId);
     if (filters.group_by) {
-      const compareIds = filters.compare_with
-        ? filters.compare_with.split(',').map((s) => parseInt(s, 10)).filter((n) => !isNaN(n))
-        : [];
-      Species.grouped(filters.group_by, compareIds, q).then((r) => {
-        setGrouped(r); setRows([]); setTotal(0);
-      }).finally(() => setLoading(false));
+      const onGrouped = (r: ComparisonResult) => { setGrouped(r); setRows([]); setTotal(0); };
+      // Déjà chargé (retour sur l'onglet) : affichage immédiat, sans squelette.
+      const hit = Species.peekGrouped(filters.group_by, compareIds, q);
+      if (hit) { onGrouped(hit); setLoading(false); return; }
+      setLoading(true);
+      Species.grouped(filters.group_by, compareIds, q).then(onGrouped).finally(() => setLoading(false));
     } else {
-      Species.list({
-        ...q,
-        sort: filters.sort, direction: filters.direction,
-        page: filters.page, per_page: filters.per_page,
-        // Lien vers une espèce (ex. depuis la carte) : le backend renvoie la page qui la contient.
-        focus_id: requestedId ?? undefined,
-      }).then((r) => {
+      const onList = (r: Paginated<SpeciesRowDto>) => {
         setRows(r.items); setTotal(r.total); setGrouped(null);
         if (requestedId != null && r.items.find((x) => x.specieId === requestedId)) {
           setSelectedId(requestedId);
@@ -185,7 +166,11 @@ export function PageEspeces() {
             return next;
           }, { replace: true });
         }
-      }).finally(() => setLoading(false));
+      };
+      const hit = Species.peekList(list);
+      if (hit) { onList(hit); setLoading(false); return; }
+      setLoading(true);
+      Species.list(list).then(onList).finally(() => setLoading(false));
     }
   }, [filters, dataVersion]);
 
@@ -721,4 +706,36 @@ function Comments({ values }: { values: string[] }) {
       ))}
     </div>
   );
+}
+
+type SpeciesFilters = Record<string, string | number> & { compare_with: string; year: string };
+
+/** Requêtes de la page (liste ou groupement), identiques entre chargement et cache. */
+function speciesQueries(filters: SpeciesFilters, requestedId: number | null) {
+  const q = stripEmpty({
+    search: filters.search,
+    latin_name: filters.latin_name,
+    french_name: filters.french_name,
+    kingdom: filters.kingdom,
+    class_field: filters.class_field,
+    order_field: filters.order_field,
+    family: filters.family,
+    continent: filters.continent,
+    country: filters.country,
+    region: filters.region,
+    year: filters.year ? parseInt(filters.year, 10) : undefined,
+    start_date: filters.start_date,
+    end_date: filters.end_date,
+  }) as SpeciesQuery;
+  const compareIds = filters.compare_with
+    ? filters.compare_with.split(',').map((s) => parseInt(s, 10)).filter((n) => !isNaN(n))
+    : [];
+  const list: SpeciesQuery = {
+    ...q,
+    sort: filters.sort as string, direction: filters.direction as SpeciesQuery['direction'],
+    page: filters.page as number, per_page: filters.per_page as number,
+    // Lien vers une espèce (ex. depuis la carte) : le backend renvoie la page qui la contient.
+    focus_id: requestedId ?? undefined,
+  };
+  return { q, compareIds, list };
 }
