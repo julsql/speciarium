@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Tokens } from '../design/tokens';
@@ -49,18 +49,23 @@ export function PagePhotos() {
   // Read all filters from URL — same as Espèces
   const filterKey = photoFilterKey(searchParams);
 
-  useEffect(() => {
+  // useLayoutEffect : données en cache (retour sur l'onglet) affichées dès la première image.
+  useLayoutEffect(() => {
     if (groupBy) return;
     const q = photoQueryFromParams(searchParams);
+    const hit = Photos.peekList({ ...q, all: true });
+    if (hit) { setItems(hit.items); setLoading(false); return; }
     setLoading(true);
     Photos.list({ ...q, all: true })
       .then((r) => setItems(r.items))
       .finally(() => setLoading(false));
   }, [filterKey, dataVersion, groupBy]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!groupBy) { setGrouped(null); return; }
     const { species_id: _s, upload_action_id: _u, ...q } = photoQueryFromParams(searchParams);
+    const hit = Species.peekGrouped(groupBy, compareIds, q, 'photos');
+    if (hit) { setGrouped(hit); setLoading(false); return; }
     setLoading(true);
     Species.grouped(groupBy, compareIds, q, 'photos')
       .then(setGrouped)

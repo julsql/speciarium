@@ -5,7 +5,7 @@ import { Species } from '../api/species';
 import { Photos } from '../api/photos';
 import type { SpeciesRowDto } from '../types/api';
 
-vi.mock('../api/species', () => ({ Species: { list: vi.fn(), get: vi.fn(), grouped: vi.fn() } }));
+vi.mock('../api/species', () => ({ Species: { list: vi.fn(), get: vi.fn(), grouped: vi.fn(), peekList: vi.fn(), peekGrouped: vi.fn() } }));
 vi.mock('../hooks/useBackgroundUpload', () => ({ useBackgroundUpload: () => ({ dataVersion: 0 }) }));
 vi.mock('../components/ResponsiveSidebar', () => ({ ResponsiveSidebar: () => null }));
 vi.mock('../hooks/useAuth', () => ({

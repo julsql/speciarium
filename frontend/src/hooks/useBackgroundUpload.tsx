@@ -17,6 +17,7 @@ import { cancelOnServer } from '../upload/cancel';
 import { isAbortError, withRetry } from '../upload/retry';
 import { clearSession, loadSession, saveSession, type UploadSession } from '../upload/session';
 import { throttle } from '../upload/throttle';
+import { clearCache } from '../lib/queryCache';
 
 export type { FileMeta } from '../upload/plan';
 
@@ -110,7 +111,7 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
     abortRef.current = null;
     pendingRef.current = null;
     setState({ ...IDLE, stage: 'cancelled', collectionId });
-    if (reload) setDataVersion((v) => v + 1);
+    if (reload) { clearCache(); setDataVersion((v) => v + 1); }
     setTimeout(() => setState((prev) => (prev.stage === 'cancelled' ? IDLE : prev)), DONE_AUTO_HIDE_MS);
   }, [stopFollow]);
 
@@ -132,7 +133,7 @@ export function BackgroundUploadProvider({ children }: { children: ReactNode }) 
       total: s.total,
       error: ok ? undefined : i18n.t('layout:upload.error.server'),
     }));
-    setDataVersion((v) => v + 1);
+    { clearCache(); setDataVersion((v) => v + 1); }
     if (ok && s.failed === 0 && clientErrorsRef.current.length === 0) {
       setTimeout(() => setState((prev) => (prev.stage === 'done' ? IDLE : prev)), DONE_AUTO_HIDE_MS);
     }

@@ -25,7 +25,8 @@ export interface PhotoQuery {
 }
 
 export const Photos = {
-  list: (q: PhotoQuery = {}) => api.get<Paginated<PhotoDto>>('/api/photos', q),
+  list: (q: PhotoQuery = {}) => api.getCached<Paginated<PhotoDto>>('/api/photos', q),
+  peekList: (q: PhotoQuery = {}) => api.peek<Paginated<PhotoDto>>('/api/photos', q),
   /** Clés `chemin:sha256` de la collection (lues avant toute suppression). */
   hashes: (collectionId: number) =>
     api.get<{ keys: string[] }>('/api/photos/hash', { collection_id: collectionId }),
