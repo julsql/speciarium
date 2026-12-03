@@ -12,16 +12,25 @@ import { useAuth } from '../hooks/useAuth';
 import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { formatDate } from '../design/format';
 import type { PhotoDto, SpeciesRowDto } from '../types/api';
+import { groupByCoordinates, mergeNearby } from '../lib/mapClusters';
 
 const DEFAULT_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const DEFAULT_ATTRIBUTION = '&copy; OpenStreetMap';
 // Précision pour regrouper les photos prises au même endroit (~11 m à l'équateur)
 const CLUSTER_PRECISION = 4;
+// Distance à l'écran sous laquelle deux points fusionnent (recalculé à chaque zoom).
+const MERGE_RADIUS_PX = 40;
 
 interface Cluster {
+  key: string;
   lat: number;
   lng: number;
   photos: PhotoDto[];
+}
+
+/** Photos d'un groupe : la plus récente d'abord. */
+function byDateDesc(a: PhotoDto, b: PhotoDto): number {
+  return (b.date ?? '').localeCompare(a.date ?? '');
 }
 
 export function PageCarte() {
@@ -38,6 +47,7 @@ export function PageCarte() {
   const [photos, setPhotos] = useState<PhotoDto[]>([]);
   const [focusSpecies, setFocusSpecies] = useState<SpeciesRowDto | null>(null);
   const [selectedCluster, setSelectedCluster] = useState<Cluster | null>(null);
+  const [zoom, setZoom] = useState(2);
   const [calloutIndex, setCalloutIndex] = useState(0);
 
   const speciesId = searchParams.get('species_id');
@@ -55,6 +65,7 @@ export function PageCarte() {
     }).addTo(map);
     mapRef.current = map;
     markersLayerRef.current = L.layerGroup().addTo(map);
+    map.on('zoomend', () => setZoom(map.getZoom()));
     return () => { map.remove(); mapRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -97,20 +108,23 @@ export function PageCarte() {
     setSelectedCluster(null);
   }, [filterKey, dataVersion]);
 
-  // Cluster par coordonnées (arrondies à CLUSTER_PRECISION décimales)
+  // Photos au même endroit, puis fusion des points proches à l'écran pour le zoom courant.
+  const groups = useMemo(
+    () => groupByCoordinates(photos, (p) => ({ lat: p.latitude!, lng: p.longitude! }), CLUSTER_PRECISION),
+    [photos],
+  );
   const clusters: Cluster[] = useMemo(() => {
-    const map = new Map<string, Cluster>();
-    photos.forEach((p) => {
-      const key = `${p.latitude!.toFixed(CLUSTER_PRECISION)}_${p.longitude!.toFixed(CLUSTER_PRECISION)}`;
-      let cl = map.get(key);
-      if (!cl) {
-        cl = { lat: p.latitude!, lng: p.longitude!, photos: [] };
-        map.set(key, cl);
-      }
-      cl.photos.push(p);
-    });
-    return Array.from(map.values());
-  }, [photos]);
+    // Projection Web Mercator de Leaflet : pixels « monde » au zoom courant.
+    const project = (lat: number, lng: number) => {
+      const pt = L.CRS.EPSG3857.latLngToPoint(L.latLng(lat, lng), zoom);
+      return { x: pt.x, y: pt.y };
+    };
+    return mergeNearby(groups, project, MERGE_RADIUS_PX).map((c) => ({
+      key: c.key, lat: c.lat, lng: c.lng, photos: [...c.items].sort(byDateDesc),
+    }));
+  }, [groups, zoom]);
+
+  const currentPhoto = selectedCluster?.photos[calloutIndex] ?? selectedCluster?.photos[0];
 
   // Construire / mettre à jour les marqueurs
   useEffect(() => {
@@ -118,8 +132,7 @@ export function PageCarte() {
     markersLayerRef.current.clearLayers();
 
     clusters.forEach((cl) => {
-      const isSel = selectedCluster &&
-        cl.lat === selectedCluster.lat && cl.lng === selectedCluster.lng;
+      const isSel = currentPhoto != null && cl.photos.some((p) => p.id === currentPhoto.id);
       const radius = Math.min(20, 6 + Math.log2(cl.photos.length + 1) * 3);
       const m = L.circleMarker([cl.lat, cl.lng], {
         radius, color: '#2a1d10', weight: 1,
@@ -138,11 +151,22 @@ export function PageCarte() {
       markersLayerRef.current!.addLayer(m);
     });
 
-    if (clusters.length > 0 && !selectedCluster) {
-      const group = L.featureGroup(markersLayerRef.current.getLayers() as L.Layer[]);
-      try { mapRef.current.fitBounds(group.getBounds().pad(0.1)); } catch { /* bornes invalides : on garde la vue courante */ }
+    // Position exacte de la photo affichée quand le point regroupe plusieurs lieux.
+    if (currentPhoto && (currentPhoto.latitude !== selectedCluster?.lat
+      || currentPhoto.longitude !== selectedCluster?.lng)) {
+      markersLayerRef.current.addLayer(L.circleMarker([currentPhoto.latitude!, currentPhoto.longitude!], {
+        radius: 5, color: '#fffaee', weight: 2, fillColor: '#8b1a1a', fillOpacity: 1,
+        interactive: false,
+      }));
     }
-  }, [clusters, selectedCluster?.lat, selectedCluster?.lng]);
+  }, [clusters, currentPhoto, selectedCluster?.lat, selectedCluster?.lng]);
+
+  // Cadrage sur les photos à chaque changement de filtre (pas au zoom).
+  useEffect(() => {
+    if (!mapRef.current || photos.length === 0) return;
+    const bounds = L.latLngBounds(photos.map((p) => [p.latitude!, p.longitude!] as [number, number]));
+    try { mapRef.current.fitBounds(bounds.pad(0.1)); } catch { /* bornes invalides : on garde la vue courante */ }
+  }, [photos]);
 
   function clearSpeciesFilter() {
     const next = new URLSearchParams(searchParams);
@@ -288,7 +312,13 @@ function NavButton({ dir, onClick }: { dir: 'left' | 'right'; onClick: () => voi
       [dir]: 6, transform: 'translateY(-50%)',
       width: 28, height: 28, borderRadius: '50%',
       background: 'rgba(28,18,8,0.6)', color: Tokens.paperLight,
-      border: 'none', cursor: 'pointer', fontSize: 16, lineHeight: 1,
-    } as React.CSSProperties}>{dir === 'left' ? '‹' : '›'}</button>
+      border: 'none', cursor: 'pointer', padding: 0,
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+    } as React.CSSProperties}>
+      <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={dir === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
+      </svg>
+    </button>
   );
 }

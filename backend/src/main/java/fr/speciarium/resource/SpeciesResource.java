@@ -71,7 +71,8 @@ public class SpeciesResource {
         @RestQuery("sort") @DefaultValue("latin_name") String sort,
         @RestQuery("direction") @DefaultValue("asc") String direction,
         @RestQuery("page") @DefaultValue("1") int page,
-        @RestQuery("per_page") @DefaultValue("25") int perPage
+        @RestQuery("per_page") @DefaultValue("25") int perPage,
+        @RestQuery("focus_id") Long focusId
     ) {
         AppUser user = current.require();
         Collection col = collectionId != null
@@ -109,6 +110,15 @@ public class SpeciesResource {
         long total = idRows.size();
         int safe = Math.min(Math.max(perPage, 1), 200);
         int p = Math.max(page, 1);
+        // focus_id : renvoyer la page qui contient cette espèce (lien depuis la carte, etc.).
+        if (focusId != null) {
+            for (int i = 0; i < idRows.size(); i++) {
+                if (((Number) idRows.get(i)[0]).longValue() == focusId) {
+                    p = i / safe + 1;
+                    break;
+                }
+            }
+        }
         int from = Math.min((p - 1) * safe, idRows.size());
         int to = Math.min(from + safe, idRows.size());
         List<Object[]> slice = idRows.subList(from, to);

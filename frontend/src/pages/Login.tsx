@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ApiError } from '../api/client';
 import { Link, useNavigate } from 'react-router-dom';
 import { Paper, DoubleFrame, Divider, Logo } from '../components/atoms';
 import { Tokens } from '../design/tokens';
@@ -21,8 +22,11 @@ export function PageLogin() {
     try {
       await login(username, password);
       navigate('/especes');
-    } catch {
-      setError(t('login.invalidCredentials'));
+    } catch (err) {
+      // 401 = mauvais identifiants ; le reste (serveur injoignable, 5xx…) n'est pas de ton fait.
+      setError(err instanceof ApiError && err.status === 401
+        ? t('login.invalidCredentials')
+        : t('login.serverError'));
     } finally {
       setBusy(false);
     }
