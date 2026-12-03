@@ -31,7 +31,15 @@
     "title": "Aide — Speciarium",
     "import": {
       "title": "Importer vos photos",
-      "body": "Cliquez sur le bouton <strong>↑</strong> en haut. Sélectionnez un dossier dont les sous-dossiers sont organisés en <code>Pays / Région / Genre espèce détails ID.jpg</code>. Les métadonnées (date, GPS) sont extraites automatiquement."
+      "intro": "Cliquez sur le bouton <icon></icon> en haut de la page, puis sélectionnez un dossier organisé ainsi :",
+      "button": "Importer un dossier",
+      "example": {
+        "country": "France",
+        "region": "Bretagne",
+        "file": "Fringilla coelebs mâle 12.jpg"
+      },
+      "filename": "Un dossier par pays, un sous-dossier par région. Chaque photo est nommée : genre, espèce, détails (facultatif), puis un numéro.",
+      "metadata": "La date et la position GPS sont lues automatiquement dans les photos."
     },
     "filters": {
       "title": "Filtrer le catalogue",
