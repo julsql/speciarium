@@ -95,13 +95,15 @@ export function Header({ user }: { user: UserDto | null }) {
                 color: Tokens.ink, lineHeight: 0.9,
               }}>Speciarium</span>
               {currentCollection ? (
-                <button onClick={(e) => { e.stopPropagation(); setOpenCol(!openCol); }} style={{
+                <button onClick={(e) => { e.stopPropagation(); setOpenCol(!openCol); }}
+                  title={currentCollection.title} style={{
                   background: 'transparent', border: 'none', padding: 0,
                   fontFamily: '"EB Garamond", serif',
                   fontSize: isMobile ? 11 : 13, color: Tokens.inkSoft,
                   fontWeight: 600, letterSpacing: 0.3,
                   cursor: 'pointer', marginTop: 2, textAlign: 'left',
-                  maxWidth: isMobile ? 130 : 240,
+                  // Nom long accepté ; tronqué seulement s'il gêne la navigation.
+                  maxWidth: isMobile ? '45vw' : 'min(440px, 34vw)',
                   whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                 }}>
                   © {currentCollection.title} <span style={{ opacity: 0.5, fontSize: 10 }}>▼</span>
