@@ -59,6 +59,7 @@ public class UploadResource {
         @RestForm("metadata") String metadataJson,
         @RestForm("images") List<FileUpload> images
     ) {
+        requireUploadWorker();
         AppUser user = current.require();
         CollectionService.denyDemo(user);
         UUID uploadId = parseUploadId(uploadIdStr);
@@ -130,6 +131,7 @@ public class UploadResource {
     @Path("/{collectionId}/finalize")
     @Consumes(MediaType.APPLICATION_JSON)
     public Response finalizeUpload(@PathParam("collectionId") Long collectionId, FinalizeBody body) {
+        requireUploadWorker();
         AppUser user = current.require();
         CollectionService.denyDemo(user);
         UUID uploadId = parseUploadId(body == null ? null : body.uploadId());
@@ -164,6 +166,7 @@ public class UploadResource {
     @Path("/{collectionId}/cancel")
     @Consumes(MediaType.APPLICATION_JSON)
     public Response cancelUpload(@PathParam("collectionId") Long collectionId, CancelBody body) {
+        requireUploadWorker();
         AppUser user = current.require();
         CollectionService.denyDemo(user);
         UUID uploadId = parseUploadId(body == null ? null : body.uploadId());
@@ -192,6 +195,20 @@ public class UploadResource {
     private static ApiError closed(String status) {
         return new ApiError(409, "upload_closed", isCancel(status)
             ? "Cet envoi a été annulé." : "Cet envoi est déjà finalisé.");
+    }
+
+    /**
+     * Pendant un déploiement, une instance qui n'est pas (encore) leader de la file refuse
+     * les écritures d'upload : 503 + Retry-After, le client réessaie et tombe sur le leader.
+     */
+    private void requireUploadWorker() {
+        if (!queue.accepting()) {
+            throw new WebApplicationException(Response.status(503)
+                .header("Retry-After", "2")
+                .type(MediaType.APPLICATION_JSON)
+                .entity(Map.of("error", "upload_worker_unavailable"))
+                .build());
+        }
     }
 
     @GET

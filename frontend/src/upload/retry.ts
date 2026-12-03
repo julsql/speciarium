@@ -1,6 +1,7 @@
 import { ApiError } from '../api/client';
 
-export const RETRY_DELAYS_MS = [1000, 3000, 9000] as const;
+// Le dernier palier couvre la passation de la file d'upload lors d'un déploiement (503).
+export const RETRY_DELAYS_MS = [1000, 3000, 9000, 20000] as const;
 
 /** Erreur réseau (fetch rejeté), 5xx ou 429 : on retente. Les autres 4xx sont définitives. */
 export function isRetryable(e: unknown): boolean {

@@ -43,9 +43,10 @@ describe('withRetry', () => {
     const fn = vi.fn().mockRejectedValue(err);
     const p = withRetry(fn);
     const assertion = expect(p).rejects.toBe(err);
-    await vi.advanceTimersByTimeAsync(13_000);
+    // 1 + 3 + 9 + 20 s : assez pour la passation de la file lors d'un déploiement
+    await vi.advanceTimersByTimeAsync(33_000);
     await assertion;
-    expect(fn).toHaveBeenCalledTimes(4);
+    expect(fn).toHaveBeenCalledTimes(5);
   });
 
   it('ne retente pas une erreur 4xx', async () => {
