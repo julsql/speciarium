@@ -146,4 +146,22 @@ class SpeciesFocusTest {
             .get("/api/species/grouped").then().statusCode(200)
             .body("columns[0].total", equalTo(3));
     }
+
+    @Test
+    void grouper_par_pays_en_photos() {
+        AppUser user = data.user("grpph");
+        Collection col = Collection.<Collection>find("owner.id", user.id).firstResult();
+        String prefix = "Gph" + UUID.randomUUID().toString().substring(0, 6).toLowerCase();
+        var a = data.species(prefix + " a");
+        data.photo(col, user, a, "France", "", OffsetDateTime.now());
+        data.photo(col, user, a, "France", "", OffsetDateTime.now());
+        data.photo(col, user, a, "Espagne", "", OffsetDateTime.now());
+        String cookie = TestData.login(user);
+
+        given().cookie("speciarium_session", cookie).queryParam("by", "Pays").queryParam("count", "photos")
+            .queryParam("latin_name", prefix)
+            .get("/api/species/grouped").then().statusCode(200)
+            .body("columns[0].total", equalTo(3))
+            .body("rows.find { it.name == 'France' }.collection_" + col.id, equalTo(2));
+    }
 }

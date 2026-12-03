@@ -13,14 +13,20 @@ import { formatDate } from '../design/format';
 import type { PhotoDto } from '../types/api';
 import { groupPhotos, type Grouping } from './photoSections';
 import { photoFilterKey, photoQueryFromParams } from '../lib/photoFilters';
-import { PhotoCardsSkeleton, SkeletonBlock } from '../components/Skeleton';
+import { PhotoCardsSkeleton, SkeletonBlock, TableRowsSkeleton } from '../components/Skeleton';
+import { GroupedTable } from '../components/GroupedTable';
+import { CompareCollections } from '../components/CompareCollections';
+import { Species } from '../api/species';
+import { Collections } from '../api/collections';
+import { useAuth } from '../hooks/useAuth';
+import type { CollectionDto, ComparisonResult } from '../types/api';
 
 type Size = 'sm' | 'md' | 'lg';
 const SIZES: Record<Size, number> = { sm: 80, md: 130, lg: 200 };
 
 export function PagePhotos() {
-  const [searchParams] = useSearchParams();
-  const { t } = useTranslation(['photos', 'common']);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { t } = useTranslation(['photos', 'common', 'especes']);
   const { dataVersion } = useBackgroundUpload();
   const { isMobile } = useViewport();
   const [items, setItems] = useState<PhotoDto[]>([]);
@@ -28,17 +34,49 @@ export function PagePhotos() {
   const [size, setSize] = useState<Size>('md');
   const [grouping, setGrouping] = useState<Grouping>('year');
   const [lightbox, setLightbox] = useState<LightboxData | null>(null);
+  const { user } = useAuth();
+  const [collections, setCollections] = useState<CollectionDto[]>([]);
+  const [grouped, setGrouped] = useState<ComparisonResult | null>(null);
+
+  // « Grouper par » de la barre latérale : statistiques des photos au lieu de la galerie.
+  const groupBy = searchParams.get('group_by') ?? '';
+  const compareWith = searchParams.get('compare_with') ?? '';
+  const compareIds = compareWith
+    ? compareWith.split(',').map((x) => parseInt(x, 10)).filter((n) => !isNaN(n))
+    : [];
+  const otherCollections = collections.filter((c) => c.id !== user?.currentCollectionId);
 
   // Read all filters from URL — same as Espèces
   const filterKey = photoFilterKey(searchParams);
 
   useEffect(() => {
+    if (groupBy) return;
     const q = photoQueryFromParams(searchParams);
     setLoading(true);
     Photos.list({ ...q, all: true })
       .then((r) => setItems(r.items))
       .finally(() => setLoading(false));
-  }, [filterKey, dataVersion]);
+  }, [filterKey, dataVersion, groupBy]);
+
+  useEffect(() => {
+    if (!groupBy) { setGrouped(null); return; }
+    const { species_id: _s, upload_action_id: _u, ...q } = photoQueryFromParams(searchParams);
+    setLoading(true);
+    Species.grouped(groupBy, compareIds, q, 'photos')
+      .then(setGrouped)
+      .finally(() => setLoading(false));
+  }, [filterKey, dataVersion, groupBy, compareWith]);
+
+  useEffect(() => {
+    if (groupBy) Collections.list().then(setCollections).catch(() => setCollections([]));
+  }, [groupBy]);
+
+  function setCompare(ids: number[]) {
+    const next = new URLSearchParams(searchParams);
+    if (ids.length > 0) next.set('compare_with', ids.join(','));
+    else next.delete('compare_with');
+    setSearchParams(next, { replace: true });
+  }
 
   const sections = useMemo(
     () => groupPhotos(items, grouping, t('unknownYear')),
@@ -78,10 +116,14 @@ export function PagePhotos() {
             <h2 style={{
               margin: 0, fontFamily: '"Cormorant Garamond", serif',
               fontSize: 28, fontWeight: 600,
-            }}>{t('title')}</h2>
+            }}>{groupBy ? t('especes:groupedBy', { groupBy: groupBy.toLowerCase() }) : t('title')}</h2>
             <div style={{
               color: Tokens.inkMuted, fontSize: 13, marginTop: 2, fontStyle: 'italic',
-            }}>{loading && items.length === 0
+            }}>{groupBy
+              ? (grouped
+                ? t('especes:valueCount', { count: grouped.rows.filter((r) => !r.isTotal).length })
+                : <SkeletonBlock w={120} h={12} />)
+              : loading && items.length === 0
               ? <SkeletonBlock w={200} h={12} />
               : t('summary', {
                 photos: t('common:count.photography', { count: items.length }),
@@ -89,6 +131,7 @@ export function PagePhotos() {
               })}</div>
           </div>
           <div style={{ flex: 1 }} />
+          {!groupBy && <>
           <span style={{ fontSize: 13, color: Tokens.inkMuted, fontStyle: 'italic' }}>{t('groupBy')}</span>
           <div style={{ display: 'flex', border: `1px solid ${Tokens.inkMuted}` }}>
             {([['year', t('grouping.year')], ['species', t('grouping.species')], ['place', t('grouping.place')]] as [Grouping, string][])
@@ -115,7 +158,23 @@ export function PagePhotos() {
               }}>{k === 'sm' ? '⊟' : k === 'md' ? '⊞' : '◰'}</button>
             ))}
           </div>
+          </>}
         </div>
+
+        {groupBy ? (
+          <div style={{
+            flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column',
+            padding: isMobile ? '18px 14px 100px' : '24px 32px',
+          }}>
+            <CompareCollections collections={otherCollections} selected={compareIds} userId={user?.id}
+              onChange={setCompare} />
+            {grouped
+              ? <GroupedTable data={grouped} groupBy={groupBy} unit="photos" />
+              : <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <tbody><TableRowsSkeleton columns={2 + compareIds.length} /></tbody>
+              </table>}
+          </div>
+        ) : (
 
         <div style={{
           flex: 1, overflow: 'auto',
@@ -170,6 +229,7 @@ export function PagePhotos() {
             }}>{t('empty')}</div>
           )}
         </div>
+        )}
       </main>
 
       <Lightbox open={!!lightbox} data={lightbox}
