@@ -120,7 +120,9 @@
       "order": "Ordre",
       "family": "Famille"
     },
-    "resize": "Redimensionner les filtres (glisser, ou flèches gauche/droite ; double-clic pour réinitialiser)"
+    "resize": "Redimensionner les filtres (glisser, ou flèches gauche/droite ; double-clic pour réinitialiser)",
+    "collapse": "Masquer les filtres",
+    "expand": "Afficher les filtres"
   },
   "lightbox": {
     "takenOn": "Photo prise le {{date}} en {{country}}",

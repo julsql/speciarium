@@ -282,7 +282,8 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
   return asDrawer
     ? <aside style={asideStyle}>{content}</aside>
     : (
-      <ResizableAside bounds={FILTERS_PANEL} side="left" label={t('sidebar.resize')} style={asideStyle}>
+      <ResizableAside bounds={FILTERS_PANEL} side="left" label={t('sidebar.resize')} style={asideStyle}
+        collapse={{ collapse: t('sidebar.collapse'), expand: t('sidebar.expand') }}>
         {content}
       </ResizableAside>
     );
