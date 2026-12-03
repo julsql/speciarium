@@ -57,6 +57,7 @@ public class SpeciesResource {
         @RestQuery("latin_name") String latinName,
         @RestQuery("french_name") String frenchName,
         @RestQuery("kingdom") String kingdom,
+        @RestQuery("phylum") String phylum,
         @RestQuery("class_field") String classField,
         @RestQuery("order_field") String orderField,
         @RestQuery("family") String family,
@@ -82,7 +83,7 @@ public class SpeciesResource {
             : collections.requireActive(user);
 
         FilterClause clause = buildPhotoFilter(col.id, search, latinName, frenchName, kingdom,
-            classField, orderField, family, year, startDate, endDate,
+            phylum, classField, orderField, family, year, startDate, endDate,
             continent, country, region, details, latitude, longitude);
 
         // 1. Récupérer les ids d'espèces uniques + leur min_year + nb photos
@@ -195,6 +196,7 @@ public class SpeciesResource {
         @RestQuery("latin_name") String latinName,
         @RestQuery("french_name") String frenchName,
         @RestQuery("kingdom") String kingdom,
+        @RestQuery("phylum") String phylum,
         @RestQuery("class_field") String classField,
         @RestQuery("order_field") String orderField,
         @RestQuery("family") String family,
@@ -241,7 +243,7 @@ public class SpeciesResource {
 
         List<Long> collectionIds = ordered.stream().map(c -> c.id).toList();
         FilterClause clause = buildPhotoFilterMulti(collectionIds, search, latinName, frenchName, kingdom,
-            classField, orderField, family, year, startDate, endDate,
+            phylum, classField, orderField, family, year, startDate, endDate,
             continent, country, region, null, null, null);
 
         String numbered = numberPlaceholders(clause.whereJpql, 1);
@@ -392,7 +394,7 @@ public class SpeciesResource {
 
     private FilterClause buildPhotoFilter(
         Long collectionId, String search, String latinName, String frenchName, String kingdom,
-        String classField, String orderField, String family, Integer year,
+        String phylum, String classField, String orderField, String family, Integer year,
         String startDate, String endDate, String continent, String country,
         String region, String details, Double latitude, Double longitude
     ) {
@@ -405,6 +407,7 @@ public class SpeciesResource {
         if (notBlank(latinName)) { addIlike(sql, jpql, params, "s.latin_name", "p.specie.latinName", latinName); }
         if (notBlank(frenchName)) { addIlike(sql, jpql, params, "s.french_name", "p.specie.frenchName", frenchName); }
         if (notBlank(kingdom)) { addEqOrLike(sql, jpql, params, "s.kingdom", "p.specie.kingdom", kingdom); }
+        if (notBlank(phylum)) { addEqOrLike(sql, jpql, params, "s.phylum", "p.specie.phylum", phylum); }
         if (notBlank(classField)) { addEqOrLike(sql, jpql, params, "s.class_field", "p.specie.classField", classField); }
         if (notBlank(orderField)) { addEqOrLike(sql, jpql, params, "s.order_field", "p.specie.orderField", orderField); }
         if (notBlank(family)) { addEqOrLike(sql, jpql, params, "s.family", "p.specie.family", family); }
@@ -443,7 +446,7 @@ public class SpeciesResource {
     /** Variante multi-collections : `p.collection.id in (?, ?, ...)`. */
     private FilterClause buildPhotoFilterMulti(
         List<Long> collectionIds, String search, String latinName, String frenchName, String kingdom,
-        String classField, String orderField, String family, Integer year,
+        String phylum, String classField, String orderField, String family, Integer year,
         String startDate, String endDate, String continent, String country,
         String region, String details, Double latitude, Double longitude
     ) {
@@ -461,6 +464,7 @@ public class SpeciesResource {
         if (notBlank(latinName)) addIlike(sql, jpql, params, "s.latin_name", "p.specie.latinName", latinName);
         if (notBlank(frenchName)) addIlike(sql, jpql, params, "s.french_name", "p.specie.frenchName", frenchName);
         if (notBlank(kingdom)) addEqOrLike(sql, jpql, params, "s.kingdom", "p.specie.kingdom", kingdom);
+        if (notBlank(phylum)) addEqOrLike(sql, jpql, params, "s.phylum", "p.specie.phylum", phylum);
         if (notBlank(classField)) addEqOrLike(sql, jpql, params, "s.class_field", "p.specie.classField", classField);
         if (notBlank(orderField)) addEqOrLike(sql, jpql, params, "s.order_field", "p.specie.orderField", orderField);
         if (notBlank(family)) addEqOrLike(sql, jpql, params, "s.family", "p.specie.family", family);

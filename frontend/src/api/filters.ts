@@ -1,12 +1,13 @@
 import { api } from './client';
 
 export interface FilterQuery {
-  field: 'continent' | 'country' | 'region' | 'year' | 'kingdom' | 'class' | 'order' | 'family';
+  field: 'continent' | 'country' | 'region' | 'year' | 'kingdom' | 'phylum' | 'class' | 'order' | 'family';
   continent?: string;
   country?: string;
   region?: string;
   year?: number;
   kingdom?: string;
+  phylum?: string;
   class?: string;
   order?: string;
 }

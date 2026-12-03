@@ -2,7 +2,7 @@ import type { PhotoQuery } from '../api/photos';
 
 /** Filtres de la barre latérale transmis à l'API des photos (Mes photos, Ma carte). */
 const TEXT_KEYS = [
-  'search', 'latin_name', 'french_name', 'details', 'kingdom', 'class_field', 'order_field',
+  'search', 'latin_name', 'french_name', 'details', 'kingdom', 'phylum', 'class_field', 'order_field',
   'family', 'continent', 'country', 'region', 'start_date', 'end_date', 'upload_action_id',
 ] as const;
 

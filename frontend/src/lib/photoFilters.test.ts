@@ -6,6 +6,10 @@ describe('photoQueryFromParams', () => {
     expect(q).toEqual({ search: 'ecureuil', latin_name: 'Sciurus', french_name: 'Merle' });
   });
 
+  it('transmet le filtre embranchement', () => {
+    expect(photoQueryFromParams(new URLSearchParams('phylum=Chordata'))).toEqual({ phylum: 'Chordata' });
+  });
+
   it('convertit année et espèce, ignore les valeurs vides', () => {
     const q = photoQueryFromParams(new URLSearchParams('year=2024&species_id=12&country=&search=%20%20'));
     expect(q).toEqual({ year: 2024, species_id: 12 });

@@ -7,6 +7,7 @@ export interface SpeciesQuery {
   latin_name?: string;
   french_name?: string;
   kingdom?: string;
+  phylum?: string;
   class_field?: string;
   order_field?: string;
   family?: string;

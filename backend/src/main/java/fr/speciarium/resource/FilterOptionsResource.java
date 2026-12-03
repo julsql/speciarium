@@ -38,6 +38,7 @@ public class FilterOptionsResource {
         @QueryParam("region") String region,
         @QueryParam("year") Integer year,
         @QueryParam("kingdom") String kingdom,
+        @QueryParam("phylum") String phylum,
         @QueryParam("class") String classField,
         @QueryParam("order") String orderField
     ) {
@@ -50,6 +51,7 @@ public class FilterOptionsResource {
             case "region" -> "p.region";
             case "year" -> "p.year";
             case "kingdom" -> "p.specie.kingdom";
+            case "phylum" -> "p.specie.phylum";
             case "class" -> "p.specie.classField";
             case "order" -> "p.specie.orderField";
             case "family" -> "p.specie.family";
@@ -82,6 +84,9 @@ public class FilterOptionsResource {
         }
         if (kingdom != null && !"kingdom".equals(field)) {
             q.append(" and p.specie.kingdom = :kingdom"); params.put("kingdom", kingdom);
+        }
+        if (phylum != null && !"phylum".equals(field)) {
+            q.append(" and p.specie.phylum = :phylum"); params.put("phylum", phylum);
         }
         if (classField != null && !"class".equals(field)) {
             q.append(" and p.specie.classField = :cls"); params.put("cls", classField);

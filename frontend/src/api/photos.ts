@@ -9,6 +9,7 @@ export interface PhotoQuery {
   start_date?: string;
   end_date?: string;
   kingdom?: string;
+  phylum?: string;
   class_field?: string;
   order_field?: string;
   family?: string;

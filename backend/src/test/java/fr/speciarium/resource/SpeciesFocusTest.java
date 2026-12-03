@@ -164,4 +164,27 @@ class SpeciesFocusTest {
             .body("columns[0].total", equalTo(3))
             .body("rows.find { it.name == 'France' }.collection_" + col.id, equalTo(2));
     }
+
+    @Test
+    void filtre_par_embranchement() {
+        AppUser user = data.user("phy");
+        Collection col = Collection.<Collection>find("owner.id", user.id).firstResult();
+        String prefix = "Phy" + UUID.randomUUID().toString().substring(0, 6).toLowerCase();
+        var oiseau = data.species(prefix + " a");
+        var insecte = data.species(prefix + " b");
+        data.setPhylum(oiseau.id, "Chordata");
+        data.setPhylum(insecte.id, "Arthropoda");
+        data.photo(col, user, oiseau, "France", "", OffsetDateTime.now());
+        data.photo(col, user, insecte, "France", "", OffsetDateTime.now());
+        String cookie = TestData.login(user);
+
+        given().cookie("speciarium_session", cookie).queryParam("phylum", "Chordata")
+            .get("/api/species").then().statusCode(200)
+            .body("total", equalTo(1)).body("items[0].specieId", equalTo(oiseau.id.intValue()));
+        given().cookie("speciarium_session", cookie).queryParam("phylum", "Arthropoda").queryParam("all", true)
+            .get("/api/photos").then().statusCode(200).body("total", equalTo(1));
+        given().cookie("speciarium_session", cookie).queryParam("field", "phylum")
+            .get("/api/filter-options").then().statusCode(200)
+            .body("options", org.hamcrest.Matchers.hasItems("Arthropoda", "Chordata"));
+    }
 }
