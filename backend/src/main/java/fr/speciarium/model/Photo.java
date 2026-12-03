@@ -54,6 +54,10 @@ public class Photo extends PanacheEntityBase {
     @JoinColumn(name = "upload_action_id")
     public UploadAction uploadAction;
 
+    /** Photo épinglée de l'espèce dans la collection (vignette du tableau). Une au plus. */
+    @Column(nullable = false)
+    public boolean pinned;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     public OffsetDateTime createdAt;
 

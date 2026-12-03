@@ -325,7 +325,7 @@ public class SpeciesResource {
         Species s = Species.findById(id);
         if (s == null) throw new NotFoundException();
         List<Photo> ps = Photo.<Photo>list(
-            "specie.id = ?1 and collection.id = ?2 order by date desc nulls last, id desc",
+            "specie.id = ?1 and collection.id = ?2 order by pinned desc, date desc nulls last, id desc",
             id, col.id);
         return new SpeciesRowDto(
             s.id, s.latinName, s.genus, s.species, s.frenchName,
@@ -345,7 +345,7 @@ public class SpeciesResource {
         AppUser user = current.require();
         Collection col = collections.requireActive(user);
         return Photo.<Photo>list(
-            "specie.id = ?1 and collection.id = ?2 order by date desc nulls last, id desc", id, col.id)
+            "specie.id = ?1 and collection.id = ?2 order by pinned desc, date desc nulls last, id desc", id, col.id)
             .stream().map(PhotoDto::from).toList();
     }
 
@@ -354,7 +354,8 @@ public class SpeciesResource {
             p.id, p.thumbnail, p.photo, p.year, p.date,
             p.continent, p.country, p.region, p.details,
             p.latitude, p.longitude,
-            extractNumberPicture(p.thumbnail)
+            extractNumberPicture(p.thumbnail),
+            p.pinned
         );
     }
 
@@ -562,7 +563,7 @@ public class SpeciesResource {
         String numbered = numberPlaceholders(clause.whereJpql, 1);
         String jpql = "select p from Photo p where " + numbered +
             " and p.specie.id in ?" + (paramCount + 1) +
-            " order by p.date desc nulls last, p.id desc";
+            " order by p.pinned desc, p.date desc nulls last, p.id desc";
         var q = em.createQuery(jpql, Photo.class);
         for (int k = 0; k < clause.params.size(); k++) q.setParameter(k + 1, clause.params.get(k));
         q.setParameter(paramCount + 1, ids);

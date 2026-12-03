@@ -8,9 +8,12 @@ import fr.speciarium.security.CurrentUser;
 import fr.speciarium.service.CollectionService;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.panache.common.Parameters;
+import fr.speciarium.common.ApiError;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 import java.util.List;
 import java.util.Map;
@@ -103,6 +106,42 @@ public class PhotoResource {
     private String stripMediaPrefix(String path, Long collectionId) {
         String prefix = "/media/main/images/" + collectionId + "/small/";
         return path != null && path.startsWith(prefix) ? path.substring(prefix.length()) : path;
+    }
+
+    /**
+     * Épingle une photo : elle devient la vignette de son espèce dans le tableau (une seule
+     * photo épinglée par espèce et par collection). Réservé au propriétaire de la collection.
+     */
+    @PUT
+    @Path("/{id}/pin")
+    @Transactional
+    public Response pin(@PathParam("id") Long id) {
+        Photo photo = ownedPhoto(id);
+        if (!photo.pinned) {
+            Photo.update("pinned = false where collection.id = ?1 and specie.id = ?2 and pinned = true",
+                photo.collection.id, photo.specie.id);
+            Photo.flush();
+            photo.pinned = true;
+        }
+        return Response.noContent().build();
+    }
+
+    /** Retire l'épingle : la vignette redevient la photo la plus récente. */
+    @DELETE
+    @Path("/{id}/pin")
+    @Transactional
+    public Response unpin(@PathParam("id") Long id) {
+        ownedPhoto(id).pinned = false;
+        return Response.noContent().build();
+    }
+
+    private Photo ownedPhoto(Long id) {
+        AppUser user = current.require();
+        CollectionService.denyDemo(user);
+        Photo photo = Photo.findById(id);
+        if (photo == null) throw new ApiError(404, "not_found", "Photo introuvable");
+        collections.requireOwned(user, photo.collection.id);
+        return photo;
     }
 
     private static boolean notBlank(String s) { return s != null && !s.isBlank(); }
