@@ -10,6 +10,8 @@ const PAGE_KEYS: [RegExp, string][] = [
   [/^\/profil\/?$/, 'pageTitle.profil'],
   [/^\/recap\/?$/, 'pageTitle.recap'],
   [/^\/profile\/retrospective\//, 'pageTitle.sharedRecap'],
+  [/^\/forgot-password\/?$/, 'pageTitle.forgotPassword'],
+  [/^\/reset-password\//, 'pageTitle.resetPassword'],
 ];
 
 /** Titre de l'onglet : « Speciarium - Mes espèces » ; null si la page n'en a pas. */

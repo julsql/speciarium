@@ -201,8 +201,10 @@
     }
   },
   "pageTitle": {
-    "profil": "Mon profil",
-    "recap": "Ma rétrospective",
-    "sharedRecap": "Rétrospective"
+    "profil": "Profil",
+    "recap": "Récap",
+    "sharedRecap": "Récap",
+    "forgotPassword": "Mot de passe oublié",
+    "resetPassword": "Nouveau mot de passe"
   }
 }
