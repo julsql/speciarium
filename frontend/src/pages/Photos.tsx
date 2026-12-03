@@ -187,7 +187,7 @@ export function PagePhotos() {
                   <h3 style={{
                     margin: 0, fontFamily: '"Cormorant Garamond", serif',
                     fontSize: 22, fontWeight: 600,
-                  }}>{title}</h3>
+                  }}>{grouping === 'species' ? <SpeciesTitle title={title} /> : title}</h3>
                   <div style={{ flex: 1, height: 1, background: Tokens.inkLight, opacity: 0.5 }} />
                   <span style={{
                     fontFamily: '"JetBrains Mono", monospace', fontSize: 11,
@@ -236,5 +236,16 @@ export function PagePhotos() {
         onClose={() => setLightbox(null)}
         onChange={(i) => setLightbox(lightbox ? { ...lightbox, index: i } : null)} />
     </div>
+  );
+}
+
+/** Titre de section par espèce : nom latin en italique, nom vernaculaire droit. */
+function SpeciesTitle({ title }: { title: string }) {
+  const [latin, ...rest] = title.split(' · ');
+  return (
+    <>
+      <Latin>{latin}</Latin>
+      {rest.length > 0 && <span style={{ fontWeight: 400 }}> · {rest.join(' · ')}</span>}
+    </>
   );
 }

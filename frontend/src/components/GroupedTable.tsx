@@ -5,6 +5,7 @@ import { barPercent, sharePercent } from '../lib/percent';
 import { sortGroupedRows } from '../lib/groupedSort';
 import { nextSort, type SortState } from '../lib/sortCycle';
 import type { ComparisonResult } from '../types/api';
+import { Latin } from './atoms';
 
 const tdStyle: React.CSSProperties = {
   padding: '8px 12px', fontSize: 16, color: Tokens.ink, verticalAlign: 'middle',
@@ -76,7 +77,9 @@ export function GroupedTable({ data, groupBy, unit }: {
               background: r.isTotal ? Tokens.paperDark : 'transparent',
               fontWeight: r.isTotal ? 600 : 400,
             }}>
-              <td style={{ ...tdStyle, fontStyle: r.isTotal ? 'italic' : 'normal' }}>{r.name}</td>
+              <td style={{ ...tdStyle, fontStyle: r.isTotal ? 'italic' : 'normal' }}>
+                {groupBy === 'Espèce' && !r.isTotal ? <Latin>{r.name}</Latin> : r.name}
+              </td>
               {columns.map((c, i) => (
                 <td key={c.id} style={tdStyle}>
                   <ShareBar value={Number(r[`collection_${c.id}`]) || 0} total={totals[i]}

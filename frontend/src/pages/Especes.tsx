@@ -363,7 +363,7 @@ export function PageEspeces() {
                       {visible.class && <td style={tdStyle}>{row.classField || '—'}</td>}
                       {visible.order && <td style={tdStyle}>{row.orderField || '—'}</td>}
                       {visible.family && <td style={tdStyle}>{row.family || '—'}</td>}
-                      {visible.genus && <td style={tdStyle}>{row.genus || '—'}</td>}
+                      {visible.genus && <td style={tdStyle}>{row.genus ? <Latin>{row.genus}</Latin> : '—'}</td>}
                       {visible.continent && <td style={tdStyle}><MultiLine values={row.continents} /></td>}
                       {visible.country && <td style={tdStyle}><MultiLine values={row.countries} /></td>}
                       {visible.region && <td style={tdStyle}><MultiLine values={row.regions} /></td>}
