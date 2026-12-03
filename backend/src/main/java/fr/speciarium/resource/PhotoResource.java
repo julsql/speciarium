@@ -33,6 +33,7 @@ public class PhotoResource {
         @QueryParam("french_name") String frenchName,
         @QueryParam("details") String details,
         @QueryParam("kingdom") String kingdom,
+        @QueryParam("phylum") String phylum,
         @QueryParam("class_field") String classField,
         @QueryParam("order_field") String orderField,
         @QueryParam("family") String family,
@@ -79,6 +80,7 @@ public class PhotoResource {
             params.and("details", SearchText.pattern(details));
         }
         if (notBlank(kingdom)) { q.append(" and p.specie.kingdom = :kingdom"); params.and("kingdom", kingdom); }
+        if (notBlank(phylum)) { q.append(" and p.specie.phylum = :phylum"); params.and("phylum", phylum); }
         if (notBlank(classField)) { q.append(" and p.specie.classField = :cls"); params.and("cls", classField); }
         if (notBlank(orderField)) { q.append(" and p.specie.orderField = :ord"); params.and("ord", orderField); }
         if (notBlank(family)) { q.append(" and p.specie.family = :fam"); params.and("fam", family); }

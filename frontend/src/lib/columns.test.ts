@@ -16,9 +16,10 @@ describe('colonnes visibles', () => {
     expect('bidon' in c).toBe(false);
   });
 
-  it('seuls les écarts aux défauts sont enregistrés', () => {
-    expect(columnChoices({ ...DEFAULT_COLUMNS, region: true, year: false }))
-      .toEqual({ region: true, year: false });
-    expect(columnChoices(DEFAULT_COLUMNS)).toEqual({});
+  it('enregistre l’état complet de toutes les colonnes', () => {
+    const saved = columnChoices({ ...DEFAULT_COLUMNS, region: true, year: false });
+    expect(Object.keys(saved)).toHaveLength(Object.keys(DEFAULT_COLUMNS).length);
+    expect(saved).toMatchObject({ photo: true, region: true, year: false, kingdom: false });
+    expect(columnsFor(saved)).toEqual({ ...DEFAULT_COLUMNS, region: true, year: false });
   });
 });

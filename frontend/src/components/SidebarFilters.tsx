@@ -38,6 +38,7 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
   const [regionOpts, setRegionOpts] = useState<string[]>([]);
   const [yearOpts, setYearOpts] = useState<string[]>([]);
   const [kingdomOpts, setKingdomOpts] = useState<string[]>([]);
+  const [phylumOpts, setPhylumOpts] = useState<string[]>([]);
   const [classOpts, setClassOpts] = useState<string[]>([]);
   const [orderOpts, setOrderOpts] = useState<string[]>([]);
   const [familyOpts, setFamilyOpts] = useState<string[]>([]);
@@ -48,6 +49,7 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
     region: searchParams.get('region') ?? '',
     year: searchParams.get('year') ?? '',
     kingdom: searchParams.get('kingdom') ?? '',
+    phylum: searchParams.get('phylum') ?? '',
     class_field: searchParams.get('class_field') ?? '',
     order_field: searchParams.get('order_field') ?? '',
     family: searchParams.get('family') ?? '',
@@ -61,10 +63,12 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
       region: searchParams.get('region') || undefined,
       year: searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : undefined,
       kingdom: searchParams.get('kingdom') || undefined,
+      phylum: searchParams.get('phylum') || undefined,
       class: searchParams.get('class_field') || undefined,
       order: searchParams.get('order_field') || undefined,
     };
     Filters.options({ field: 'kingdom', ...ctx }).then((r) => setKingdomOpts(r.options));
+    Filters.options({ field: 'phylum', ...ctx }).then((r) => setPhylumOpts(r.options));
     Filters.options({ field: 'class', ...ctx }).then((r) => setClassOpts(r.options));
     Filters.options({ field: 'order', ...ctx }).then((r) => setOrderOpts(r.options));
     Filters.options({ field: 'family', ...ctx }).then((r) => setFamilyOpts(r.options));
@@ -86,6 +90,7 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
     latin_name: searchParams.get('latin_name') ?? '',
     french_name: searchParams.get('french_name') ?? '',
     kingdom: searchParams.get('kingdom') ?? '',
+    phylum: searchParams.get('phylum') ?? '',
     class_field: searchParams.get('class_field') ?? '',
     order_field: searchParams.get('order_field') ?? '',
     family: searchParams.get('family') ?? '',
@@ -182,6 +187,12 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
       <FilterBlock label={t('sidebar.vernacular')}>
         <DatalistInput value={v.french_name}
           onChange={(val) => update({ french_name: val })} />
+      </FilterBlock>
+
+      <FilterBlock label={t('sidebar.phylum')}>
+        <DatalistInput value={v.phylum}
+          options={phylumOpts}
+          onChange={(val) => update({ phylum: val })} />
       </FilterBlock>
 
       <FilterBlock label={t('sidebar.class')}>

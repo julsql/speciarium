@@ -1,7 +1,7 @@
 /**
- * Colonnes visibles du tableau des espèces. Les choix de chaque utilisateur sont enregistrés
- * en base (`speciesColumns`), sous forme d'écarts aux défauts : un changement de défaut
- * s'applique donc à ceux qui n'ont pas modifié la colonne concernée.
+ * Colonnes visibles du tableau des espèces, enregistrées en base (`speciesColumns`).
+ * Vide : l'utilisateur n'a rien changé, il suit les défauts. Dès son premier changement,
+ * l'état complet de toutes les colonnes est enregistré.
  */
 export type Columns = Record<string, boolean>;
 
@@ -20,14 +20,14 @@ export const DEFAULT_COLUMNS = on(
   'photo', 'latin', 'french', 'order', 'continent', 'country', 'year', 'date', 'comments',
 );
 
-/** Colonnes affichées : défauts + choix enregistrés de l'utilisateur. */
+/** Colonnes affichées : choix enregistrés, sinon défauts (une colonne ajoutée plus tard prend son défaut). */
 export function columnsFor(saved?: Columns | null): Columns {
   const known = Object.fromEntries(
     Object.entries(saved ?? {}).filter(([k, v]) => k in ALL_OFF && typeof v === 'boolean'));
   return { ...DEFAULT_COLUMNS, ...known };
 }
 
-/** Ce qui est enregistré : seulement les écarts aux défauts. */
+/** Ce qui est enregistré : l'état complet de toutes les colonnes. */
 export function columnChoices(visible: Columns): Columns {
-  return Object.fromEntries(Object.entries(visible).filter(([k, v]) => DEFAULT_COLUMNS[k] !== v));
+  return Object.fromEntries(Object.keys(ALL_OFF).map((k) => [k, Boolean(visible[k])]));
 }

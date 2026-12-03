@@ -150,4 +150,9 @@ public class TestData {
     public void setDetails(Long photoId, String details) {
         Photo.<Photo>findById(photoId).details = details;
     }
+
+    @Transactional
+    public void setPhylum(Long speciesId, String phylum) {
+        fr.speciarium.model.Species.<fr.speciarium.model.Species>findById(speciesId).phylum = phylum;
+    }
 }

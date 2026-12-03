@@ -4,7 +4,7 @@ import { Tokens } from '../design/tokens';
 import { HelpDialog } from './HelpDialog';
 
 const FILTER_KEYS = [
-  'search', 'latin_name', 'french_name', 'kingdom', 'class_field', 'order_field', 'family',
+  'search', 'latin_name', 'french_name', 'kingdom', 'phylum', 'class_field', 'order_field', 'family',
   'continent', 'country', 'region', 'year', 'start_date', 'end_date',
 ] as const;
 
