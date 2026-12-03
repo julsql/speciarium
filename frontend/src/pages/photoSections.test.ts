@@ -12,9 +12,31 @@ describe('groupPhotos', () => {
     expect(sections[0][1].map((p) => p.id)).toEqual([3, 5]);
   });
 
-  it('par espèce : ordre d’apparition conservé', () => {
-    const items = [photo(1, 2020, { latinName: 'B' }), photo(2, 2021, { latinName: 'A' })];
-    expect(groupPhotos(items, 'species', '?').map(([k]) => k)).toEqual(['B', 'A']);
+  it('par espèce : ordre alphabétique du nom latin', () => {
+    const items = [
+      photo(1, 2020, { latinName: 'Turdus merula' }),
+      photo(2, 2021, { latinName: 'Erithacus rubecula' }),
+      photo(3, 2022, { latinName: 'turdus philomelos' }),
+    ];
+    expect(groupPhotos(items, 'species', '?').map(([k]) => k))
+      .toEqual(['Erithacus rubecula', 'Turdus merula', 'turdus philomelos']);
+  });
+
+  it('par lieu : continent, puis pays, puis région, accents ignorés', () => {
+    const items = [
+      photo(1, 2020, { continent: 'Europe', country: 'France', region: 'Bretagne' }),
+      photo(2, 2020, { continent: 'Amérique', country: 'Pérou', region: '' }),
+      photo(3, 2020, { continent: 'Europe', country: 'Espagne', region: 'Andalousie' }),
+      photo(4, 2020, { continent: 'Europe', country: 'France', region: 'Alsace' }),
+      photo(5, 2020, { continent: 'Afrique', country: 'Kenya', region: '' }),
+    ];
+    expect(groupPhotos(items, 'place', '?').map(([k]) => k)).toEqual([
+      'Afrique · Kenya',
+      'Amérique · Pérou',
+      'Europe · Espagne · Andalousie',
+      'Europe · France · Alsace',
+      'Europe · France · Bretagne',
+    ]);
   });
 
   it('sans regroupement : une seule section', () => {
