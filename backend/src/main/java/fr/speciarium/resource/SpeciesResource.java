@@ -105,7 +105,7 @@ public class SpeciesResource {
             case "region" -> agg + "(nullif(p.region, ''))";
             case "min_year" -> agg + "(p.year)";
             case "date" -> agg + "(p.date)";
-            // Commentaires : espèces commentées d'abord (vides en dernier), ordre alphabétique.
+            // Commentaires : ordre alphabétique, espèces sans commentaire comme une valeur après Z.
             case "comments" -> agg + "(nullif(trim(p.details), ''))";
             case "number_picture" -> "count(p.id)";
             default -> "s.latin_name";
@@ -118,7 +118,9 @@ public class SpeciesResource {
             "where " + clause.where +
             // s.id est la clé primaire : les colonnes de s sont utilisables sans les grouper.
             " group by s.id" +
-            " order by " + orderColumn + " " + dir + " nulls last, s.latin_name asc, s.id asc",
+            // Valeur vide = après Z : en fin de tri croissant, en tête de tri décroissant.
+            " order by " + orderColumn + " " + dir + ("desc".equals(dir) ? " nulls first" : " nulls last")
+                + ", s.latin_name asc, s.id asc",
             clause.params)
             .getResultList();
 

@@ -10,7 +10,7 @@ const UNSPECIFIED = "Non spécifié";
 
 /**
  * Trie les lignes du « grouper par ». `name` : ordre alphabétique/numérique (années
- * dans l'ordre), « Non spécifié » toujours en dernier ; `collection_<id>` : effectif.
+ * dans l'ordre), « Non spécifié » comme une valeur après Z ; `collection_<id>` : effectif.
  * La ligne « Total en commun » reste en tête ; sans tri, ordre de l'API (total décroissant).
  */
 export function sortGroupedRows<T extends GroupedRow>(
@@ -25,7 +25,8 @@ export function sortGroupedRows<T extends GroupedRow>(
     if (sort.sort === "name") {
       const ua = a.name === UNSPECIFIED,
         ub = b.name === UNSPECIFIED;
-      if (ua !== ub) return ua ? 1 : -1;
+      // « Non spécifié » = après Z : en fin de tri croissant, en tête de tri décroissant.
+      if (ua !== ub) return dir * (ua ? 1 : -1);
       return dir * collator.compare(a.name, b.name);
     }
     const count = (r: T) =>

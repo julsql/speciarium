@@ -103,7 +103,7 @@ class SpeciesFocusTest {
     }
 
     @Test
-    void tri_par_commentaire_especes_commentees_d_abord() {
+    void tri_par_commentaire_vide_apres_z() {
         AppUser user = data.user("sortcom");
         Collection col = Collection.<Collection>find("owner.id", user.id).firstResult();
         String prefix = "Com" + UUID.randomUUID().toString().substring(0, 6).toLowerCase();
@@ -114,12 +114,15 @@ class SpeciesFocusTest {
         data.setDetails(p.id, "au nid");
         String cookie = TestData.login(user);
 
-        for (String dir : new String[] {"asc", "desc"}) {
-            given().cookie("speciarium_session", cookie)
-                .queryParam("collection_id", col.id).queryParam("sort", "comments").queryParam("direction", dir)
-                .get("/api/species").then().statusCode(200)
-                .body("items[0].specieId", equalTo(avec.id.intValue()));
-        }
+        // Vide = après Z : commentées d'abord en croissant, sans commentaire d'abord en décroissant
+        given().cookie("speciarium_session", cookie)
+            .queryParam("collection_id", col.id).queryParam("sort", "comments").queryParam("direction", "asc")
+            .get("/api/species").then().statusCode(200)
+            .body("items[0].specieId", equalTo(avec.id.intValue()));
+        given().cookie("speciarium_session", cookie)
+            .queryParam("collection_id", col.id).queryParam("sort", "comments").queryParam("direction", "desc")
+            .get("/api/species").then().statusCode(200)
+            .body("items[0].specieId", equalTo(sans.id.intValue()));
     }
 
     @Test
@@ -217,5 +220,26 @@ class SpeciesFocusTest {
         // Année : valeur spéciale acceptée (plus de 404 sur un entier attendu)
         given().cookie("speciarium_session", cookie).queryParam("year", "__empty__")
             .get("/api/species").then().statusCode(200);
+    }
+
+    @Test
+    void tri_embranchement_vide_apres_z() {
+        AppUser user = data.user("trivide");
+        Collection col = Collection.<Collection>find("owner.id", user.id).firstResult();
+        String prefix = "Tvi" + UUID.randomUUID().toString().substring(0, 6).toLowerCase();
+        var a = data.species(prefix + " a");
+        var vide = data.species(prefix + " b");
+        data.setPhylum(a.id, "Chordata");
+        data.photo(col, user, a, "France", "", OffsetDateTime.now());
+        data.photo(col, user, vide, "France", "", OffsetDateTime.now());
+        String cookie = TestData.login(user);
+
+        given().cookie("speciarium_session", cookie).queryParam("collection_id", col.id)
+            .queryParam("sort", "phylum").queryParam("direction", "asc")
+            .get("/api/species").then().body("items[0].specieId", equalTo(a.id.intValue()))
+            .body("items[1].specieId", equalTo(vide.id.intValue()));
+        given().cookie("speciarium_session", cookie).queryParam("collection_id", col.id)
+            .queryParam("sort", "phylum").queryParam("direction", "desc")
+            .get("/api/species").then().body("items[0].specieId", equalTo(vide.id.intValue()));
     }
 }
