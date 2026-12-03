@@ -9,6 +9,7 @@ import fr.speciarium.service.CollectionService;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.panache.common.Parameters;
 import fr.speciarium.common.ApiError;
+import fr.speciarium.common.SearchText;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
@@ -27,6 +28,10 @@ public class PhotoResource {
 
     @GET
     public Map<String, Object> list(
+        @QueryParam("search") String search,
+        @QueryParam("latin_name") String latinName,
+        @QueryParam("french_name") String frenchName,
+        @QueryParam("details") String details,
         @QueryParam("kingdom") String kingdom,
         @QueryParam("class_field") String classField,
         @QueryParam("order_field") String orderField,
@@ -49,6 +54,30 @@ public class PhotoResource {
         StringBuilder q = new StringBuilder("from Photo p where p.collection.id = :col");
         Parameters params = Parameters.with("col", col.id);
 
+        // Recherche libre et champs texte : mêmes règles que la liste des espèces.
+        if (notBlank(search)) {
+            String[] terms = SearchText.terms(search);
+            for (int t = 0; t < terms.length; t++) {
+                String name = "q" + t;
+                List<String> or = new java.util.ArrayList<>();
+                for (String c : SearchText.JPQL_FIELDS) or.add(SearchText.jpqlCol(c) + " like :" + name);
+                or.add("cast(p.year as string) like :" + name);
+                q.append(" and (").append(String.join(" or ", or)).append(")");
+                params.and(name, SearchText.pattern(terms[t]));
+            }
+        }
+        if (notBlank(latinName)) {
+            q.append(" and ").append(SearchText.jpqlCol("p.specie.latinName")).append(" like :latin");
+            params.and("latin", SearchText.pattern(latinName));
+        }
+        if (notBlank(frenchName)) {
+            q.append(" and ").append(SearchText.jpqlCol("p.specie.frenchName")).append(" like :french");
+            params.and("french", SearchText.pattern(frenchName));
+        }
+        if (notBlank(details)) {
+            q.append(" and ").append(SearchText.jpqlCol("p.details")).append(" like :details");
+            params.and("details", SearchText.pattern(details));
+        }
         if (notBlank(kingdom)) { q.append(" and p.specie.kingdom = :kingdom"); params.and("kingdom", kingdom); }
         if (notBlank(classField)) { q.append(" and p.specie.classField = :cls"); params.and("cls", classField); }
         if (notBlank(orderField)) { q.append(" and p.specie.orderField = :ord"); params.and("ord", orderField); }

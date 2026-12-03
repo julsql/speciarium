@@ -17,6 +17,7 @@ import { DETAILS_PANEL } from '../lib/panelWidth';
 import { ResizableAside } from '../components/ResizableAside';
 import { nextSort, type SortState } from '../lib/sortCycle';
 import { applyPin } from '../lib/pin';
+import { photoComments } from '../lib/comments';
 import { Photos } from '../api/photos';
 import { Collections } from '../api/collections';
 import { useAuth } from '../hooks/useAuth';
@@ -25,7 +26,7 @@ import type { CollectionDto } from '../types/api';
 
 type ColKey =
   | 'photo' | 'latin' | 'french' | 'kingdom' | 'class' | 'order' | 'family'
-  | 'genus' | 'continent' | 'country' | 'region' | 'year' | 'date' | 'n';
+  | 'genus' | 'continent' | 'country' | 'region' | 'year' | 'date' | 'comments' | 'n';
 
 // Libellés : clés `especes:columns.<key>`.
 const ALL_COLS: { key: ColKey; sortKey?: string }[] = [
@@ -42,6 +43,7 @@ const ALL_COLS: { key: ColKey; sortKey?: string }[] = [
   { key: 'region', sortKey: 'region' },
   { key: 'year', sortKey: 'min_year' },
   { key: 'date', sortKey: 'date' },
+  { key: 'comments' },
   { key: 'n', sortKey: 'number_picture' },
 ];
 
@@ -49,7 +51,7 @@ const DEFAULT_COLS: Record<string, boolean> = {
   photo: true, latin: true, french: true, kingdom: false,
   class: true, order: true, family: true, genus: false,
   continent: true, country: true, region: false, year: true,
-  date: true, n: true,
+  date: true, comments: false, n: true,
 };
 
 const COL_STORAGE_KEY = 'speciarium:visibleColumns:v4';
@@ -366,6 +368,9 @@ export function PageEspeces() {
                       </td>}
                       {visible.date && <td style={tdStyle}>
                         <MultiLine values={row.allPhotos.map((p) => formatDate(p.date)).filter((d) => d !== '—')} />
+                      </td>}
+                      {visible.comments && <td style={{ ...tdStyle, maxWidth: 360, whiteSpace: 'normal' }}>
+                        <Comments values={photoComments(row.allPhotos)} />
                       </td>}
                       {visible.n && <td style={{
                         ...tdStyle, textAlign: 'right',
@@ -801,5 +806,16 @@ function ResizablePanel({ children }: { children: React.ReactNode }) {
     }}>
       {children}
     </ResizableAside>
+  );
+}
+
+function Comments({ values }: { values: string[] }) {
+  if (values.length === 0) return <span>—</span>;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {values.map((v) => (
+        <span key={v} style={{ fontStyle: 'italic', color: Tokens.inkSoft }}>« {v} »</span>
+      ))}
+    </div>
   );
 }

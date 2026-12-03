@@ -13,6 +13,7 @@ import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { formatDate } from '../design/format';
 import type { PhotoDto, SpeciesRowDto } from '../types/api';
 import { EXACT_PRECISION, groupByCoordinates, mergeNearby } from '../lib/mapClusters';
+import { photoFilterKey, photoQueryFromParams } from '../lib/photoFilters';
 
 const DEFAULT_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const DEFAULT_ATTRIBUTION = '&copy; OpenStreetMap';
@@ -86,32 +87,10 @@ export function PageCarte() {
     Species.get(parseInt(speciesId, 10)).then(setFocusSpecies).catch(() => setFocusSpecies(null));
   }, [speciesId, dataVersion]);
 
-  const filterKey = JSON.stringify({
-    species_id: speciesId,
-    kingdom: searchParams.get('kingdom'),
-    class: searchParams.get('class_field'),
-    order: searchParams.get('order_field'),
-    family: searchParams.get('family'),
-    continent: searchParams.get('continent'),
-    country: searchParams.get('country'),
-    region: searchParams.get('region'),
-    year: searchParams.get('year'),
-    start_date: searchParams.get('start_date'),
-    end_date: searchParams.get('end_date'),
-  });
+  const filterKey = photoFilterKey(searchParams);
 
   useEffect(() => {
-    const q = {
-      species_id: speciesId ? parseInt(speciesId, 10) : undefined,
-      kingdom: searchParams.get('kingdom') || undefined,
-      class_field: searchParams.get('class_field') || undefined,
-      order_field: searchParams.get('order_field') || undefined,
-      family: searchParams.get('family') || undefined,
-      continent: searchParams.get('continent') || undefined,
-      country: searchParams.get('country') || undefined,
-      region: searchParams.get('region') || undefined,
-      year: searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : undefined,
-    };
+    const q = photoQueryFromParams(searchParams);
     Photos.list({ ...q, all: true })
       .then((r) => setPhotos(r.items.filter((p) => p.latitude != null && p.longitude != null)));
     setSelectedCluster(null);

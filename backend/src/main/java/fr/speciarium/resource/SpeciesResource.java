@@ -1,5 +1,6 @@
 package fr.speciarium.resource;
 
+import fr.speciarium.common.SearchText;
 import fr.speciarium.dto.ComparisonResult;
 import fr.speciarium.dto.GroupedResult;
 import fr.speciarium.dto.PhotoDto;
@@ -19,7 +20,6 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import org.jboss.resteasy.reactive.RestQuery;
 
-import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -484,42 +484,17 @@ public class SpeciesResource {
      */
     private void appendSearch(StringBuilder sql, StringBuilder jpql, List<Object> params, String search) {
         if (!notBlank(search)) return;
-        String[] terms = search.trim().toLowerCase().split("\\s+");
-        for (String term : terms) {
-            String pattern = "%" + stripAccents(term) + "%";
-            String sqlOr = String.join(" or ",
-                "lower(s.latin_name) like ?",
-                "lower(s.french_name) like ?",
-                "lower(s.genus) like ?",
-                "lower(s.species) like ?",
-                "lower(s.kingdom) like ?",
-                "lower(s.class_field) like ?",
-                "lower(s.order_field) like ?",
-                "lower(s.family) like ?",
-                "lower(p.continent) like ?",
-                "lower(p.country) like ?",
-                "lower(p.region) like ?",
-                "lower(p.details) like ?",
-                "cast(p.year as text) like ?"
-            );
-            String jpqlOr = String.join(" or ",
-                "lower(p.specie.latinName) like ?",
-                "lower(p.specie.frenchName) like ?",
-                "lower(p.specie.genus) like ?",
-                "lower(p.specie.species) like ?",
-                "lower(p.specie.kingdom) like ?",
-                "lower(p.specie.classField) like ?",
-                "lower(p.specie.orderField) like ?",
-                "lower(p.specie.family) like ?",
-                "lower(p.continent) like ?",
-                "lower(p.country) like ?",
-                "lower(p.region) like ?",
-                "lower(p.details) like ?",
-                "cast(p.year as string) like ?"
-            );
-            sql.append(" and (").append(sqlOr).append(")");
-            jpql.append(" and (").append(jpqlOr).append(")");
-            for (int i = 0; i < 13; i++) params.add(pattern);
+        for (String term : SearchText.terms(search)) {
+            String pattern = SearchText.pattern(term);
+            List<String> sqlOr = new ArrayList<>();
+            List<String> jpqlOr = new ArrayList<>();
+            for (String c : SearchText.SQL_FIELDS) sqlOr.add(SearchText.sqlCol(c) + " like ?");
+            for (String c : SearchText.JPQL_FIELDS) jpqlOr.add(SearchText.jpqlCol(c) + " like ?");
+            sqlOr.add("cast(p.year as text) like ?");
+            jpqlOr.add("cast(p.year as string) like ?");
+            sql.append(" and (").append(String.join(" or ", sqlOr)).append(")");
+            jpql.append(" and (").append(String.join(" or ", jpqlOr)).append(")");
+            for (int k = 0; k < sqlOr.size(); k++) params.add(pattern);
         }
     }
 
@@ -527,9 +502,9 @@ public class SpeciesResource {
 
     private static void addIlike(StringBuilder sql, StringBuilder jpql, List<Object> params,
                                  String col, String jpqlCol, String value) {
-        sql.append(" and lower(").append(col).append(") like ?");
-        jpql.append(" and lower(").append(jpqlCol).append(") like ?");
-        params.add("%" + stripAccents(value.toLowerCase()) + "%");
+        sql.append(" and ").append(SearchText.sqlCol(col)).append(" like ?");
+        jpql.append(" and ").append(SearchText.jpqlCol(jpqlCol)).append(" like ?");
+        params.add(SearchText.pattern(value));
     }
 
     private static void addEq(StringBuilder sql, StringBuilder jpql, List<Object> params,
@@ -542,11 +517,6 @@ public class SpeciesResource {
     private static void addEqOrLike(StringBuilder sql, StringBuilder jpql, List<Object> params,
                                     String col, String jpqlCol, String value) {
         addIlike(sql, jpql, params, col, jpqlCol, value);
-    }
-
-    private static String stripAccents(String s) {
-        String n = Normalizer.normalize(s, Normalizer.Form.NFD);
-        return n.replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
     }
 
     /** Crée une requête native paramétrée positionnellement (?1, ?2...). */

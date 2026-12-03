@@ -2,6 +2,12 @@ import { api } from './client';
 import type { Paginated, PhotoDto } from '../types/api';
 
 export interface PhotoQuery {
+  search?: string;
+  latin_name?: string;
+  french_name?: string;
+  details?: string;
+  start_date?: string;
+  end_date?: string;
   kingdom?: string;
   class_field?: string;
   order_field?: string;
