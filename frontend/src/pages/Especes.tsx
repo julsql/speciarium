@@ -16,6 +16,7 @@ import type { ComparisonResult, SpeciesRowDto } from '../types/api';
 import {
   clampPanelWidth, loadPanelWidth, PANEL_WIDTH_DEFAULT, PANEL_WIDTH_MIN, savePanelWidth,
 } from '../lib/panelWidth';
+import { nextSort, type SortState } from '../lib/sortCycle';
 
 type ColKey =
   | 'photo' | 'latin' | 'french' | 'kingdom' | 'class' | 'order' | 'family'
@@ -31,11 +32,11 @@ const ALL_COLS: { key: ColKey; sortKey?: string }[] = [
   { key: 'order', sortKey: 'order_field' },
   { key: 'family', sortKey: 'family' },
   { key: 'genus', sortKey: 'genus' },
-  { key: 'continent' },
-  { key: 'country' },
-  { key: 'region' },
+  { key: 'continent', sortKey: 'continent' },
+  { key: 'country', sortKey: 'country' },
+  { key: 'region', sortKey: 'region' },
   { key: 'year', sortKey: 'min_year' },
-  { key: 'date' },
+  { key: 'date', sortKey: 'date' },
   { key: 'n', sortKey: 'number_picture' },
 ];
 
@@ -191,9 +192,14 @@ export function PageEspeces() {
     setSearchParams(next, { replace: true });
   }
 
+  // Tri explicite (null : ordre par défaut, nom latin croissant, sans flèche).
+  const activeSort: SortState = searchParams.get('sort')
+    ? { sort: filters.sort, direction: filters.direction }
+    : null;
+
   function toggleSort(sortKey: string) {
-    if (filters.sort === sortKey) update({ direction: filters.direction === 'asc' ? 'desc' : 'asc' });
-    else update({ sort: sortKey, direction: 'asc' });
+    const next = nextSort(activeSort, sortKey);
+    update({ sort: next?.sort, direction: next?.direction, page: undefined });
   }
 
   const selected = rows.find((r) => r.specieId === selectedId)
@@ -257,6 +263,9 @@ export function PageEspeces() {
                     {ALL_COLS.filter((c) => visible[c.key]).map((c) => (
                       <th key={c.key}
                         onClick={() => c.sortKey && toggleSort(c.sortKey)}
+                        aria-sort={activeSort && activeSort.sort === c.sortKey
+                          ? (activeSort.direction === 'asc' ? 'ascending' : 'descending')
+                          : undefined}
                         style={{
                           padding: '10px 12px', textAlign: 'left',
                           fontSize: 11, fontWeight: 600, letterSpacing: 1.5,
@@ -266,7 +275,7 @@ export function PageEspeces() {
                           cursor: c.sortKey ? 'pointer' : 'default',
                         }}>
                         {t(`columns.${c.key}`)}
-                        {c.sortKey && filters.sort === c.sortKey && (
+                        {c.sortKey && activeSort?.sort === c.sortKey && (
                           <span style={{ opacity: 0.5, marginLeft: 4 }}>
                             {filters.direction === 'asc' ? '↑' : '↓'}
                           </span>

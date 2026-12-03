@@ -85,26 +85,34 @@ public class SpeciesResource {
             continent, country, region, details, latitude, longitude);
 
         // 1. Récupérer les ids d'espèces uniques + leur min_year + nb photos
+        String dir = "desc".equalsIgnoreCase(direction) ? "desc" : "asc";
+        // Colonnes à plusieurs valeurs (une par photo) : croissant sur la plus petite,
+        // décroissant sur la plus grande (ex. date : la plus récente d'abord).
+        String agg = "asc".equals(dir) ? "min" : "max";
         String orderColumn = switch (sort) {
-            case "french_name" -> "s.french_name";
-            case "kingdom" -> "s.kingdom";
-            case "class_field" -> "s.class_field";
-            case "order_field" -> "s.order_field";
-            case "family" -> "s.family";
-            case "genus" -> "s.genus";
-            case "min_year" -> "min(p.year)";
+            case "french_name" -> "nullif(s.french_name, '')";
+            case "kingdom" -> "nullif(s.kingdom, '')";
+            case "class_field" -> "nullif(s.class_field, '')";
+            case "order_field" -> "nullif(s.order_field, '')";
+            case "family" -> "nullif(s.family, '')";
+            case "genus" -> "nullif(s.genus, '')";
+            case "continent" -> agg + "(nullif(p.continent, ''))";
+            case "country" -> agg + "(nullif(p.country, ''))";
+            case "region" -> agg + "(nullif(p.region, ''))";
+            case "min_year" -> agg + "(p.year)";
+            case "date" -> agg + "(p.date)";
             case "number_picture" -> "count(p.id)";
             default -> "s.latin_name";
         };
-        String dir = "desc".equalsIgnoreCase(direction) ? "desc" : "asc";
 
         @SuppressWarnings("unchecked")
         List<Object[]> idRows = nativeQuery(
             "select s.id, count(p.id) as nb, min(p.year) as min_year " +
             "from main_species s join main_photos p on p.specie_id = s.id " +
             "where " + clause.where +
-            " group by s.id, " + orderColumn +
-            " order by " + orderColumn + " " + dir + " nulls last",
+            // s.id est la clé primaire : les colonnes de s sont utilisables sans les grouper.
+            " group by s.id" +
+            " order by " + orderColumn + " " + dir + " nulls last, s.latin_name asc, s.id asc",
             clause.params)
             .getResultList();
 

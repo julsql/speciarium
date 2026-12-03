@@ -71,4 +71,34 @@ class SpeciesFocusTest {
             .get("/api/photos").then().statusCode(200)
             .body("total", equalTo(300)).body("items.size()", equalTo(300));
     }
+
+    @Test
+    void tri_par_colonne_multivaluee_et_par_annee() {
+        AppUser user = data.user("sort");
+        Collection col = Collection.<Collection>find("owner.id", user.id).firstResult();
+        String prefix = "Sort" + UUID.randomUUID().toString().substring(0, 6).toLowerCase();
+        var a = data.species(prefix + " a");
+        var b = data.species(prefix + " b");
+        data.photo(col, user, a, "Japon", "", OffsetDateTime.now());
+        data.photo(col, user, b, "Brésil", "", OffsetDateTime.now());
+        data.photo(col, user, b, "Kenya", "", OffsetDateTime.now());
+        String cookie = TestData.login(user);
+
+        // pays croissant : plus petit pays de chaque espèce (Brésil < Japon)
+        given().cookie("speciarium_session", cookie)
+            .queryParam("collection_id", col.id).queryParam("sort", "country").queryParam("direction", "asc")
+            .get("/api/species").then().statusCode(200)
+            .body("items[0].specieId", equalTo(b.id.intValue()));
+        // pays décroissant : plus grand pays (Kenya > Japon)
+        given().cookie("speciarium_session", cookie)
+            .queryParam("collection_id", col.id).queryParam("sort", "country").queryParam("direction", "desc")
+            .get("/api/species").then().statusCode(200)
+            .body("items[0].specieId", equalTo(b.id.intValue()));
+        // tris sur agrégats : plus d'erreur SQL
+        for (String sort : new String[] {"min_year", "date", "continent", "region", "number_picture"}) {
+            given().cookie("speciarium_session", cookie)
+                .queryParam("collection_id", col.id).queryParam("sort", sort).queryParam("direction", "desc")
+                .get("/api/species").then().statusCode(200).body("total", equalTo(2));
+        }
+    }
 }
