@@ -9,6 +9,7 @@ import fr.speciarium.service.CollectionService;
 import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.panache.common.Parameters;
 import fr.speciarium.common.ApiError;
+import fr.speciarium.common.EmptyFilter;
 import fr.speciarium.common.SearchText;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -40,7 +41,7 @@ public class PhotoResource {
         @QueryParam("continent") String continent,
         @QueryParam("country") String country,
         @QueryParam("region") String region,
-        @QueryParam("year") Integer year,
+        @QueryParam("year") String year,
         @QueryParam("start_date") String startDate,
         @QueryParam("end_date") String endDate,
         @QueryParam("species_id") Long speciesId,
@@ -79,15 +80,16 @@ public class PhotoResource {
             q.append(" and ").append(SearchText.jpqlCol("p.details")).append(" like :details");
             params.and("details", SearchText.pattern(details));
         }
-        if (notBlank(kingdom)) { q.append(" and p.specie.kingdom = :kingdom"); params.and("kingdom", kingdom); }
-        if (notBlank(phylum)) { q.append(" and p.specie.phylum = :phylum"); params.and("phylum", phylum); }
-        if (notBlank(classField)) { q.append(" and p.specie.classField = :cls"); params.and("cls", classField); }
-        if (notBlank(orderField)) { q.append(" and p.specie.orderField = :ord"); params.and("ord", orderField); }
-        if (notBlank(family)) { q.append(" and p.specie.family = :fam"); params.and("fam", family); }
-        if (notBlank(continent)) { q.append(" and p.continent = :continent"); params.and("continent", continent); }
-        if (notBlank(country)) { q.append(" and p.country = :country"); params.and("country", country); }
-        if (notBlank(region)) { q.append(" and p.region = :region"); params.and("region", region); }
-        if (year != null) { q.append(" and p.year = :year"); params.and("year", year); }
+        eqOrBlank(q, params, "p.specie.kingdom", "kingdom", kingdom);
+        eqOrBlank(q, params, "p.specie.phylum", "phylum", phylum);
+        eqOrBlank(q, params, "p.specie.classField", "cls", classField);
+        eqOrBlank(q, params, "p.specie.orderField", "ord", orderField);
+        eqOrBlank(q, params, "p.specie.family", "fam", family);
+        eqOrBlank(q, params, "p.continent", "continent", continent);
+        eqOrBlank(q, params, "p.country", "country", country);
+        eqOrBlank(q, params, "p.region", "region", region);
+        if (EmptyFilter.isEmpty(year)) q.append(" and p.year is null");
+        else if (EmptyFilter.year(year) != null) { q.append(" and p.year = :year"); params.and("year", EmptyFilter.year(year)); }
         if (notBlank(startDate)) {
             try { params.and("sd", java.time.LocalDate.parse(startDate)); q.append(" and p.date >= :sd"); }
             catch (Exception ignored) {}
@@ -176,4 +178,12 @@ public class PhotoResource {
     }
 
     private static boolean notBlank(String s) { return s != null && !s.isBlank(); }
+
+    /** `col = :name`, ou « non renseigné » pour la valeur spéciale {@link EmptyFilter#EMPTY}. */
+    private static void eqOrBlank(StringBuilder q, Parameters params, String col, String name, String value) {
+        if (!notBlank(value)) return;
+        if (EmptyFilter.isEmpty(value)) { q.append(" and ").append(EmptyFilter.blank(col)); return; }
+        q.append(" and ").append(col).append(" = :").append(name);
+        params.and(name, value);
+    }
 }

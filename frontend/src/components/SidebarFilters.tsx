@@ -3,13 +3,14 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Tokens } from '../design/tokens';
 import { ChipBtn, Divider } from './atoms';
-import { Filters } from '../api/filters';
+import { Filters, type FilterQuery } from '../api/filters';
 import { Collections } from '../api/collections';
 import { useAuth } from '../hooks/useAuth';
 import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import type { CollectionDto } from '../types/api';
 import { FILTERS_PANEL } from '../lib/panelWidth';
 import { ResizableAside } from './ResizableAside';
+import { EMPTY_FILTER, toDisplayValue, toFilterValue } from '../lib/emptyFilter';
 
 /** Valeurs envoyées à l'API (`group_by`) → clé du libellé affiché. */
 const GROUP_OPTIONS = [
@@ -56,26 +57,34 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
     collection: user?.currentCollectionId,
   });
 
+  // Champs ayant des photos sans valeur : « Non renseigné » y est proposé.
+  const [hasEmpty, setHasEmpty] = useState<Record<string, boolean>>({});
+
   useEffect(() => {
+    const load = (field: FilterQuery['field'], set: (o: string[]) => void) =>
+      Filters.options({ field, ...ctx }).then((r) => {
+        set(r.options);
+        setHasEmpty((h) => ({ ...h, [field]: Boolean(r.hasEmpty) }));
+      });
     const ctx = {
       continent: searchParams.get('continent') || undefined,
       country: searchParams.get('country') || undefined,
       region: searchParams.get('region') || undefined,
-      year: searchParams.get('year') ? parseInt(searchParams.get('year')!, 10) : undefined,
+      year: searchParams.get('year') || undefined,
       kingdom: searchParams.get('kingdom') || undefined,
       phylum: searchParams.get('phylum') || undefined,
       class: searchParams.get('class_field') || undefined,
       order: searchParams.get('order_field') || undefined,
     };
-    Filters.options({ field: 'kingdom', ...ctx }).then((r) => setKingdomOpts(r.options));
-    Filters.options({ field: 'phylum', ...ctx }).then((r) => setPhylumOpts(r.options));
-    Filters.options({ field: 'class', ...ctx }).then((r) => setClassOpts(r.options));
-    Filters.options({ field: 'order', ...ctx }).then((r) => setOrderOpts(r.options));
-    Filters.options({ field: 'family', ...ctx }).then((r) => setFamilyOpts(r.options));
-    Filters.options({ field: 'continent', ...ctx }).then((r) => setContinentOpts(r.options));
-    Filters.options({ field: 'country', ...ctx }).then((r) => setCountryOpts(r.options));
-    Filters.options({ field: 'region', ...ctx }).then((r) => setRegionOpts(r.options));
-    Filters.options({ field: 'year', ...ctx }).then((r) => setYearOpts(r.options));
+    load('kingdom', setKingdomOpts);
+    load('phylum', setPhylumOpts);
+    load('class', setClassOpts);
+    load('order', setOrderOpts);
+    load('family', setFamilyOpts);
+    load('continent', setContinentOpts);
+    load('country', setCountryOpts);
+    load('region', setRegionOpts);
+    load('year', setYearOpts);
   }, [filterKey, dataVersion]);
 
   useEffect(() => {
@@ -121,7 +130,7 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
   // Règnes affichés : ceux réellement présents dans la collection (+ le règne
   // actif s'il n'apparaît plus dans les options à cause d'autres filtres).
   const kingdomChoices = Array.from(new Set([
-    ...(v.kingdom ? [v.kingdom] : []),
+    ...(v.kingdom && v.kingdom !== EMPTY_FILTER ? [v.kingdom] : []),
     ...kingdomOpts,
   ]));
 
@@ -166,7 +175,7 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
           onChange={(val) => update({ search: val })} />
       </FilterBlock>
 
-      {kingdomChoices.length > 0 && (
+      {(kingdomChoices.length > 0 || hasEmpty.kingdom) && (
         <FilterBlock label={t('sidebar.kingdom')}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {kingdomChoices.map((k) => (
@@ -175,6 +184,12 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
                 {k}
               </ChipBtn>
             ))}
+            {(hasEmpty.kingdom || v.kingdom === EMPTY_FILTER) && (
+              <ChipBtn active={v.kingdom === EMPTY_FILTER}
+                onClick={() => update({ kingdom: v.kingdom === EMPTY_FILTER ? '' : EMPTY_FILTER })}>
+                {t('sidebar.empty')}
+              </ChipBtn>
+            )}
           </div>
         </FilterBlock>
       )}
@@ -190,51 +205,51 @@ export function SidebarFilters({ showGroupBy = true, asDrawer = false, onClose }
       </FilterBlock>
 
       <FilterBlock label={t('sidebar.phylum')}>
-        <DatalistInput value={v.phylum}
+        <DatalistInput value={v.phylum} emptyOption={hasEmpty.phylum}
           options={phylumOpts}
           onChange={(val) => update({ phylum: val })} />
       </FilterBlock>
 
       <FilterBlock label={t('sidebar.class')}>
-        <DatalistInput value={v.class_field}
+        <DatalistInput value={v.class_field} emptyOption={hasEmpty.class}
           options={classOpts}
           onChange={(val) => update({ class_field: val })} italic />
       </FilterBlock>
 
       <FilterBlock label={t('sidebar.order')}>
-        <DatalistInput value={v.order_field}
+        <DatalistInput value={v.order_field} emptyOption={hasEmpty.order}
           options={orderOpts}
           onChange={(val) => update({ order_field: val })} italic />
       </FilterBlock>
 
       <FilterBlock label={t('sidebar.family')}>
-        <DatalistInput value={v.family}
+        <DatalistInput value={v.family} emptyOption={hasEmpty.family}
           options={familyOpts}
           onChange={(val) => update({ family: val })} italic />
       </FilterBlock>
 
       <FilterBlock label={t('sidebar.continent')}>
-        <DatalistInput value={v.continent}
+        <DatalistInput value={v.continent} emptyOption={hasEmpty.continent}
           options={continentOpts}
           onChange={(val) => update({ continent: val })} />
       </FilterBlock>
 
       <FilterBlock label={t('sidebar.country')}>
-        <DatalistInput value={v.country}
+        <DatalistInput value={v.country} emptyOption={hasEmpty.country}
           options={countryOpts}
           onChange={(val) => update({ country: val })} />
       </FilterBlock>
 
       <FilterBlock label={t('sidebar.region')}>
-        <DatalistInput value={v.region}
+        <DatalistInput value={v.region} emptyOption={hasEmpty.region}
           options={regionOpts}
           onChange={(val) => update({ region: val })} />
       </FilterBlock>
 
       <FilterBlock label={t('sidebar.year')}>
-        <DatalistInput value={v.year}
+        <DatalistInput value={v.year} emptyOption={hasEmpty.year}
           options={yearOpts}
-          type="number"
+          numeric
           onChange={(val) => update({ year: val })} />
       </FilterBlock>
 
@@ -342,24 +357,31 @@ function SearchInput({ value, placeholder, onChange }: {
   );
 }
 
-function DatalistInput({ value, options, onChange, italic, type }: {
+function DatalistInput({ value, options, onChange, italic, numeric, emptyOption }: {
   value: string;
   options?: string[];
   onChange: (v: string) => void;
   italic?: boolean;
-  type?: string;
+  /** Saisie numérique (année), sans bloquer le libellé « Non renseigné ». */
+  numeric?: boolean;
+  /** Propose « Non renseigné » (photos sans valeur pour ce champ). */
+  emptyOption?: boolean;
 }) {
-  const listId = options && options.length ? 'dl-' + Math.random().toString(36).slice(2, 8) : undefined;
+  const { t } = useTranslation('layout');
+  const emptyLabel = t('sidebar.empty');
+  const choices = [...(emptyOption || value === EMPTY_FILTER ? [emptyLabel] : []), ...(options ?? [])];
+  const listId = choices.length ? 'dl-' + Math.random().toString(36).slice(2, 8) : undefined;
   return (
     <div style={{
       display: 'flex', alignItems: 'center', gap: 6,
       borderBottom: `1px solid ${Tokens.inkMuted}`, padding: '4px 0',
     }}>
-      <input type={type || 'text'} value={value} list={listId}
-        onChange={(e) => onChange(e.target.value)} style={{
+      <input type="text" inputMode={numeric ? 'numeric' : undefined}
+        value={toDisplayValue(value, emptyLabel)} list={listId}
+        onChange={(e) => onChange(toFilterValue(e.target.value, emptyLabel))} style={{
           flex: 1, background: 'transparent', border: 'none', outline: 'none',
           fontFamily: '"EB Garamond", serif', fontSize: 14, color: Tokens.ink, minWidth: 0,
-          fontStyle: italic ? 'italic' : 'normal',
+          fontStyle: italic && value !== EMPTY_FILTER ? 'italic' : 'normal',
         }} />
       {value && (
         <span onClick={() => onChange('')} style={{
@@ -368,7 +390,7 @@ function DatalistInput({ value, options, onChange, italic, type }: {
       )}
       {listId && (
         <datalist id={listId}>
-          {options!.map((o) => <option key={o} value={o} />)}
+          {choices.map((o) => <option key={o} value={o} />)}
         </datalist>
       )}
     </div>

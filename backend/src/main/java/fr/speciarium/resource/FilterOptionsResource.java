@@ -1,5 +1,6 @@
 package fr.speciarium.resource;
 
+import fr.speciarium.common.EmptyFilter;
 import fr.speciarium.model.AppUser;
 import fr.speciarium.model.Collection;
 import fr.speciarium.security.CurrentUser;
@@ -30,13 +31,29 @@ public class FilterOptionsResource {
     @Inject CollectionService collections;
     @PersistenceContext EntityManager em;
 
+    /** Champ du filtre → colonne JPQL (et nom du paramètre de contexte). */
+    private static final Map<String, String> COLUMNS = Map.of(
+        "continent", "p.continent",
+        "country", "p.country",
+        "region", "p.region",
+        "year", "p.year",
+        "kingdom", "p.specie.kingdom",
+        "phylum", "p.specie.phylum",
+        "class", "p.specie.classField",
+        "order", "p.specie.orderField",
+        "family", "p.specie.family");
+
+    /**
+     * Valeurs distinctes du champ, compte tenu des autres filtres, et `hasEmpty` : au moins
+     * une photo sans valeur pour ce champ (le front propose alors « Non renseigné »).
+     */
     @GET
     public Map<String, Object> options(
         @QueryParam("field") String field,
         @QueryParam("continent") String continent,
         @QueryParam("country") String country,
         @QueryParam("region") String region,
-        @QueryParam("year") Integer year,
+        @QueryParam("year") String year,
         @QueryParam("kingdom") String kingdom,
         @QueryParam("phylum") String phylum,
         @QueryParam("class") String classField,
@@ -45,61 +62,50 @@ public class FilterOptionsResource {
         AppUser user = current.require();
         Collection col = collections.requireActive(user);
 
-        String column = switch (field) {
-            case "continent" -> "p.continent";
-            case "country" -> "p.country";
-            case "region" -> "p.region";
-            case "year" -> "p.year";
-            case "kingdom" -> "p.specie.kingdom";
-            case "phylum" -> "p.specie.phylum";
-            case "class" -> "p.specie.classField";
-            case "order" -> "p.specie.orderField";
-            case "family" -> "p.specie.family";
-            default -> null;
-        };
-        if (column == null) return Map.of("options", List.of());
-
+        String column = field == null ? null : COLUMNS.get(field);
+        if (column == null) return Map.of("options", List.of(), "hasEmpty", false);
         boolean numeric = "year".equals(field);
-        StringBuilder q = new StringBuilder(
-            "select distinct ").append(column)
-            .append(" from Photo p where p.collection.id = :col and ")
-            .append(column).append(" is not null");
-        if (!numeric) {
-            q.append(" and ").append(column).append(" <> ''");
-        }
+
+        // Contexte : les autres filtres déjà posés (pas celui du champ demandé).
+        StringBuilder ctx = new StringBuilder(" from Photo p where p.collection.id = :col");
         Map<String, Object> params = new HashMap<>();
         params.put("col", col.id);
+        Map<String, String> context = new HashMap<>();
+        if (continent != null) context.put("continent", continent);
+        if (country != null) context.put("country", country);
+        if (region != null) context.put("region", region);
+        if (kingdom != null) context.put("kingdom", kingdom);
+        if (phylum != null) context.put("phylum", phylum);
+        if (classField != null) context.put("class", classField);
+        if (orderField != null) context.put("order", orderField);
+        context.forEach((name, value) -> {
+            if (name.equals(field) || value.isBlank()) return;
+            String c = COLUMNS.get(name);
+            if (EmptyFilter.isEmpty(value)) {
+                ctx.append(" and ").append(EmptyFilter.blank(c));
+            } else {
+                ctx.append(" and ").append(c).append(" = :").append(name);
+                params.put(name, value);
+            }
+        });
+        if (!"year".equals(field)) {
+            if (EmptyFilter.isEmpty(year)) ctx.append(" and p.year is null");
+            else if (EmptyFilter.year(year) != null) { ctx.append(" and p.year = :year"); params.put("year", EmptyFilter.year(year)); }
+        }
 
-        if (continent != null && !"continent".equals(field)) {
-            q.append(" and p.continent = :continent"); params.put("continent", continent);
-        }
-        if (country != null && !"country".equals(field)) {
-            q.append(" and p.country = :country"); params.put("country", country);
-        }
-        if (region != null && !"region".equals(field)) {
-            q.append(" and p.region = :region"); params.put("region", region);
-        }
-        if (year != null && !"year".equals(field)) {
-            q.append(" and p.year = :year"); params.put("year", year);
-        }
-        if (kingdom != null && !"kingdom".equals(field)) {
-            q.append(" and p.specie.kingdom = :kingdom"); params.put("kingdom", kingdom);
-        }
-        if (phylum != null && !"phylum".equals(field)) {
-            q.append(" and p.specie.phylum = :phylum"); params.put("phylum", phylum);
-        }
-        if (classField != null && !"class".equals(field)) {
-            q.append(" and p.specie.classField = :cls"); params.put("cls", classField);
-        }
-        if (orderField != null && !"order".equals(field)) {
-            q.append(" and p.specie.orderField = :ord"); params.put("ord", orderField);
-        }
-        q.append(" order by ").append(column);
-
-        var query = em.createQuery(q.toString());
+        String notEmpty = numeric ? column + " is not null"
+            : column + " is not null and " + column + " <> ''";
+        var query = em.createQuery("select distinct " + column + ctx + " and " + notEmpty
+            + " order by " + column);
         params.forEach(query::setParameter);
         @SuppressWarnings("unchecked")
         List<Object> values = query.getResultList();
-        return Map.of("options", values.stream().map(Object::toString).toList());
+
+        String isEmpty = numeric ? column + " is null" : EmptyFilter.blank(column);
+        var empty = em.createQuery("select count(p)" + ctx + " and " + isEmpty, Long.class);
+        params.forEach(empty::setParameter);
+        boolean hasEmpty = empty.getSingleResult() > 0;
+
+        return Map.of("options", values.stream().map(Object::toString).toList(), "hasEmpty", hasEmpty);
     }
 }

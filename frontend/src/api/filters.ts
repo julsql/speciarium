@@ -5,7 +5,7 @@ export interface FilterQuery {
   continent?: string;
   country?: string;
   region?: string;
-  year?: number;
+  year?: number | string;
   kingdom?: string;
   phylum?: string;
   class?: string;
@@ -13,5 +13,6 @@ export interface FilterQuery {
 }
 
 export const Filters = {
-  options: (q: FilterQuery) => api.get<{ options: string[] }>('/api/filter-options', q),
+  options: (q: FilterQuery) =>
+    api.get<{ options: string[]; hasEmpty?: boolean }>('/api/filter-options', q),
 };

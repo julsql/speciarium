@@ -187,4 +187,35 @@ class SpeciesFocusTest {
             .get("/api/filter-options").then().statusCode(200)
             .body("options", org.hamcrest.Matchers.hasItems("Arthropoda", "Chordata"));
     }
+
+    @Test
+    void filtre_non_renseigne() {
+        AppUser user = data.user("vide");
+        Collection col = Collection.<Collection>find("owner.id", user.id).firstResult();
+        String prefix = "Vid" + UUID.randomUUID().toString().substring(0, 6).toLowerCase();
+        var classee = data.species(prefix + " a");
+        var sansEmbranchement = data.species(prefix + " b");
+        data.setPhylum(classee.id, "Chordata");
+        data.photo(col, user, classee, "France", "Bretagne", OffsetDateTime.now());
+        data.photo(col, user, sansEmbranchement, "France", "", OffsetDateTime.now());
+        String cookie = TestData.login(user);
+
+        // Embranchement vide
+        given().cookie("speciarium_session", cookie).queryParam("phylum", "__empty__")
+            .get("/api/species").then().statusCode(200)
+            .body("total", equalTo(1)).body("items[0].specieId", equalTo(sansEmbranchement.id.intValue()));
+        given().cookie("speciarium_session", cookie).queryParam("phylum", "__empty__").queryParam("all", true)
+            .get("/api/photos").then().statusCode(200).body("total", equalTo(1));
+        // Région vide, et options : « vide » proposé seulement s'il existe
+        given().cookie("speciarium_session", cookie).queryParam("region", "__empty__")
+            .get("/api/species").then().body("total", equalTo(1));
+        given().cookie("speciarium_session", cookie).queryParam("field", "phylum")
+            .get("/api/filter-options").then().statusCode(200)
+            .body("options", equalTo(java.util.List.of("Chordata"))).body("hasEmpty", equalTo(true));
+        given().cookie("speciarium_session", cookie).queryParam("field", "country")
+            .get("/api/filter-options").then().body("hasEmpty", equalTo(false));
+        // Année : valeur spéciale acceptée (plus de 404 sur un entier attendu)
+        given().cookie("speciarium_session", cookie).queryParam("year", "__empty__")
+            .get("/api/species").then().statusCode(200);
+    }
 }

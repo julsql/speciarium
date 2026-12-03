@@ -16,7 +16,8 @@ export interface PhotoQuery {
   continent?: string;
   country?: string;
   region?: string;
-  year?: number;
+  /** Année, ou EMPTY_FILTER pour « non renseignée ». */
+  year?: number | string;
   species_id?: number;
   upload_action_id?: string;
   page?: number;
