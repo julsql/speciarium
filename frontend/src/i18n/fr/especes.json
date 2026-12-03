@@ -32,7 +32,9 @@
     "selected": "Espèce sélectionnée",
     "viewOnMap": "Voir sur la carte",
     "placeholder": "Cliquez sur une espèce pour la voir.",
-    "comments": "Commentaires"
+    "comments": "Commentaires",
+    "close": "Fermer le panneau",
+    "resize": "Redimensionner le panneau (glisser, ou flèches gauche/droite ; double-clic pour réinitialiser)"
   },
   "grouped": {
     "noResult": "Aucun résultat.",

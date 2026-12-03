@@ -105,3 +105,31 @@ input, textarea, select {
 .species-row--selected > td:first-child {
   box-shadow: inset 4px 0 0 var(--forest);
 }
+
+/* Poignée de redimensionnement du panneau de détails (bord gauche). */
+.panel-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 2;
+}
+.panel-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+.panel-resizer:hover::after,
+.panel-resizer:focus-visible::after {
+  background: var(--forest);
+}
+.panel-resizer:focus-visible {
+  outline: none;
+}
