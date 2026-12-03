@@ -58,6 +58,8 @@ export function PageEspeces() {
   const { dataVersion } = useBackgroundUpload();
   const { isMobile } = useViewport();
   const [detailsOpen, setDetailsOpen] = useState(false);
+  /** Ligne à faire défiler et mettre en évidence une fois affichée. */
+  const [pendingFocus, setPendingFocus] = useState<number | null>(null);
   const { t } = useTranslation(['especes', 'common']);
 
   const [rows, setRows] = useState<SpeciesRowDto[]>([]);
@@ -130,11 +132,22 @@ export function PageEspeces() {
         ...q,
         sort: filters.sort, direction: filters.direction,
         page: filters.page, per_page: filters.per_page,
+        // Lien vers une espèce (ex. depuis la carte) : le backend renvoie la page qui la contient.
+        focus_id: requestedId ?? undefined,
       }).then((r) => {
         setRows(r.items); setTotal(r.total); setGrouped(null);
-        // Priorité au species_id de l'URL (venant ex. de la carte)
         if (requestedId != null && r.items.find((x) => x.specieId === requestedId)) {
           setSelectedId(requestedId);
+          setDetailsOpen(true);
+          setPendingFocus(requestedId);
+          // Espèce trouvée : on fige la page atteinte et on retire species_id de l'URL,
+          // pour que la pagination manuelle ne ramène pas sur cette espèce.
+          setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            next.set('page', String(r.page));
+            next.delete('species_id');
+            return next;
+          }, { replace: true });
         } else if (!r.items.find((x) => x.specieId === selectedId) && r.items.length > 0) {
           setSelectedId(r.items[0].specieId);
         }
@@ -152,10 +165,10 @@ export function PageEspeces() {
 
   // Scroll vers la ligne demandée dès qu'elle apparaît dans le tableau.
   useEffect(() => {
-    if (requestedId == null) return;
-    const el = rowRefs.current[requestedId];
+    if (pendingFocus == null) return;
+    const el = rowRefs.current[pendingFocus];
     if (el) {
-      setSelectedId(requestedId);
+      setPendingFocus(null);
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       // Petit flash pour matérialiser la sélection
       el.animate(
@@ -163,7 +176,7 @@ export function PageEspeces() {
         { duration: 1200, iterations: 1 }
       );
     }
-  }, [requestedId, rows]);
+  }, [pendingFocus, rows]);
 
   function update(patch: Record<string, string | number | undefined>) {
     const next = new URLSearchParams(searchParams);

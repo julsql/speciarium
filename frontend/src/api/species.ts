@@ -23,6 +23,8 @@ export interface SpeciesQuery {
   direction?: 'asc' | 'desc';
   page?: number;
   per_page?: number;
+  /** Renvoie la page contenant cette espèce. */
+  focus_id?: number;
 }
 
 export const Species = {
