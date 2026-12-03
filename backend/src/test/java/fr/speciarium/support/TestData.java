@@ -145,4 +145,9 @@ public class TestData {
             .then().statusCode(200)
             .extract().cookie("speciarium_session");
     }
+
+    @Transactional
+    public void setDetails(Long photoId, String details) {
+        Photo.<Photo>findById(photoId).details = details;
+    }
 }

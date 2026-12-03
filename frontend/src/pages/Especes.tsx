@@ -44,7 +44,7 @@ const ALL_COLS: { key: ColKey; sortKey?: string }[] = [
   { key: 'region', sortKey: 'region' },
   { key: 'year', sortKey: 'min_year' },
   { key: 'date', sortKey: 'date' },
-  { key: 'comments' },
+  { key: 'comments', sortKey: 'comments' },
   { key: 'n', sortKey: 'number_picture' },
 ];
 

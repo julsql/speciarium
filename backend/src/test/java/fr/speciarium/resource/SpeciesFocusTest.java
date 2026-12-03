@@ -101,4 +101,24 @@ class SpeciesFocusTest {
                 .get("/api/species").then().statusCode(200).body("total", equalTo(2));
         }
     }
+
+    @Test
+    void tri_par_commentaire_especes_commentees_d_abord() {
+        AppUser user = data.user("sortcom");
+        Collection col = Collection.<Collection>find("owner.id", user.id).firstResult();
+        String prefix = "Com" + UUID.randomUUID().toString().substring(0, 6).toLowerCase();
+        var sans = data.species(prefix + " a");
+        var avec = data.species(prefix + " b");
+        data.photo(col, user, sans, "France", "", OffsetDateTime.now());
+        var p = data.photo(col, user, avec, "France", "", OffsetDateTime.now());
+        data.setDetails(p.id, "au nid");
+        String cookie = TestData.login(user);
+
+        for (String dir : new String[] {"asc", "desc"}) {
+            given().cookie("speciarium_session", cookie)
+                .queryParam("collection_id", col.id).queryParam("sort", "comments").queryParam("direction", dir)
+                .get("/api/species").then().statusCode(200)
+                .body("items[0].specieId", equalTo(avec.id.intValue()));
+        }
+    }
 }
