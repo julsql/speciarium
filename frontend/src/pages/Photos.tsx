@@ -249,7 +249,7 @@ function SpeciesTitle({ title }: { title: string }) {
   const [latin, ...rest] = title.split(' · ');
   return (
     <>
-      <Latin>{latin}</Latin>
+      <Latin style={{ fontWeight: 400 }}>{latin}</Latin>
       {rest.length > 0 && <span style={{ fontWeight: 400 }}> · {rest.join(' · ')}</span>}
     </>
   );
