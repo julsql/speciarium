@@ -3,14 +3,14 @@ import { useEffect, useState } from 'react';
 export interface Viewport {
   width: number;
   isMobile: boolean;   // < 768
-  isTablet: boolean;   // 768-1280
-  isCompact: boolean;  // mobile OU tablet (< 1280) — la sidebar passe en drawer
-  isDesktop: boolean;  // >= 1280 — sidebar + panneau droit inline
+  isTablet: boolean;   // 768-1100
+  isCompact: boolean;  // mobile OU tablet (< 1100) — la sidebar passe en drawer
+  isDesktop: boolean;  // >= 1100 — sidebar + panneau droit inline
 }
 
 // Sidebar gauche + panneau droit + main + paddings, ça pèse vite. On bascule
-// la sidebar en drawer dès qu'on descend sous 1400 pour libérer 250 px.
-const COMPACT_BREAKPOINT = 1400;
+// la sidebar en drawer sous 1100 px (petits laptops / tablettes) pour libérer 250 px.
+const COMPACT_BREAKPOINT = 1100;
 const MOBILE_BREAKPOINT = 768;
 
 function compute(width: number): Viewport {

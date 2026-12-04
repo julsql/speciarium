@@ -6,7 +6,7 @@ import { useViewport } from '../hooks/useViewport';
 
 /**
  * Affiche la sidebar de filtres :
- * - inline à gauche en desktop (>= 1100px)
+ * - inline à gauche en desktop (>= 1100px, cf. useViewport)
  * - en drawer (overlay coulissant) en compact, déclenchable via le bouton ⌕
  *   rendu en absolu en haut à gauche du contenu principal.
  */
