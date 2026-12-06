@@ -10,14 +10,13 @@ import { CollectionsPanel } from '../components/CollectionsPanel';
 import { Themes, MapTiles } from '../api/themes';
 import { topEntries } from '../lib/ranking';
 import { labelOf, MAP_TILES_LABELS, THEME_LABELS } from '../design/themes';
-import { Profile } from '../api/profile';
+import { Profile, type ProfileStatsDto } from '../api/profile';
 import { Species } from '../api/species';
-import { Photos } from '../api/photos';
 import { useAuth } from '../hooks/useAuth';
 import { useBackgroundUpload } from '../hooks/useBackgroundUpload';
 import { useViewport } from '../hooks/useViewport';
 import type {
-  CollectionDto, MapTilesDto, PhotoDto, SpeciesRowDto, ThemeDto, UploadHistoryDto,
+  CollectionDto, MapTilesDto, SpeciesRowDto, ThemeDto, UploadHistoryDto,
 } from '../types/api';
 
 /** Nombre de classes affichées avant « Voir tout ». */
@@ -37,7 +36,7 @@ export function PageProfil() {
   const [mapTiles, setMapTiles] = useState<MapTilesDto[]>([]);
   const [uploads, setUploads] = useState<UploadHistoryDto[]>([]);
   const [species, setSpecies] = useState<SpeciesRowDto[]>([]);
-  const [photos, setPhotos] = useState<PhotoDto[]>([]);
+  const [stats, setStats] = useState<ProfileStatsDto | null>(null);
 
   useEffect(() => {
     Collections.list().then(setCollections);
@@ -45,17 +44,9 @@ export function PageProfil() {
     MapTiles.list().then(setMapTiles);
     Profile.uploads().then(setUploads);
     Species.list({ all: true }).then((r) => setSpecies(r.items));
-    Photos.list({ all: true }).then((r) => setPhotos(r.items));
+    Profile.stats().then(setStats);
   }, [dataVersion]);
 
-  const stats = useMemo(() => {
-    const countries = new Set(photos.map((p) => p.country).filter(Boolean));
-    return {
-      species: species.length,
-      photos: photos.length,
-      countries: countries.size,
-    };
-  }, [photos, species]);
 
   const classStats = useMemo(() => {
     const map: Record<string, number> = {};
@@ -69,13 +60,6 @@ export function PageProfil() {
   const [showAllClasses, setShowAllClasses] = useState(false);
   const [showAllUploads, setShowAllUploads] = useState(false);
   const visibleUploads = showAllUploads ? uploads : uploads.slice(0, UPLOAD_PREVIEW);
-
-  // "Membre depuis" approximée par la création de la plus ancienne collection
-  const memberSince = useMemo(() => {
-    if (collections.length === 0) return null;
-    const dates = collections.map((c) => new Date(c.createdAt).getTime());
-    return new Date(Math.min(...dates)).getFullYear();
-  }, [collections]);
 
   async function reloadCollections() {
     setCollections(await Collections.list());
@@ -127,10 +111,10 @@ export function PageProfil() {
           gridTemplateColumns: isMobile ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
           gap: 14, marginBottom: 32,
         }}>
-          <StatCard n={stats.species.toString()} label={t('stats.species')} />
-          <StatCard n={stats.photos.toString()} label={t('stats.photographs')} />
-          <StatCard n={stats.countries.toString()} label={t('stats.countries')} />
-          <StatCard n={memberSince?.toString() ?? '—'} label={t('stats.memberSince')} small />
+          <StatCard n={stats?.species.toString() ?? '—'} label={t('stats.species')} />
+          <StatCard n={stats?.photos.toString() ?? '—'} label={t('stats.photographs')} />
+          <StatCard n={stats?.countries.toString() ?? '—'} label={t('stats.countries')} />
+          <StatCard n={stats?.memberSince.toString() ?? '—'} label={t('stats.memberSince')} small />
         </div>
 
         <div style={{
