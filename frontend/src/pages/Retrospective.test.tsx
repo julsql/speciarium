@@ -56,7 +56,7 @@ describe('RetrospectiveView', () => {
 
   it('masque les sections vides', () => {
     renderView({ ...base, totalPhotos: 0, topLocations: [], topClasses: [], topCommonUser: null });
-    expect(screen.queryByText('📍 Lieux les plus visités')).not.toBeInTheDocument();
+    expect(screen.queryByText('📍 Lieux les plus photographiés')).not.toBeInTheDocument();
     expect(screen.queryByText('💞 La paire parfaite')).not.toBeInTheDocument();
     expect(screen.queryByText('📈 Activité mensuelle')).not.toBeInTheDocument();
   });
