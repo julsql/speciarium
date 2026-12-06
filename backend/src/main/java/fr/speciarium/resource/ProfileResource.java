@@ -6,6 +6,7 @@ import fr.speciarium.service.CollectionService;
 import fr.speciarium.security.PasswordPolicy;
 
 import fr.speciarium.model.AppUser;
+import fr.speciarium.model.Photo;
 import fr.speciarium.model.UploadAction;
 import fr.speciarium.security.CurrentUser;
 import fr.speciarium.security.DjangoPasswordHasher;
@@ -48,6 +49,26 @@ public class ProfileResource {
         Long collectionId,
         String collectionTitle
     ) {}
+
+    /** Totaux du profil : toutes les collections de l'utilisateur, pas seulement l'active. */
+    public record ProfileStatsDto(long species, long photos, long countries, int memberSince) {}
+
+    @GET
+    @Path("/stats")
+    public ProfileStatsDto stats() {
+        AppUser user = current.require();
+        var em = Photo.getEntityManager();
+        long photos = em.createQuery(
+            "select count(p) from Photo p where p.collection.owner.id = :u", Long.class)
+            .setParameter("u", user.id).getSingleResult();
+        long species = em.createQuery(
+            "select count(distinct p.specie.id) from Photo p where p.collection.owner.id = :u", Long.class)
+            .setParameter("u", user.id).getSingleResult();
+        long countries = em.createQuery(
+            "select count(distinct p.country) from Photo p where p.collection.owner.id = :u and p.country <> ''",
+            Long.class).setParameter("u", user.id).getSingleResult();
+        return new ProfileStatsDto(species, photos, countries, user.dateJoined.getYear());
+    }
 
     /** Profondeur de l'historique « Activité récente ». */
     static final int HISTORY_MONTHS = 3;

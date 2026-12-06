@@ -39,6 +39,25 @@ class ProfileResourceTest {
     }
 
     @Test
+    void stats_agregent_toutes_les_collections_du_profil() {
+        AppUser user = data.user("stats");
+        Collection a = data.collection(user, "A");
+        Collection b = data.collection(user, "B");
+        var sp = data.species("Vulpes vulpes");
+        OffsetDateTime now = OffsetDateTime.now();
+        data.photo(a, user, sp, "France", "", now);
+        data.photo(b, user, sp, "Espagne", "", now);
+        data.photo(b, user, sp, "France", "", now);
+
+        given().cookie("speciarium_session", TestData.login(user)).get("/api/profile/stats")
+            .then().statusCode(200)
+            .body("photos", equalTo(3))
+            .body("species", equalTo(1))
+            .body("countries", equalTo(2))
+            .body("memberSince", equalTo(user.dateJoined.getYear()));
+    }
+
+    @Test
     void changements_de_profil_persistes() {
         AppUser user = data.user("profil");
         String cookie = TestData.login(user);
