@@ -8,12 +8,12 @@ Branche : `feat/refonte-react-quarkus`
 speciarium/
 ├── backend/        Quarkus 3 (Java 21) — REST + WebSocket + upload
 ├── frontend/      React 18 + Vite + TS — design « Cabinet »
-├── src/           ⚠️ Ancien stack Django (à supprimer après cutover)
 └── docker-compose.yml
 ```
 
-- **Base de données** : Postgres 18, schéma Django préservé (mode JPA `validate`).
-  Les migrations Django restent la source de vérité du schéma.
+- **Base de données** : Postgres 18, schéma hérité de Django (mode JPA `validate`).
+  ⚠️ Plus aucun outil de migration dans le repo depuis la suppression de Django : le schéma
+  doit être repris par Flyway (voir `docs/deploiement-v2.md`).
   Les nouvelles entités JPA dans `backend/src/main/java/fr/speciarium/model/`
   pointent sur les tables `main_*` existantes.
 - **Hash de mot de passe** : `pbkdf2_sha256$<iter>$<salt>$<hash>` — compatible
@@ -137,7 +137,7 @@ cd frontend && npm test    # Vitest + Testing Library
 ```
 
 Les tests d'intégration démarrent un Postgres initialisé avec
-`backend/src/test/resources/schema.sql`. Après une migration Django :
+`backend/src/test/resources/schema.sql`. Après un changement de schéma :
 `backend/scripts/dump-test-schema.sh` (base locale `docker compose` démarrée).
 
 ## SEO
@@ -155,12 +155,10 @@ docker compose up -d --build
 
 ## Reste à faire
 
-- Administration : l'admin Django (`/admin/`) n'a pas d'équivalent ; garder
-  Django pour l'admin pendant la transition ou en écrire une.
+- Administration : l'admin Django (`/admin/`) a disparu avec la v1, pas d'équivalent.
 - Thèmes : la sélection est stockée mais le design « Cabinet » n'applique pas
   encore les feuilles de style des thèmes Django.
-- Suppression du dossier `src/` Django une fois la bascule validée.
 
 ## Déploiement
 
-Coexistence v1 / v2 et checklist de bascule : [docs/deploiement-v2.md](docs/deploiement-v2.md).
+Historique de la coexistence v1 / v2 et checklist de suppression : [docs/deploiement-v2.md](docs/deploiement-v2.md).

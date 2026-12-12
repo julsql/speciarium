@@ -1,12 +1,8 @@
 src/media/
 src/database/old
-# base NCBI d'ete3, dependance retiree : ignore le temps que les copies locales disparaissent
-etetoolkit/
 **/.env
 src/originales/
 private/
-
-src/main/core/frontend/create_user.py
 
 # ide
 .idea/
@@ -32,9 +28,6 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-# Code source du front (pas un dossier de build Python)
-!frontend/src/lib/
 lib64/
 parts/
 sdist/

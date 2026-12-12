@@ -5,6 +5,10 @@ Ce document décrit **ce qui a été mis en place pour faire coexister la v1 (Dj
 `speciarium.julsql.fr`. Tout ce qui est marqué 🧹 est temporaire et doit être défait à la
 suppression de la v1.
 
+> **Code v1 supprimé du repo le 2026-12-12** (`src/`, `requirements.txt`, `Dockerfile`, `etetoolkit/`,
+> composes Django, CI Python, image `speciarium` de la matrice). Reste côté infra (`~/dev/server/k3s`)
+> et schéma (Flyway), cases non cochées ci-dessous.
+>
 > **Bascule faite le 2026-12-03** : la v2 est servie sur `speciarium.julsql.fr` (indexée), la v1
 > sur `speciarium-v2.julsql.fr` (non indexée). Les deux coexistent encore jusqu'à la suppression
 > de la v1 (§ 2).
@@ -90,14 +94,14 @@ tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le sta
 
 ### Repo applicatif
 - [x] Frontend construit avec `SITE_URL=https://speciarium.julsql.fr`.
-- [ ] Workflow `docker.yml` : retirer l'image `speciarium` (Django) de la matrice.
-- [ ] CI `ci.yml` : retirer le job `python-check` ; ajouter un job backend (`mvn clean test`).
-- [ ] Supprimer la v1 : `src/` (Django), `requirements.txt`, `Dockerfile` racine, `etetoolkit/`,
+- [x] Workflow `docker.yml` : retirer l'image `speciarium` (Django) de la matrice.
+- [x] CI `ci.yml` : retirer le job `python-check` ; ajouter un job backend (`mvn clean test`).
+- [x] Supprimer la v1 : `src/` (Django), `requirements.txt`, `Dockerfile` racine, `etetoolkit/`,
       composes Django, lignes `frontend/` `backend/` de `.dockerignore`, règle `lib/` Python du
       `.gitignore` (et son exception `!frontend/src/lib/`).
 - [ ] `backend/scripts/dump-test-schema.sh` : ne plus dépendre de la base migrée par Django
       (schéma de test issu de Flyway).
-- [ ] Mettre à jour `README.md`, `REFONTE.md`, `docs/upload-contract.md`, ce fichier.
+- [x] Mettre à jour `README.md`, `REFONTE.md`, `docs/upload-contract.md`, ce fichier.
 - [ ] GHCR : supprimer le package `speciarium` (v1) une fois la bascule stabilisée.
 
 ### Après

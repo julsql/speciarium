@@ -55,7 +55,7 @@ services:
       - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
-      - ./src/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - local_network
 

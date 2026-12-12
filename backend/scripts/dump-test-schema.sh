@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Régénère le schéma SQL utilisé par les tests d'intégration (Dev Services Postgres).
-# Source de vérité : les migrations Django appliquées sur la base locale (docker compose).
+# Source : le schéma de la base locale (docker compose).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 docker exec speciarium-postgres pg_dump -U "${POSTGRES_USER:-user}" -d "${POSTGRES_DB:-speciarium}" \
