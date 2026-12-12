@@ -12,8 +12,8 @@ speciarium/
 ```
 
 - **Base de données** : Postgres 18, schéma hérité de Django (mode JPA `validate`).
-  ⚠️ Plus aucun outil de migration dans le repo depuis la suppression de Django : le schéma
-  doit être repris par Flyway (voir `docs/deploiement-v2.md`).
+  Le schéma est géré par **Flyway** (`backend/src/main/resources/db/migration`, `V1__baseline.sql` =
+  schéma hérité de Django ; bases existantes baselinées en version 1).
   Les nouvelles entités JPA dans `backend/src/main/java/fr/speciarium/model/`
   pointent sur les tables `main_*` existantes.
 - **Hash de mot de passe** : `pbkdf2_sha256$<iter>$<salt>$<hash>` — compatible
@@ -136,9 +136,8 @@ cd backend && mvn test     # JUnit + @QuarkusTest (Postgres/Redis éphémères v
 cd frontend && npm test    # Vitest + Testing Library
 ```
 
-Les tests d'intégration démarrent un Postgres initialisé avec
-`backend/src/test/resources/schema.sql`. Après un changement de schéma :
-`backend/scripts/dump-test-schema.sh` (base locale `docker compose` démarrée).
+Les tests d'intégration démarrent un Postgres éphémère migré par Flyway. Tout changement de
+schéma = un nouveau `V<n>__description.sql`.
 
 ## SEO
 

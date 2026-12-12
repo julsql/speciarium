@@ -62,7 +62,7 @@ tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le sta
       valides (format de jeton différent) : rediriger vers `/forgot-password`.
 
 ### Schéma de la base (à faire AVANT de supprimer Django)
-- [ ] Choisir le nouveau propriétaire des migrations, la v1 disparaissant avec son initContainer
+- [x] (Flyway en place, baseline V1, 2026-12-12) Choisir le nouveau propriétaire des migrations, la v1 disparaissant avec son initContainer
       `migrate` : **Flyway** dans le backend Quarkus (`quarkus-flyway`, baseline = schéma actuel
       après `0016`, `baseline-on-migrate`) — recommandé.
 - [ ] Retirer l'initContainer `wait-schema` de `speciarium/v2.yaml` (il attend une migration Django).
@@ -99,7 +99,7 @@ tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le sta
 - [x] Supprimer la v1 : `src/` (Django), `requirements.txt`, `Dockerfile` racine, `etetoolkit/`,
       composes Django, lignes `frontend/` `backend/` de `.dockerignore`, règle `lib/` Python du
       `.gitignore` (et son exception `!frontend/src/lib/`).
-- [ ] `backend/scripts/dump-test-schema.sh` : ne plus dépendre de la base migrée par Django
+- [x] `backend/scripts/dump-test-schema.sh` (supprimé) : ne plus dépendre de la base migrée par Django
       (schéma de test issu de Flyway).
 - [x] Mettre à jour `README.md`, `REFONTE.md`, `docs/upload-contract.md`, ce fichier.
 - [ ] GHCR : supprimer le package `speciarium` (v1) une fois la bascule stabilisée.
