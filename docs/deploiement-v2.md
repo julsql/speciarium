@@ -75,7 +75,7 @@ tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le sta
 - [x] **Indexation réouverte** sur speciarium.julsql.fr (plus de `X-Robots-Tag`, vérifié).
 - [x] À la suppression de la v1 : supprimer le Middleware `noindex` (`v2.yaml`) et l'annotation
       de l'Ingress v1.
-- [x] `speciarium-v2.julsql.fr` (sert la v1 pour l'instant) → redirection **301** vers `speciarium.julsql.fr` (Middleware
+- [x] (redirection retirée directement, 2026-12-13) `speciarium-v2.julsql.fr` (sert la v1 pour l'instant) → redirection **301** vers `speciarium.julsql.fr` (Middleware
       `redirectRegex`, comme `portfolio.yaml`), puis la retirer après quelques mois.
 - [x] Redirections 301 des anciennes URL Django encore référencées (favoris, Google) :
       `/accounts/login/` → `/login`, `/accounts/signup/` → `/signup`, `/accounts/demo-login/` → `/`,
