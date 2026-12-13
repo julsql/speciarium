@@ -19,7 +19,7 @@ suppression de la v1.
 |---|---|---|
 | URL | 🧹 https://speciarium-v2.julsql.fr | https://speciarium.julsql.fr |
 | Images GHCR | `ghcr.io/julsql/speciarium` | `ghcr.io/julsql/speciarium-backend`, `ghcr.io/julsql/speciarium-frontend` |
-| Manifests k3s (`~/dev/server/k3s`) | `speciarium/django.yaml`, `ingress.yaml` (TLS `speciarium-v2-tls`), `config.yaml` (ConfigMaps `speciarium-config` avec 🧹 `SERVER_HOST=speciarium-v2.julsql.fr` et `EXTRA_CSRF_TRUSTED_ORIGINS`, `speciarium-nginx`) | `speciarium/v2.yaml` (Deployments `speciarium-v2` et `speciarium-v2-backend`, Ingress `speciarium-v2` sur speciarium.julsql.fr, TLS `speciarium-tls`, Middleware `noindex`) |
+| Manifests k3s (`~/dev/server/k3s`) | `speciarium/django.yaml`, `ingress.yaml` (TLS `speciarium-v2-tls`), `config.yaml` (ConfigMaps `speciarium-config` avec 🧹 `SERVER_HOST=speciarium-v2.julsql.fr` et `EXTRA_CSRF_TRUSTED_ORIGINS`, `speciarium-nginx`) | `speciarium/v2.yaml` (Deployments `speciarium-v2` et `speciarium-backend`, Ingress `speciarium-v2` sur speciarium.julsql.fr, TLS `speciarium-tls`, Middleware `noindex`) |
 | Indexation | 🧹 **non indexée** : `X-Robots-Tag: noindex, nofollow` (Middleware Traefik `speciarium/noindex`, posé sur l'Ingress v1) | indexée (robots.txt, sitemap en speciarium.julsql.fr) |
 | Sessions | Django | Redis (`speciarium:session:*`), indépendantes de la v1 |
 
@@ -42,8 +42,8 @@ robots.txt, Open Graph) ; le backend a `SITE_URL=https://speciarium.julsql.fr` (
 **Monitoring** : sonde blackbox `speciarium` (speciarium.julsql.fr, la v2) et 🧹 `speciarium-v1`
 (speciarium-v2.julsql.fr) dans `monitoring/prometheus.yaml`.
 
-**Déploiement sans coupure** : deux Deployments, `speciarium-v2-backend` (Service
-`speciarium-v2-backend:8000`) et `speciarium-v2` (nginx, Service/Ingress `speciarium-v2`), en
+**Déploiement sans coupure** : deux Deployments, `speciarium-backend` (Service
+`speciarium-backend:8000`) et `speciarium-v2` (nginx, Service/Ingress `speciarium-v2`), en
 `RollingUpdate` maxSurge 1 / maxUnavailable 0, avec `preStop: sleep 5`. nginx joint le backend via
 `BACKEND_UPSTREAM` (défaut `backend:8000` pour docker compose). La file d'upload reste en mémoire
 mais un seul backend la traite : celui qui tient le verrou consultatif Postgres (`UploadLeader`).
@@ -87,7 +87,7 @@ tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le sta
       ancien Ingress `speciarium` (`ingress.yaml`) et son secret TLS si non réutilisé.
 - [x] `jobs/update-taxonomy.yaml` supprimé avec la v1 (le backfill phylum Quarkus reste, cf. annexe).
 - [x] `v2.yaml` : `SITE_URL=https://speciarium.julsql.fr` (env du backend : liens des emails).
-- [ ] (reporté, risque de coupure/Keel) Renommer `speciarium-v2-backend` → `speciarium-backend` (et `BACKEND_UPSTREAM` du frontend).
+- [x] Renommer `speciarium-backend` → `speciarium-backend` (et `BACKEND_UPSTREAM` du frontend).
 - [x] Monitoring : sonde `speciarium` = v2 ; supprimer la sonde `speciarium-v1` avec la v1.
 - [x] README k3s : Deployments annotés Keel à jour (retirer `speciarium` avec la v1).
 
@@ -128,7 +128,7 @@ L'embranchement n'est écrit que si la lignée retrouvée concorde avec la base 
 ordre, famille identiques quand ils sont renseignés des deux côtés, au moins un comparé), et
 seulement s'il est encore vide. Les écarts sont listés (`MISMATCH`) pour correction manuelle.
 Côté serveur, sans session : variable `SPECIARIUM_BACKFILL_PHYLUM=dry-run` (ou `apply`) sur le
-Deployment `speciarium-v2-backend`, rapport dans les logs, puis retirer la variable.
+Deployment `speciarium-backend`, rapport dans les logs, puis retirer la variable.
 
 Le traitement tourne en mémoire dans le backend : un redéploiement l'interrompt, il suffit de le
 relancer (il ne reprend que les espèces encore sans embranchement).
