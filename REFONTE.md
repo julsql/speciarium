@@ -157,7 +157,10 @@ docker compose up -d --build
 - Administration : l'admin Django (`/admin/`) a disparu avec la v1, pas d'équivalent.
 - Thèmes : la sélection est stockée mais le design « Cabinet » n'applique pas
   encore les feuilles de style des thèmes Django.
+- Migration de données : utilisateurs sur le thème `modern` → `default`, puis supprimer la ligne
+  `modern` de `main_theme` et `Theme.LEGACY` / `Theme.effectiveName` du backend (Flyway).
+- Supprimer le package GHCR `speciarium` (v1) ; Search Console : soumettre le sitemap.
 
 ## Déploiement
 
-Historique de la coexistence v1 / v2 et checklist de suppression : [docs/deploiement-v2.md](docs/deploiement-v2.md).
+Manifests k3s : repo `k3s-manifests` (`speciarium/v2.yaml`). Rattrapage des embranchements : [docs/backfill-phylum.md](docs/backfill-phylum.md).
