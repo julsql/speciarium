@@ -65,7 +65,7 @@ tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le sta
 - [x] (Flyway en place, baseline V1, 2026-12-12) Choisir le nouveau propriétaire des migrations, la v1 disparaissant avec son initContainer
       `migrate` : **Flyway** dans le backend Quarkus (`quarkus-flyway`, baseline = schéma actuel
       après `0016`, `baseline-on-migrate`) — recommandé.
-- [ ] Retirer l'initContainer `wait-schema` de `speciarium/v2.yaml` (il attend une migration Django).
+- [x] Retirer l'initContainer `wait-schema` de `speciarium/v2.yaml` (il attend une migration Django).
 - [ ] Migration de données : utilisateurs sur le thème `modern` → `default`, puis supprimer la ligne
       `modern` de `main_theme` et le code `Theme.LEGACY` / `Theme.effectiveName` du backend.
 - [ ] `db_default` des colonnes d'upload : peuvent rester (inoffensifs).
@@ -73,22 +73,21 @@ tâches en cours, puis libère le verrou ; le nouveau le prend et reprend le sta
 ### Infra (`~/dev/server/k3s`)
 - [x] Ingress : `speciarium.julsql.fr` pointe vers le Service `speciarium-v2` (bascule du 2026-12-03).
 - [x] **Indexation réouverte** sur speciarium.julsql.fr (plus de `X-Robots-Tag`, vérifié).
-- [ ] À la suppression de la v1 : supprimer le Middleware `noindex` (`v2.yaml`) et l'annotation
+- [x] À la suppression de la v1 : supprimer le Middleware `noindex` (`v2.yaml`) et l'annotation
       de l'Ingress v1.
-- [ ] `speciarium-v2.julsql.fr` (sert la v1 pour l'instant) → redirection **301** vers `speciarium.julsql.fr` (Middleware
+- [x] (redirection retirée directement, 2026-12-13) `speciarium-v2.julsql.fr` (sert la v1 pour l'instant) → redirection **301** vers `speciarium.julsql.fr` (Middleware
       `redirectRegex`, comme `portfolio.yaml`), puis la retirer après quelques mois.
-- [ ] Redirections 301 des anciennes URL Django encore référencées (favoris, Google) :
+- [x] Redirections 301 des anciennes URL Django encore référencées (favoris, Google) :
       `/accounts/login/` → `/login`, `/accounts/signup/` → `/signup`, `/accounts/demo-login/` → `/`,
       `/password-reset/` → `/forgot-password`, `/reset/*` → `/forgot-password`, `/profile` → `/profil`,
       `/photos/` → `/photos`, `/carte/` → `/carte`, `/blog/` → `/`.
       `/profile/retrospective/<token>` est déjà compatible.
-- [ ] Supprimer la v1 : Deployment/Service `speciarium` (`django.yaml`), ConfigMaps
+- [x] Supprimer la v1 : Deployment/Service `speciarium` (`django.yaml`), ConfigMaps
       `speciarium-config` et `speciarium-nginx` (`config.yaml`, garder `postgres-init`),
       ancien Ingress `speciarium` (`ingress.yaml`) et son secret TLS si non réutilisé.
-- [ ] `jobs/update-taxonomy.yaml` utilise l'image Django (`manage.py update_species_taxonomy`) :
-      le porter côté Quarkus (endpoint admin ou commande) ou le supprimer.
+- [x] `jobs/update-taxonomy.yaml` supprimé avec la v1 (le backfill phylum Quarkus reste, cf. annexe).
 - [x] `v2.yaml` : `SITE_URL=https://speciarium.julsql.fr` (env du backend : liens des emails).
-- [ ] Renommer `speciarium-v2-backend` → `speciarium-backend` (et `BACKEND_UPSTREAM` du frontend).
+- [ ] (reporté, risque de coupure/Keel) Renommer `speciarium-v2-backend` → `speciarium-backend` (et `BACKEND_UPSTREAM` du frontend).
 - [x] Monitoring : sonde `speciarium` = v2 ; supprimer la sonde `speciarium-v1` avec la v1.
 - [x] README k3s : Deployments annotés Keel à jour (retirer `speciarium` avec la v1).
 
