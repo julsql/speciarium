@@ -153,15 +153,13 @@ Other documentation (in French): [phylum backfill](docs/backfill-phylum.md),
 
 ## 📁 Project structure
 
-```
-speciarium/
-├── backend/             # Quarkus API (Java)
-├── frontend/            # React SPA + nginx
-├── database/init.sql    # Postgres extensions (pg_trgm, unaccent…)
-├── docker-compose.yml   # Development stack
-├── scripts/             # Backup
-└── docs/
-```
+| Path | Role |
+| --- | --- |
+| [`backend/`](backend/README.md) | Quarkus API (Java) |
+| [`frontend/`](frontend/README.md) | React SPA, served by nginx |
+| `database/` | PostgreSQL extensions (`pg_trgm`, `unaccent`…) |
+| `scripts/` | Backup |
+| `docs/` | Additional documentation |
 
 ---
 
