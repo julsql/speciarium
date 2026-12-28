@@ -68,3 +68,5 @@ A push to `main` pushes the images to GHCR and **redeploys production** (manifes
 `k3s-manifests`). Before a first start in production, copy the database and media; `scripts/backup.sh`
 backs them up. Other notes (in French): [phylum backfill](docs/backfill-phylum.md),
 [upload contract](docs/upload-contract.md).
+
+Backup and migration: [docs/operations.md](docs/operations.md).
