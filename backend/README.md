@@ -1,13 +1,19 @@
 # Speciarium API
 
-Quarkus (Java 21) API of [Speciarium](../README.md): species, observations, photo uploads, accounts
-and progress notifications over WebSocket. PostgreSQL (schema managed by Flyway) and Redis.
+Quarkus (Java) API of [Speciarium](../README.md), with PostgreSQL (schema managed by Flyway) and Redis.
 
-## Prerequisites
+## Features
+
+- Species, observations and photo uploads
+- Accounts, shared collections, progress notifications over WebSocket
+
+## Getting started
+
+### Prerequisites
 
 JDK 21, Maven, Docker, and the [`.env` file](../README.md#configuration) at the repository root.
 
-## Run
+### Run
 
 From the repository root:
 
@@ -17,6 +23,10 @@ set -a; . ./.env; set +a
 export POSTGRES_PORT=5433    # port published by docker compose
 cd backend && mvn quarkus:dev   # http://localhost:8000
 ```
+
+## Configuration
+
+See the [root README](../README.md#configuration).
 
 ## Tests
 

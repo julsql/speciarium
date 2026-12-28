@@ -1,30 +1,44 @@
 # Speciarium web app
 
-React + TypeScript single-page application of [Speciarium](../README.md), built with Vite, with
-Leaflet maps. The interface is in French.
+React + TypeScript app of [Speciarium](../README.md), built with Vite, with Leaflet maps. The interface
+is in French.
 
-## Prerequisites
+## Features
+
+- Species catalogue, map, photo upload and retrospective
+
+## Getting started
+
+### Prerequisites
 
 Node.js 24, and the [API](../backend/README.md) running.
 
-## Run
+### Installation
 
 From `frontend/`:
 
 ```bash
 npm ci
+```
+
+### Run
+
+```bash
 npm run dev       # http://localhost:5173
 npm run build     # type check, production build and pre-rendering
 npm run preview
 ```
 
-The dev server proxies `/api`, `/media` and `/ws` to `http://localhost:8000` (override with
-`BACKEND_URL`).
+## Configuration
+
+| Variable | Default | Role |
+| --- | --- | --- |
+| `BACKEND_URL` | `http://localhost:8000` | Target of the `/api`, `/media` and `/ws` proxy (development) |
 
 ## Tests
 
 ```bash
-npm run lint    # ESLint + i18n (missing / unused keys, hardcoded strings)
+npm run lint    # ESLint + i18n checks
 npx tsc -b
 npm test
 ```
