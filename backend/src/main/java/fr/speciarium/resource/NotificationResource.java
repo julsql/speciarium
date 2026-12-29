@@ -15,6 +15,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import java.time.OffsetDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -36,6 +37,9 @@ public class NotificationResource {
         boolean seen
     ) {}
 
+    private static final int HISTORY_MONTHS = 3;
+
+    /** Uploads des autres membres sur les 3 derniers mois, non vus en tête. */
     @GET
     public List<NotificationDto> list() {
         AppUser user = current.require();
@@ -47,15 +51,19 @@ public class NotificationResource {
             "from UploadAction ua " +
             "where ua.imagesUploaded > 0 " +
             "  and ua.user.id <> :uid " +
+            "  and ua.createdAt >= :since " +
             "  and exists (select 1 from CollectionAccount ca " +
             "              where ca.collection = ua.collection and ca.user.id = :uid) " +
             "order by ua.createdAt desc"
-        ).setParameter("uid", user.id).getResultList();
+        ).setParameter("uid", user.id)
+         .setParameter("since", OffsetDateTime.now().minusMonths(HISTORY_MONTHS))
+         .getResultList();
 
         return rows.stream().map(r -> new NotificationDto(
             (UUID) r[0], (OffsetDateTime) r[1], ((Number) r[2]).intValue(),
             ((Number) r[3]).longValue(), (String) r[4], (String) r[5], (Boolean) r[6]
-        )).toList();
+        // Tri stable : l'ordre antéchronologique est conservé dans chaque groupe.
+        )).sorted(Comparator.comparing(NotificationDto::seen)).toList();
     }
 
     @POST

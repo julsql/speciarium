@@ -47,6 +47,27 @@ class NotificationAndPhotoFilterTest {
     }
 
     @Test
+    void notifications_non_vues_en_tete_et_limitees_a_3_mois() {
+        AppUser owner = data.user("notif-tri-proprio");
+        AppUser viewer = data.user("notif-tri-vue");
+        data.share(owner.currentCollection, viewer);
+        OffsetDateTime now = OffsetDateTime.now();
+        String seen = upload(owner, now.minusDays(1));
+        String recent = upload(owner, now.minusDays(2));
+        String older = upload(owner, now.minusMonths(2));
+        upload(owner, now.minusMonths(3).minusDays(1));
+        String cookie = TestData.login(viewer);
+        given().cookie("speciarium_session", cookie).post("/api/notifications/" + seen + "/seen").then().statusCode(204);
+
+        given().cookie("speciarium_session", cookie).get("/api/notifications")
+            .then().statusCode(200).body("uploadId", contains(recent, older, seen));
+    }
+
+    private String upload(AppUser owner, OffsetDateTime createdAt) {
+        return data.uploadAction(owner.currentCollection, owner, createdAt, "done").uploadId.toString();
+    }
+
+    @Test
     void filtre_photos_par_upload_et_par_classe() {
         AppUser owner = data.user("filtre");
         Photo fox = data.photo(owner.currentCollection, owner,
