@@ -47,6 +47,7 @@
     "text": "Un bug ou une idée d'amélioration ? Écrivez à <mail>contact@speciarium.julsql.fr</mail>."
   },
   "seo": {
+    "imageAlt": "Speciarium – Votre encyclopédie personnelle des espèces : photos, carte, statistiques et collections",
     "home": {
       "title": "Speciarium – Votre encyclopédie personnelle des espèces",
       "description": "Speciarium catalogue vos photos d'espèces : taxonomie iNaturalist et GBIF, carte des lieux d'observation, recherche avancée et collections partagées."
