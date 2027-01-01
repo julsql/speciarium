@@ -31,6 +31,14 @@ describe('SEO', () => {
     expect(headTags(SITE, pageForPath('/login')!)).not.toContain('application/ld+json');
   });
 
+  it('balises head : dimensions et texte alternatif de la bannière', () => {
+    const home = headTags(SITE, pageForPath('/')!);
+    expect(home).toContain('og:image:width" content="1200"');
+    expect(home).toContain('og:image:height" content="630"');
+    expect(home).toContain('og:image:alt" content="Speciarium – Votre encyclopédie');
+    expect(home).toContain('twitter:image:alt" content="Speciarium – Votre encyclopédie');
+  });
+
   it('JSON-LD ne peut pas fermer la balise script', () => {
     const page = { ...pageForPath('/')!, description: '</script><b>' };
     expect(jsonLd(SITE, page)).not.toContain('<');

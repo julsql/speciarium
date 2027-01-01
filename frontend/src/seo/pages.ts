@@ -3,6 +3,8 @@ import i18n from '../i18n';
 
 export const DEFAULT_SITE_URL = 'https://speciarium.julsql.fr';
 export const OG_IMAGE_PATH = '/images/og-image.jpg';
+export const OG_IMAGE_WIDTH = 1200;
+export const OG_IMAGE_HEIGHT = 630;
 
 export interface PublicPage {
   path: string;
@@ -84,6 +86,7 @@ export function headTags(siteUrl: string, page: PublicPage): string {
   const image = `${siteUrl}${OG_IMAGE_PATH}`;
   const t = escapeHtml(page.title);
   const d = escapeHtml(page.description);
+  const alt = escapeHtml(i18n.t('landing:seo.imageAlt'));
   const tags = [
     `<title>${t}</title>`,
     `<meta name="description" content="${d}" />`,
@@ -95,10 +98,15 @@ export function headTags(siteUrl: string, page: PublicPage): string {
     `<meta property="og:description" content="${d}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${image}" />`,
+    '<meta property="og:image:type" content="image/jpeg" />',
+    `<meta property="og:image:width" content="${OG_IMAGE_WIDTH}" />`,
+    `<meta property="og:image:height" content="${OG_IMAGE_HEIGHT}" />`,
+    `<meta property="og:image:alt" content="${alt}" />`,
     '<meta name="twitter:card" content="summary_large_image" />',
     `<meta name="twitter:title" content="${t}" />`,
     `<meta name="twitter:description" content="${d}" />`,
     `<meta name="twitter:image" content="${image}" />`,
+    `<meta name="twitter:image:alt" content="${alt}" />`,
   ];
   if (page.path === '/') {
     tags.push(`<script type="application/ld+json">${jsonLd(siteUrl, page)}</script>`);
